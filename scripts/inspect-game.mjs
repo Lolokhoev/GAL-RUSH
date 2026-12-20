@@ -22,3 +22,19 @@ for (const term of ['const COSMETIC_ITEMS','function renderEconomy','function re
 }
 
 // Trigger detailed inspection.
+
+const itemBlock=html.match(/const COSMETIC_ITEMS\s*=\s*\[([\s\S]*?)\];/);
+if(itemBlock){
+ const items=[...itemBlock[1].matchAll(/\{[^{}]*\}/g)].map(m=>{
+  const o=m[0], out={};
+  for(const key of ['id','category','name','price','description','type','color','hue','sat']) {
+   const q=o.match(new RegExp(key+':(?:'([^']*)'|([^,}]+))'));
+   if(q) out[key]=q[1]??q[2]?.trim();
+  }
+  return out;
+ });
+ console.log('ITEMS_COMPACT',JSON.stringify(items));
+}else console.log('ITEMS_COMPACT_NOT_FOUND');
+for(const term of ['function renderEconomy','function renderProfile','function setEconomyTab','function renderProfileModal','function renderWallet']) {
+ const p=html.indexOf(term); if(p>=0)console.log('FUNCTION_SOURCE',term,html.slice(p,p+1200).replace(/\s+/g,' '));
+}
