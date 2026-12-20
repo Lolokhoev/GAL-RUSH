@@ -110,7 +110,7 @@ root.addEventListener('click',e=>{
 root.addEventListener('change',e=>{if(e.target.id==='grMenuDifficulty')selectedDifficulty=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('open')){if(page==='home')closeMenu();else show('home')}});
 const menuButton=document.createElement('button');menuButton.id='grMenuButton';menuButton.type='button';menuButton.title='Главное меню';menuButton.setAttribute('aria-label','Открыть главное меню');menuButton.textContent='⌂';
-const header=$('modeBtn')?.parentElement;if(header)header.insertBefore(menuButton,$('modeBtn'));else document.body.appendChild(menuButton);
+const menuHeaderEl=$('modeBtn')?.parentElement;if(menuHeaderEl)menuHeaderEl.insertBefore(menuButton,$('modeBtn'));else document.body.appendChild(menuButton);
 menuButton.addEventListener('click',()=>openMenu('home'));
 document.body.classList.toggle('gr-reduced-motion',!!prefs.reducedMotion);
 document.body.classList.toggle('gr-high-contrast',!!prefs.highContrast);
