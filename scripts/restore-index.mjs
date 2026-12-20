@@ -80,9 +80,40 @@ window.GALRUSH_EXTENSION_API = {
 if (!fixedHtml.includes(walletMarker)) throw new Error('GAL RUSH wallet integration point was not found.');
 fixedHtml = fixedHtml.replace(walletMarker, walletMarker + walletBridge);
 
-const adConfigTag = '<script src="./gal-rush-ads-config.js"></script>';
-const adAdapterTag = '<script src="./gal-rush-ads.js"></script>';
-if (!fixedHtml.includes(adAdapterTag)) fixedHtml = fixedHtml.replace('</head>', adConfigTag + adAdapterTag + '</head>');
+const gameMonetizeSdk = `<script>
+window.GALRUSH_ADS = {
+  enabled: true,
+  ready: false,
+  showAdBreak() {
+    if (typeof sdk === 'undefined' || typeof sdk.showBanner !== 'function') return false;
+    try { sdk.showBanner(); return true; }
+    catch (error) { console.warn('GAL RUSH ad request failed:', error); return false; }
+  }
+};
+window.SDK_OPTIONS = {
+  gameId: 'b6yxm69vp3lwf4nqp81zoa7dhi0mtyyw',
+  onEvent: function(event) {
+    switch (event && event.name) {
+      case 'SDK_READY':
+        window.GALRUSH_ADS.ready = true;
+        break;
+      case 'SDK_GAME_PAUSE':
+        window.GALRUSH_EXTENSION_API?.pauseGame?.();
+        window.GALRUSH_EXTENSION_API?.setAdMuted?.(true);
+        break;
+      case 'SDK_GAME_START':
+        window.GALRUSH_EXTENSION_API?.setAdMuted?.(false);
+        window.GALRUSH_EXTENSION_API?.resumeGame?.();
+        break;
+    }
+  }
+};
+(function(a, b, c) {
+  var d = a.getElementsByTagName(b)[0];
+  a.getElementById(c) || (a = a.createElement(b), a.id = c, a.src = 'https://api.gamemonetize.com/sdk.js', d.parentNode.insertBefore(a, d));
+})(document, 'script', 'gamemonetize-sdk');
+</script>`;
+if (!fixedHtml.includes('window.SDK_OPTIONS')) fixedHtml = fixedHtml.replace('</head>', gameMonetizeSdk + '</head>');
 
 const expansionTag = '<script src="./gal-rush-expansion.js" defer></script>';
 const mainMenuTag = '<script src="./gal-rush-main-menu.js" defer></script>';
