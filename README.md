@@ -1,34 +1,44 @@
 # GAL RUSH 0.8
 
-GAL RUSH is a mobile-first, turn-based tactical board game. You move your character manually or place limited barriers. First player to reach the finish wins.
+GAL RUSH is a mobile-first, turn-based tactical board game. You manually move your character or place one of your limited barriers. The first player to reach the finish wins.
 
 ## Release 0.8
-- Difficulty-scaled match rewards and XP, locked at match start.
+- Difficulty-scaled match rewards and XP locked at match start.
 - Easy: win 20 GC / 35 XP; loss 8 GC / 15 XP.
 - Normal: win 35 GC / 55 XP; loss 14 GC / 25 XP.
 - Hard: win 55 GC / 85 XP; loss 22 GC / 40 XP.
 - Pro: win 85 GC / 125 XP; loss 32 GC / 60 XP.
 - Five rewarded match results per day; 500 GC daily match-earning cap.
-- Cosmetics expanded to 45 items: boards, character skins, barrier styles and victory effects.
-- Browser wallet is local and can be modified; a trusted server wallet is not yet deployed.
-- Rewarded ads are only a native AdMob integration scaffold. Live ads need a registered app, real ad unit IDs, consent, store approval and policy review.
-- No credentials or production ad IDs are included.
+- Cosmetics: 45 items across boards, character skins, barrier skins and victory effects.
+- Browser wallet is local and can be modified. The trusted cloud wallet is not live.
+- Rewarded ads are only a native AdMob integration scaffold; live ads need a registered app, real ad IDs, consent, store publication and policy review.
 
-## Source archive
-The complete project is available as `GAL_RUSH_v0_8.zip` in the repository.
+## Repository layout
+- source/: Brotli-compressed HTML source split into small text chunks for reliable GitHub API upload.
+- scripts/restore-index.mjs: reconstructs and integrity-checks the original HTML.
+- src/native.js: Capacitor/AdMob rewarded-ad bridge (Google test IDs by default).
+- public/: PWA assets and privacy policy template.
+- supabase/migrations/: starter schema for profiles, match history, leaderboard, wallet and ledger.
+- .github/workflows/: free-tier CI for static web build artifact and Android debug APK.
 
-## Zero-budget route
-See `ZERO_BUDGET_GUIDE_RU.md` inside the archive. Static web hosting and GitHub Actions have free tiers. Do not expect actual ad income until the native Android build is registered, reviewed and showing production ads.
+## Build locally
+Requires Node.js 24 and Java 21 for Android:
+    npm install
+    npm run restore
+    npm run validate
+    npm run build
 
-## Local development
-Requires Node.js 24 for the included Capacitor 9 setup:
-```bash
-npm install
-npm run validate
-npm run build
-```
+## Web publishing
+Use Cloudflare Pages for public hosting. Connect this repository, select Vite, use "npm run build" as the build command and "dist" as the output directory. Set NODE_VERSION=24. See DEPLOY_CLOUDFLARE_PAGES.md. A GitHub Actions workflow also builds a gal-rush-web-dist artifact for verification.
 
-Android debug build instructions are in `ANDROID_BUILD.md`. A debug APK is for testing, not a Play Store release.
+## Android
+Open the Actions tab and run "Build GAL RUSH Android APK". Download gal-rush-android-debug after the job succeeds. This is a debug APK for testing, not a production signed release.
 
-## Privacy and monetization
-Before publication, fill in the developer contact in `public/privacy-policy.html`, configure consent, and verify age/content settings. Do not distribute or cash out GC. Never award real ad rewards from a client-side fake button.
+## Monetization status
+- Test ad IDs are used until production values are configured.
+- The AdMob bridge requests consent before initializing the SDK.
+- Real production ads require the app to be publicly listed in an AdMob-supported store and pass app readiness review.
+- Do not click your own live ads.
+- The browser wallet is local and not tamper-proof. Before live rewarded coins, multiplayer payouts or a global leaderboard, deploy the server-authoritative backend and verify ad rewards server-side.
+
+No passwords, service-role keys, signing keys or production advertising IDs are stored in this repository.
