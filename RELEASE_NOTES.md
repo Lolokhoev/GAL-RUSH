@@ -1,4 +1,14 @@
-# GAL RUSH 0.8
+# GAL RUSH — Release Notes
+
+## 1.2.0
+
+- Reordered the main menu into a predictable player flow and reordered GAL RUSH Club tabs.
+- Added one-tap access to daily rewards, quests, both stores, profile, statistics and settings.
+- Fixed match pause behavior: a pending CPU move is held while the main menu or a native modal is open and resumed when the player returns.
+- Clarified tap controls for moving and selecting a pawn; clarified barrier placement and route validation.
+- Added a GameMonetize HTML5 adapter with pause/mute/resume callbacks and a disabled-by-default Game ID configuration.
+- Added a conditional post-match ad placement; it is a no-op until a valid Game ID is configured and the SDK is available.
+
 
 - Difficulty-based reward and XP schedule, fixed for the duration of a match.
 - Daily match earning cap and no currency rewards for local pass-and-play matches.

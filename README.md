@@ -1,4 +1,13 @@
-# GAL RUSH 1.0
+# GAL RUSH 1.2.0
+
+## Release 1.2.0
+- Reordered the main menu into a clear sequence: play, rewards and quests, shops, profile and statistics, settings and guide.
+- Added one-tap access to the existing daily reward and quest screens.
+- Club navigation now follows the same order: overview, quests, store, statistics and settings.
+- Opening the main menu pauses a pending CPU move; returning to the match resumes it.
+- Rewrote touch instructions to explain direct cell movement, piece selection and barrier placement.
+- Added a conditional GameMonetize HTML5 SDK adapter. It remains disabled until a real Game ID is entered in public/gal-rush-ads-config.js.
+
 
 GAL RUSH is a mobile-first, turn-based tactical board game. You manually move your character or place one of your limited barriers. The first player to reach the finish wins.
 
