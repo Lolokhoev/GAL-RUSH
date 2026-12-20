@@ -1,0 +1,119 @@
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??f}catch{return f}};
+const PROFILE='galrush_profile_v1',WALLET='galrush_wallet_v1',PREFS='galrush_expansion_prefs_v1';
+let prefs={sound:null,reducedMotion:false,vibration:true,highContrast:false,largeControls:false,...read(PREFS,{})};
+let page='home',selectedMode='cpu',selectedDifficulty='normal',hasSession=false;
+const css=[
+':root{color-scheme:dark;--gm-bg:#0d1112;--gm-panel:#151c1d;--gm-border:#2a3736;--gm-text:#e7eee9;--gm-muted:#91a19a;--gm-accent:#c2d2c5}',
+'html,body{background:#0d1112!important;color:var(--gm-text)!important}body{background:radial-gradient(ellipse at 50% -18%,#263331 0%,#111819 43%,#0b1011 83%)!important}',
+'.app{background:linear-gradient(180deg,#121a1b 0%,#0e1516 100%)!important;color:var(--gm-text)!important}',
+'.player-card,.turn-line,.action-card,.wallet-hero,.econ-card,.level-card,.profile-stat,.achievement-item,.mission-row{background:#172021!important;border-color:#2b3937!important;box-shadow:none!important}',
+'.player-card.active{border-color:#8fa89a!important;box-shadow:inset 0 0 0 1px #8fa89a44!important}',
+'.action,.mini-btn,.top-btn,.icon-btn,.coin-pill,.mode-option,.shop-cat,.theme-item{background:#1b2828!important;border:1px solid #34413e!important;color:#e3ebe5!important;box-shadow:none!important}',
+'.action.primary,.econ-tab.active,.shop-cat.active{background:#c2d2c5!important;border-color:#c2d2c5!important;color:#111917!important}',
+'.board-wrap{border:1px solid #354541!important;box-shadow:0 12px 30px #0006!important}canvas{filter:saturate(.62) contrast(1.02)}',
+'.modal{background:#05090ad9!important;backdrop-filter:blur(8px)}.modal-card{background:#141c1d!important;border:1px solid #34413e!important;color:#e7eee9!important;box-shadow:0 24px 70px #0009!important}',
+'.modal-card p,.modal-card small,.modal-card label{color:#a7b6ad!important}',
+'#grMainMenu{position:fixed;inset:0;z-index:10020;display:none;box-sizing:border-box;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% -15%,#273432 0%,#111819 42%,#0b1011 82%);color:var(--gm-text);font-family:inherit}',
+'#grMainMenu.open{display:flex;justify-content:center}body.gr-menu-open .app{visibility:hidden!important;opacity:0!important;pointer-events:none!important}',
+'#grMainMenu .shell{width:min(620px,100%);height:100%;max-height:100%;display:flex;flex-direction:column;min-height:0}',
+'#grMainMenu .top{display:flex;align-items:center;gap:12px;padding:12px 2px 17px;border-bottom:1px solid #d5e0d61c}',
+'#grMainMenu .brand-mark{width:42px;height:42px;border-radius:13px;border:1px solid #8e9f9538;background:#1a2424;display:grid;place-items:center;color:#d9e3db;font-size:19px;font-weight:950;letter-spacing:-2px}',
+'#grMainMenu .brand{flex:1;min-width:0}#grMainMenu .brand b{display:block;font-size:15px;letter-spacing:2.6px;font-weight:950}#grMainMenu .brand small{display:block;margin-top:3px;color:var(--gm-muted);font-size:9px;letter-spacing:1.6px}',
+'#grMainMenu .balance{border:1px solid var(--gm-border);background:#151d1e;border-radius:12px;padding:9px 11px;color:#dce6de;font-size:11px;font-weight:900;white-space:nowrap}',
+'#grMainMenu .body{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1;padding:18px 1px 14px}',
+'#grMainMenu .eyebrow{font-size:9px;color:#9eafa5;font-weight:900;letter-spacing:1.7px}',
+'#grMainMenu .hero{padding:18px 17px;border:1px solid #34413c;border-radius:19px;background:linear-gradient(140deg,#1b2524,#131a1b 72%);position:relative;overflow:hidden}',
+'#grMainMenu .hero:after{content:"";position:absolute;right:-48px;top:-74px;width:210px;height:210px;border-radius:50%;border:1px solid #d8e6db16;box-shadow:0 0 0 20px #d8e6db08,0 0 0 42px #d8e6db06;pointer-events:none}',
+'#grMainMenu .hero h1{font-size:clamp(25px,6.6vw,36px);line-height:1.07;letter-spacing:-1.1px;margin:10px 0 9px;color:#edf2ed;font-weight:850;max-width:390px}',
+'#grMainMenu .hero p{margin:0;color:#a6b4ac;font-size:12px;line-height:1.6;max-width:390px}',
+'#grMainMenu .primary-cta{width:100%;margin-top:17px;min-height:54px;border:1px solid #c5d5c8;border-radius:13px;background:#c2d2c5;color:#111917;font:900 12px system-ui;letter-spacing:1.1px;cursor:pointer}',
+'#grMainMenu .quick-title{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 9px;color:#a9b7ae;font-size:9px;font-weight:900;letter-spacing:1.5px}',
+'#grMainMenu .quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
+'#grMainMenu .quick{display:flex;align-items:center;gap:11px;min-width:0;text-align:left;padding:13px 12px;border:1px solid var(--gm-border);border-radius:13px;background:#151d1e;color:var(--gm-text);cursor:pointer}',
+'#grMainMenu .quick .ico{width:34px;height:34px;flex:none;border-radius:10px;background:#202a29;border:1px solid #394541;display:grid;place-items:center;color:#cfdbd0;font-size:16px}',
+'#grMainMenu .quick b{display:block;font-size:11px;font-weight:850}#grMainMenu .quick small{display:block;margin-top:3px;color:var(--gm-muted);font-size:9px}',
+'#grMainMenu .resume{display:none;margin-top:9px;width:100%;padding:12px;border:1px solid #3c4a43;background:#182321;color:#dce7de;border-radius:12px;font-size:10px;font-weight:900;letter-spacing:.5px}#grMainMenu .resume.visible{display:block}',
+'#grMainMenu .view-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}#grMainMenu .back{width:35px;height:35px;border:1px solid var(--gm-border);border-radius:10px;background:#172020;color:#dbe4dc;font-size:17px}',
+'#grMainMenu .view-head h2{margin:0;color:#eaf0eb;font-size:20px;letter-spacing:-.3px}#grMainMenu .view-head small{display:block;color:var(--gm-muted);font-size:9px;margin-top:4px}',
+'#grMainMenu .mode-list{display:grid;gap:8px}#grMainMenu .mode-card{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid #2d3a38;border-radius:14px;background:#151d1e;color:#e8eee8;text-align:left;cursor:pointer}',
+'#grMainMenu .mode-card.selected{border-color:#aabdaf;background:#1c2825;box-shadow:inset 0 0 0 1px #aabdaf33}#grMainMenu .mode-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid #3a4742;background:#202a28;border-radius:12px;color:#d2ded5;font-size:19px;flex:none}',
+'#grMainMenu .mode-copy{flex:1;min-width:0}#grMainMenu .mode-copy b{font-size:12px}#grMainMenu .mode-copy small{display:block;color:#9caca2;font-size:9px;line-height:1.45;margin-top:4px}#grMainMenu .check{color:#c6d6c9;font-weight:900;font-size:17px}',
+'#grMainMenu .difficulty{margin-top:14px;border:1px solid var(--gm-border);border-radius:13px;background:#151d1e;padding:13px}#grMainMenu .difficulty label{display:block;color:#a9b8af;font-size:9px;font-weight:900;letter-spacing:1px;margin-bottom:8px}',
+'#grMainMenu select{width:100%;background:#202a29;border:1px solid #3b4943;border-radius:9px;color:#eaf0eb;padding:11px;font-size:12px}#grMainMenu .note{font-size:9px;color:#8f9e96;line-height:1.55;margin:10px 2px 0}',
+'#grMainMenu .shop-choice{display:grid;gap:9px}#grMainMenu .shop-card{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid var(--gm-border);border-radius:14px;background:#151d1e;color:var(--gm-text);text-align:left;cursor:pointer}',
+'#grMainMenu .shop-symbol{width:45px;height:45px;display:grid;place-items:center;flex:none;border-radius:12px;background:#202a29;border:1px solid #394541;color:#d1ddd4;font-size:19px}#grMainMenu .shop-card b{display:block;font-size:12px}#grMainMenu .shop-card small{display:block;color:var(--gm-muted);font-size:9px;margin-top:4px;line-height:1.4}#grMainMenu .shop-card .arrow{margin-left:auto;color:#a6b5aa;font-size:18px}',
+'#grMainMenu .stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#grMainMenu .stat{padding:14px;border:1px solid var(--gm-border);border-radius:13px;background:#151d1e}#grMainMenu .stat small{color:#97a79d;font-size:9px}#grMainMenu .stat b{display:block;font-size:22px;margin-top:6px;color:#e7eee8}#grMainMenu .stat p{margin:4px 0 0;color:#8e9d94;font-size:8px}',
+'#grMainMenu .footer{padding:10px 0 5px;text-align:center;color:#6f7e76;font-size:8px;letter-spacing:.6px}',
+'#grMenuButton{width:29px;height:29px;display:grid;place-items:center;flex:none;border:1px solid #34413d;border-radius:9px;background:#1a2423;color:#dce6de;font-size:15px;cursor:pointer}',
+'body.gr-reduced-motion *,body.gr-reduced-motion *:before,body.gr-reduced-motion *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}',
+'body.gr-high-contrast .app,body.gr-high-contrast .board-wrap,body.gr-high-contrast .player-card{outline:1px solid #e8eee8!important}body.gr-large-controls .action,body.gr-large-controls .top-btn,body.gr-large-controls .icon-btn{min-height:42px!important}',
+'@media(min-width:700px){#grMainMenu{padding-left:22px;padding-right:22px}#grMainMenu .body{padding-top:25px}#grMainMenu .hero{padding:28px}#grMainMenu .quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}',
+'@media(max-width:370px){#grMainMenu{padding-left:9px;padding-right:9px}#grMainMenu .top{gap:8px}#grMainMenu .brand b{font-size:13px}#grMainMenu .balance{padding:7px 8px;font-size:10px}#grMainMenu .quick{padding:10px 9px;gap:8px}}'
+].join('\n');
+const style=document.createElement('style');style.id='gr-main-menu-style';style.textContent=css;document.head.appendChild(style);
+const root=document.createElement('div');root.id='grMainMenu';
+root.innerHTML='<div class="shell"><header class="top"><div class="brand-mark">G.</div><div class="brand"><b>GAL RUSH</b><small>TACTICAL BOARD GAME</small></div><div class="balance" id="grMenuBalance">◈ 120 GC</div></header><main class="body" id="grMenuBody"></main><footer class="footer">THINK AHEAD · PLAY SMART</footer></div>';
+document.body.appendChild(root);
+const body=$('grMenuBody');
+function profile(){return read(PROFILE,{name:'Игрок',avatar:'♟',xp:0,rating:500,stats:{}})}
+function wallet(){return read(WALLET,{coins:120})}
+function refresh(){const p=profile(),w=wallet(),coin=$('coinBalance');$('grMenuBalance').textContent='◈ '+(coin?coin.textContent:(Number(w.coins)||0).toLocaleString('ru-RU'))+' GC';return{p:p,w:w}}
+function header(title,sub){return '<div class="view-head"><button class="back" data-action="home" aria-label="Назад">‹</button><div><h2>'+title+'</h2><small>'+sub+'</small></div></div>'}
+function statsCompact(p){const s=p.stats||{};return '<div class="stat-grid"><div class="stat"><small>УРОВЕНЬ</small><b>'+Math.max(1,Math.floor((Number(p.xp)||0)/250)+1)+'</b><p>'+(Number(p.xp)||0)+' XP опыта</p></div><div class="stat"><small>РЕЙТИНГ</small><b>'+(Number(p.rating)||500)+'</b><p>Локальный профиль</p></div></div>'}
+function home(){
+ const p=refresh().p,name=esc(p.name||'Игрок');
+ return '<section class="hero"><div class="eyebrow">ВАША СЛЕДУЮЩАЯ ПАРТИЯ</div><h1>Планируй.<br>Блокируй. Побеждай.</h1><p>Пошаговая тактическая игра, где каждый ход меняет маршрут к финишу. Побеждает не самый быстрый, а тот, кто думает точнее.</p><button class="primary-cta" data-action="play">НАЧАТЬ ИГРУ →</button><button class="resume '+(hasSession?'visible':'')+'" data-action="resume">↩ ВЕРНУТЬСЯ К ТЕКУЩЕЙ ПАРТИИ</button></section><div class="quick-title"><span>ЦЕНТР ИГРЫ</span><span>'+name.toUpperCase()+'</span></div><div class="quick-grid"><button class="quick" data-action="shop"><span class="ico">◈</span><span><b>Магазин</b><small>Косметика и оформление</small></span></button><button class="quick" data-action="profile"><span class="ico">♙</span><span><b>Профиль</b><small>Уровень и достижения</small></span></button><button class="quick" data-action="tasks"><span class="ico">◎</span><span><b>Задания</b><small>Ежедневные и недельные</small></span></button><button class="quick" data-action="settings"><span class="ico">⚙</span><span><b>Настройки</b><small>Звук и отображение</small></span></button></div><div class="quick-title"><span>ТВОЙ ПРОГРЕСС</span><button data-action="stats" style="border:0;background:none;color:#aab8ae;font-size:9px;font-weight:900">ПОДРОБНЕЕ →</button></div>'+statsCompact(p);
+}
+function play(){
+ const modes=[{id:'cpu',icon:'◉',title:'Против компьютера',desc:'Тренируй тактику против бота. Выбирай сложность.'},{id:'local',icon:'♟',title:'Два игрока на одном устройстве',desc:'Передавайте телефон после каждого хода.'},{id:'online',icon:'⌁',title:'Онлайн с другом',desc:'Играйте с разных устройств по коду комнаты.'}];
+ return header('Новая партия','Сначала выбери режим, затем настрой матч.')+'<div class="mode-list">'+modes.map(m=>'<button class="mode-card '+(selectedMode===m.id?'selected':'')+'" data-mode-choice="'+m.id+'" type="button"><span class="mode-icon">'+m.icon+'</span><span class="mode-copy"><b>'+m.title+'</b><small>'+m.desc+'</small></span><span class="check">'+(selectedMode===m.id?'✓':'›')+'</span></button>').join('')+'</div><div class="difficulty" '+(selectedMode==='cpu'?'':'hidden')+'><label for="grMenuDifficulty">СЛОЖНОСТЬ СОПЕРНИКА</label><select id="grMenuDifficulty"><option value="easy" '+(selectedDifficulty==='easy'?'selected':'')+'>Лёгкая · 20 GC за победу</option><option value="normal" '+(selectedDifficulty==='normal'?'selected':'')+'>Умная · 35 GC за победу</option><option value="hard" '+(selectedDifficulty==='hard'?'selected':'')+'>Сложная · 55 GC за победу</option><option value="expert" '+(selectedDifficulty==='expert'?'selected':'')+'>Профи · 85 GC за победу</option></select><p class="note">Сложность фиксируется на время партии. Награды за матч зависят от выбранного уровня.</p></div><button class="primary-cta" data-action="start">'+(selectedMode==='online'?'ПЕРЕЙТИ К ОНЛАЙН-КОМНАТЕ':'НАЧАТЬ ПАРТИЮ')+' →</button><p class="note">У обоих игроков есть ограниченный запас барьеров. Нельзя перекрыть сопернику все пути к финишу.</p>';
+}
+function shop(){
+ const w=refresh().w;
+ return header('Магазин','Оформление игры за GAL COINS · GC')+'<div class="shop-choice"><button class="shop-card" data-action="mainShop"><span class="shop-symbol">▦</span><span><b>Основной магазин</b><small>45 предметов · темы поля, персонажи, барьеры и эффекты</small></span><span class="arrow">›</span></button><button class="shop-card" data-action="extraShop"><span class="shop-symbol">✧</span><span><b>Коллекция GAL RUSH</b><small>11 дополнительных предметов · темы интерфейса, рамки и эффекты</small></span><span class="arrow">›</span></button></div><div class="stat" style="margin-top:10px"><small>ТВОЙ БАЛАНС</small><b>'+(Number(w.coins)||0).toLocaleString('ru-RU')+' GC</b><p>Монеты начисляются за матчи, задания и подтверждённую rewarded-рекламу в поддерживаемой Android-сборке.</p></div><p class="note">Все покупки косметические и не дают преимущества в игре. Покупки на этой версии сохраняются локально.</p>';
+}
+function stats(){
+ const p=profile(),s=p.stats||{},m=Number(s.matches)||0,w=Number(s.wins)||0;
+ const vals=[['ПАРТИИ',m],['ПОБЕДЫ',w],['ПОРАЖЕНИЯ',Number(s.losses)||0],['ПРОЦЕНТ ПОБЕД',(m?Math.round(w/m*100):0)+'%'],['БАРЬЕРЫ',Number(s.barriersPlaced)||0],['ХОДЫ',Number(s.moves)||0],['ЛУЧШАЯ СЕРИЯ',Number(s.bestStreak)||0],['РЕЙТИНГ',Number(p.rating)||500]];
+ return header('Статистика','Личные результаты на этом устройстве.')+'<div class="stat-grid">'+vals.map(v=>'<div class="stat"><small>'+v[0]+'</small><b>'+v[1]+'</b></div>').join('')+'</div><button class="primary-cta" data-action="profile">ОТКРЫТЬ ПРОФИЛЬ И ИСТОРИЮ</button>';
+}
+function render(){body.innerHTML=page==='home'?home():page==='play'?play():page==='shop'?shop():stats()}
+function show(next){page=next;render()}
+function openMenu(next){document.body.classList.add('gr-menu-open');root.classList.add('open');show(next||'home')}
+function closeMenu(){root.classList.remove('open');document.body.classList.remove('gr-menu-open')}
+function launch(){
+ const mode=selectedMode;
+ if(mode==='cpu'){selectedDifficulty=$('grMenuDifficulty')?.value||selectedDifficulty;const d=$('difficulty');if(d){d.value=selectedDifficulty;d.dispatchEvent(new Event('change',{bubbles:true}))}}
+ hasSession=true;closeMenu();
+ requestAnimationFrame(()=>{$('modeBtn')?.click();requestAnimationFrame(()=>document.querySelector('.mode-option[data-mode="'+mode+'"]')?.click())});
+}
+function openNative(action){
+ closeMenu();
+ if(action==='mainShop'){$('walletButton')?.click();setTimeout(()=>$('shopTab')?.click(),80)}
+ else if(action==='extraShop'){$('grxOpen')?.click();setTimeout(()=>document.querySelector('#grxHub [data-tab="store"]')?.click(),80)}
+ else if(action==='profile')$('profileButton')?.click();
+ else if(action==='tasks'){$('profileButton')?.click();setTimeout(()=>$('profileQuests')?.scrollIntoView({behavior:prefs.reducedMotion?'auto':'smooth',block:'start'}),120)}
+ else if(action==='settings'){$('grxOpen')?.click();setTimeout(()=>document.querySelector('#grxHub [data-tab="settings"]')?.click(),80)}
+ else if(action==='rules')$('helpBtn')?.click();
+}
+root.addEventListener('click',e=>{
+ const m=e.target.closest('[data-mode-choice]'),a=e.target.closest('[data-action]');
+ if(m){selectedMode=m.dataset.modeChoice;show('play');return}
+ if(!a)return;
+ const x=a.dataset.action;
+ if(x==='home')show('home');else if(x==='play')show('play');else if(x==='start')launch();else if(x==='resume'&&hasSession)closeMenu();else if(x==='shop')show('shop');else if(x==='stats')show('stats');else if(['mainShop','extraShop','profile','tasks','settings','rules'].includes(x))openNative(x);
+});
+root.addEventListener('change',e=>{if(e.target.id==='grMenuDifficulty')selectedDifficulty=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('open')){if(page==='home')closeMenu();else show('home')}});
+const menuButton=document.createElement('button');menuButton.id='grMenuButton';menuButton.type='button';menuButton.title='Главное меню';menuButton.setAttribute('aria-label','Открыть главное меню');menuButton.textContent='⌂';
+const header=$('modeBtn')?.parentElement;if(header)header.insertBefore(menuButton,$('modeBtn'));else document.body.appendChild(menuButton);
+menuButton.addEventListener('click',()=>openMenu('home'));
+document.body.classList.toggle('gr-reduced-motion',!!prefs.reducedMotion);
+document.body.classList.toggle('gr-high-contrast',!!prefs.highContrast);
+document.body.classList.toggle('gr-large-controls',!!prefs.largeControls);
+document.body.classList.add('gr-menu-open');root.classList.add('open');render();
+})();
