@@ -40,3 +40,5 @@ for(const term of ['function renderEconomy','function renderProfile','function s
 }
 
 // Trigger catalog extraction.
+
+// Retry catalog inspection.
