@@ -2,6 +2,13 @@
 
 GAL RUSH is a mobile-first, turn-based tactical board game. You manually move your character or place one of your limited barriers. The first player to reach the finish wins.
 
+## Release 1.1
+- Replaced the previous dark graphite look with a brighter, restrained light game interface using white surfaces and a single teal action colour.
+- Added a dedicated rules and strategy screen before a match, explaining the clear starting board, limited barrier supply and first-to-finish win condition.
+- Match mode and CPU difficulty are saved on the device, so the setup remains selected between visits.
+- Added a focused match presentation: legacy mode, sound, wallet, profile and help shortcuts are hidden during the match; the pause/menu control remains available.
+- Improved board, player-card, turn-indicator and modal contrast for mobile screens without changing core movement or barrier rules.
+
 ## Release 1.0
 - Reworked first launch into a conventional game flow: main menu, mode selection, difficulty selection, then match start.
 - Added a persistent home-menu shortcut during gameplay and a return-to-current-match action.
