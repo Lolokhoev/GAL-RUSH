@@ -13,7 +13,11 @@
     }
   };
   window.GALRUSH_ADS = ads;
-  if (!ads.enabled) return;
+  const nativePlatform = !!(
+    window.Capacitor?.isNativePlatform?.() ||
+    (window.Capacitor?.getPlatform?.() && window.Capacitor.getPlatform() !== 'web')
+  );
+  if (!ads.enabled || nativePlatform) return;
   window.SDK_OPTIONS = {
     gameId,
     onEvent(event) {
