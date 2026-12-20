@@ -33,6 +33,9 @@ jobs:
         with:
           node-version: 24
 
+      - name: Restore HTML from verified source chunks
+        run: npm run restore
+
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
