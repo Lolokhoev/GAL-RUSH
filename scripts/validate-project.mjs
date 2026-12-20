@@ -21,7 +21,7 @@ const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 if (duplicates.length) throw new Error('Duplicate HTML ids: ' + [...new Set(duplicates)].join(', '));
 
-for (const required of ['GAL RUSH', 'GAL COINS', 'Профи', 'магазин', 'rewarded', 'gal-rush-expansion.js', 'gal-rush-main-menu.js', 'gal-rush-stage2.js', 'GALRUSH_EXTENSION_API', 'gal-rush-ads.js', 'Коснись соседней клетки']) {
+for (const required of ['GAL RUSH', 'GAL COINS', 'Профи', 'магазин', 'rewarded', 'gal-rush-expansion.js', 'gal-rush-main-menu.js', 'gal-rush-stage2.js', 'GALRUSH_EXTENSION_API', 'window.SDK_OPTIONS', 'api.gamemonetize.com/sdk.js', 'b6yxm69vp3lwf4nqp81zoa7dhi0mtyyw', 'Коснись соседней клетки']) {
   if (!html.toLowerCase().includes(required.toLowerCase())) throw new Error('Missing expected game feature marker: ' + required);
 }
 
