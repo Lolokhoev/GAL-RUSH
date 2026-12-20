@@ -15,3 +15,5 @@ for(const marker of ['<body','<header','class="app"','id="modeModal"','id="modeB
  const p=html.indexOf(marker);
  if(p>=0)console.log('***MARKER '+marker+'***\\n'+html.slice(Math.max(0,p-150),Math.min(html.length,p+6500)).replace(/\\s+/g,' '));
 }
+
+// Inspect main screen entry points.
