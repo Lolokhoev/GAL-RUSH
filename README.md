@@ -1,6 +1,14 @@
-# GAL RUSH 0.9
+# GAL RUSH 1.0
 
 GAL RUSH is a mobile-first, turn-based tactical board game. You manually move your character or place one of your limited barriers. The first player to reach the finish wins.
+
+## Release 1.0
+- Reworked first launch into a conventional game flow: main menu, mode selection, difficulty selection, then match start.
+- Added a persistent home-menu shortcut during gameplay and a return-to-current-match action.
+- Main menu routes to the existing 45-item store, the 11-item extra cosmetic collection, profile, quests, statistics and settings.
+- Replaced saturated multicolour interface surfaces with a restrained charcoal/graphite palette and a muted sage accent.
+- Desaturated the existing board presentation slightly while preserving board drawing and the underlying move/barrier rules.
+- Added a mobile-first menu layout with responsive sizing and safe-area support.
 
 ## Release 0.9
 - GAL RUSH Club companion hub: overview, store, statistics, quests and settings in a single no-scroll screen overlay.
