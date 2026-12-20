@@ -49,6 +49,7 @@ window.GALRUSH_EXTENSION_API = {
 if (!fixedHtml.includes(walletMarker)) throw new Error('GAL RUSH wallet integration point was not found.');
 fixedHtml = fixedHtml.replace(walletMarker, walletMarker + walletBridge);
 const expansionTag = '<script src="./gal-rush-expansion.js" defer></script>';
-if (!fixedHtml.includes(expansionTag)) fixedHtml = fixedHtml.replace('</body>', expansionTag + '</body>');
+const mainMenuTag = '<script src="./gal-rush-main-menu.js" defer></script>';
+if (!fixedHtml.includes(expansionTag)) fixedHtml = fixedHtml.replace('</body>', expansionTag + mainMenuTag + '</body>');
 writeFileSync(new URL('../index.html', import.meta.url), fixedHtml, 'utf8');
 console.log(`Restored GAL RUSH index.html (${Buffer.byteLength(fixedHtml)} bytes) from ${sourceParts.length} verified chunks.`);
