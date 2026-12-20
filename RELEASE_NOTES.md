@@ -1,5 +1,10 @@
 # GAL RUSH — Release Notes
 
+## 1.3.1
+- Set White as the default palette and migrated old Classic selections to White.
+- Black and Blue remain free selectable themes.
+
+
 ## 1.3.0
 
 - Minimal gameplay screen with a single settings gear and no profile, wallet, mode, help or music shortcuts during a match.

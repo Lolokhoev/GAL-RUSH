@@ -1,4 +1,9 @@
-# GAL RUSH 1.3.0
+# GAL RUSH 1.3.1
+
+## Release 1.3.1
+- White is now the default palette for new installs.
+- Existing profiles that were still on the legacy classic palette migrate to the new White theme; Black and Blue remain available at no cost.
+
 
 ## Release 1.3.0
 - Added a minimal match HUD: one gear control remains above the board; profile, wallet, mode switching, help, music shortcut, move history and restart controls are hidden during play.
