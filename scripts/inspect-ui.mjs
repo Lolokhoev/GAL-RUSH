@@ -10,3 +10,8 @@ for(const term of ['function openMode','function startGame','function setMode','
 }
 
 // Trigger UI inspection.
+
+for(const marker of ['<body','<header','class="app"','id="modeModal"','id="modeBtn"','id="coinBalance"']) {
+ const p=html.indexOf(marker);
+ if(p>=0)console.log('***MARKER '+marker+'***\\n'+html.slice(Math.max(0,p-150),Math.min(html.length,p+6500)).replace(/\\s+/g,' '));
+}
