@@ -67,7 +67,7 @@ function renderStore(){
   const label=equipped?'ИСПОЛЬЗУЕТСЯ':own?'ИСПОЛЬЗОВАТЬ':'◈ '+i.price+' GC';
   return '<article class="item"><div class="item-icon">'+i.icon+'</div><div class="item-copy"><b>'+i.name+'</b><p>'+i.desc+'</p><small>'+i.rarity+' · '+(own?'В КОЛЛЕКЦИИ':i.price+' GC')+'</small></div><button class="btn '+(own?'':'primary')+'" data-item="'+i.id+'" '+(equipped?'disabled':'')+'>'+label+'</button></article>'
  }).join('');
- return '<div class="section">НОВЫЕ КОСМЕТИЧЕСКИЕ ПРЕДМЕТЫ</div><div class="cats">'+cats+'</div>'+items+'<p style="font-size:8px;color:#91b6a7;line-height:1.5">Покупки списывают GAL COINS из основного кошелька. Новые предметы сохраняются на этом устройстве. Серверная синхронизация пока не подключена.</p>'
+ return '<div class="section">НОВЫЕ КОСМЕТИЧЕСКИЕ ПРЕДМЕТЫ</div><div class="cats">'+cats+'</div>'+items+'<div class="actions"><button class="btn primary" data-action="mainShop">Открыть основной магазин · 45 предметов</button></div><p style="font-size:8px;color:#91b6a7;line-height:1.5">Покупки списывают GAL COINS из основного кошелька. Новые предметы сохраняются на этом устройстве. Серверная синхронизация пока не подключена.</p>'
 }
 function renderStats(){
  const p=profile(),s=p.stats||{},m=Number(s.matches)||0,w=Number(s.wins)||0;
@@ -91,12 +91,13 @@ function close(){root.classList.remove('open');$('grxOpen')?.focus()}
 function native(action){
  close();
  if(action==='wallet')$('walletButton')?.click();
+ if(action==='mainShop'){$('walletButton')?.click();setTimeout(()=>$('shopTab')?.click(),100)}
  if(action==='profile')$('profileButton')?.click();
  if(action==='rules')$('helpBtn')?.click();
  if(action==='quests'){$('profileButton')?.click();setTimeout(()=>$('profileQuests')?.scrollIntoView({behavior:prefs.reducedMotion?'auto':'smooth',block:'start'}),100)}
  if(action==='export'){$('profileButton')?.click();setTimeout(()=>$('exportProfileBtn')?.click(),100)}
  if(action==='import'){$('profileButton')?.click();setTimeout(()=>$('importProfileBtn')?.click(),100)}
- if(action==='reset'&&confirm('Сбросить только покупки и настройки GAL RUSH Club? Основной баланс и профиль останутся без изменений.')){data={...base,owned:[],equipped:{...base.equipped}};prefs={...prefBase};save();savePrefs();apply();render()}
+ if(action==='reset'&&confirm('Сбросить настройки и снять активное оформление? Купленные предметы, баланс и профиль сохранятся.')){data={...data,equipped:{...base.equipped}};const soundOn=$('soundBtn')?.textContent.includes('♫')||false;prefs={...prefBase,sound:soundOn};save();savePrefs();apply();render()}
 }
 function buy(id){
  const i=catalog.find(x=>x.id===id);if(!i)return;
