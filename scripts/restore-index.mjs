@@ -30,6 +30,25 @@ if (Buffer.byteLength(html, 'utf8') !== 125686 ||
   throw new Error('The reconstructed GAL RUSH HTML failed the integrity check.');
 }
 
-const fixedHtml = html.replaceAll('./icons/icon-192.png', './icons/icon.svg');
+let fixedHtml = html.replaceAll('./icons/icon-192.png', './icons/icon.svg');
+const walletMarker = "function saveWallet(){try{localStorage.setItem(WALLET_KEY,JSON.stringify(wallet))}catch{}}";
+const walletBridge = `
+window.GALRUSH_EXTENSION_API = {
+  getWallet(){ return { coins: Number(wallet.coins)||0, ownedCosmetics: [...(wallet.ownedCosmetics||[])], equippedCosmetics: {...(wallet.equippedCosmetics||{})} }; },
+  getProfile(){ return { name: profile.name||'Игрок', avatar: profile.avatar||'♟', xp: Number(profile.xp)||0, rating: Number(profile.rating)||500, stats: {...(profile.stats||{})} }; },
+  spendCoins(amount){
+    const value = Math.floor(Number(amount));
+    if (!Number.isFinite(value) || value <= 0 || Number(wallet.coins||0) < value) return false;
+    wallet.coins -= value;
+    saveWallet();
+    const balance = String(wallet.coins);
+    for (const id of ['coinBalance','walletBalance']) { const node=document.getElementById(id); if(node) node.textContent=balance; }
+    return true;
+  }
+};`;
+if (!fixedHtml.includes(walletMarker)) throw new Error('GAL RUSH wallet integration point was not found.');
+fixedHtml = fixedHtml.replace(walletMarker, walletMarker + walletBridge);
+const expansionTag = '<script src="./gal-rush-expansion.js" defer></script>';
+if (!fixedHtml.includes(expansionTag)) fixedHtml = fixedHtml.replace(/<\\/body>/i, expansionTag + '</body>');
 writeFileSync(new URL('../index.html', import.meta.url), fixedHtml, 'utf8');
 console.log(`Restored GAL RUSH index.html (${Buffer.byteLength(fixedHtml)} bytes) from ${sourceParts.length} verified chunks.`);
