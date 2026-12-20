@@ -17,6 +17,7 @@ style.textContent = `
 html,body{background:#edf4f1!important;color:#17313a!important}
 body{background:linear-gradient(180deg,#f4f8f5 0%,#eaf2f1 100%)!important}
 .app{background:#f6faf8!important;color:#17313a!important;border-color:#dbe8e3!important;box-shadow:0 12px 38px #1e3d3a12!important}
+body[data-gr-theme] .app{background:#f6faf8!important;color:#17313a!important}
 .player-card,.turn-line,.action-card,.wallet-hero,.econ-card,.level-card,.profile-stat,.achievement-item,.mission-row{
   background:#fff!important;border:1px solid #dce8e4!important;color:#17313a!important;box-shadow:0 5px 16px #27413b0b!important
 }
