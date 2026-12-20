@@ -72,9 +72,29 @@ function header(title,sub){return '<div class="view-head"><button class="back" d
 function statsCompact(p){const s=p.stats||{};return '<div class="stat-grid"><div class="stat"><small>УРОВЕНЬ</small><b>'+Math.max(1,Math.floor((Number(p.xp)||0)/250)+1)+'</b><p>'+(Number(p.xp)||0)+' XP опыта</p></div><div class="stat"><small>РЕЙТИНГ</small><b>'+(Number(p.rating)||500)+'</b><p>Локальный профиль</p></div></div>'}
 function home(){
  const p=refresh().p,name=esc(p.name||'Игрок');
- return '<section class="hero"><div class="eyebrow">ВАША СЛЕДУЮЩАЯ ПАРТИЯ</div><h1>Планируй.<br>Блокируй. Побеждай.</h1><p>Пошаговая тактическая игра, где каждый ход меняет маршрут к финишу. Побеждает не самый быстрый, а тот, кто думает точнее.</p><div class="hero-board" aria-hidden="true"><i class="player"></i><i></i><i></i><i class="barrier"></i><i></i><i></i><i></i><i></i><i class="barrier"></i><i></i><i></i><i></i><i></i><i class="finish"></i></div><button class="primary-cta" data-action="play">НАЧАТЬ ИГРУ →</button><button class="resume '+(hasSession?'visible':'')+'" data-action="resume">↩ ВЕРНУТЬСЯ К ТЕКУЩЕЙ ПАРТИИ</button></section><div class="quick-title"><span>ЦЕНТР ИГРЫ</span><span>'+name.toUpperCase()+'</span></div><div class="quick-grid"><button class="quick" data-action="shop"><span class="ico">◈</span><span><b>Магазин</b><small>Косметика и оформление</small></span></button><button class="quick" data-action="profile"><span class="ico">♙</span><span><b>Профиль</b><small>Уровень и достижения</small></span></button><button class="quick" data-action="tasks"><span class="ico">◎</span><span><b>Задания</b><small>Ежедневные и недельные</small></span></button><button class="quick" data-action="settings"><span class="ico">⚙</span><span><b>Настройки</b><small>Звук и отображение</small></span></button><button class="quick" data-action="guide"><span class="ico">?</span><span><b>Как играть</b><small>Правила за минуту</small></span></button></div><div class="quick-title"><span>ТВОЙ ПРОГРЕСС</span><button data-action="stats" style="border:0;background:none;color:#aab8ae;font-size:9px;font-weight:900">ПОДРОБНЕЕ →</button></div>'+statsCompact(p);
-}
-function play(){
+ return '<section class="hero"><div class="eyebrow">ВАША СЛЕДУЮЩАЯ ПАРТИЯ</div><h1>Планируй.<br>Блокируй. Побеждай.</h1><p>Пошаговая тактическая игра, где каждый ход меняет маршрут к финишу. Побеждает не самый быстрый, а тот, кто думает точнее.</p><div class="hero-board" aria-hidden="true"><i class="player"></i><i></i><i></i><i class="barrier"></i><i></i><i></i><i></i><i></i><i class="barrier"></i><i></i><i></i><i></i><i></i><i class="finish"></i></div><button class="primary-cta" data-action="play">НАЧАТЬ ИГРУ →</button><button class="resume '+(hasSession?'visible':'')+'" data-action="resume">↩ ВЕРНУТЬСЯ К ТЕКУЩЕЙ ПАРТИИ</button></section>
+ <div class="quick-title"><span>НАГРАДЫ И ЗАДАНИЯ</span><span>ПОЛУЧАЙ ЗА АКТИВНОСТЬ</span></div>
+ <div class="quick-grid">
+  <button class="quick daily" data-action="bonus"><span class="ico">✦</span><span><b>Ежедневный бонус</b><small>Забрать награду за вход</small></span></button>
+  <button class="quick" data-action="tasks"><span class="ico">◎</span><span><b>Задания</b><small>Ежедневные и недельные цели</small></span></button>
+ </div>
+ <div class="quick-title"><span>МАГАЗИНЫ</span><span>56 ПРЕДМЕТОВ</span></div>
+ <div class="quick-grid">
+  <button class="quick" data-action="shop"><span class="ico">◈</span><span><b>Магазин</b><small>45 предметов и оформление</small></span></button>
+  <button class="quick" data-action="extraShop"><span class="ico">✧</span><span><b>Коллекция</b><small>Дополнительные 11 предметов</small></span></button>
+ </div>
+ <div class="quick-title"><span>ПРОФИЛЬ И РЕЗУЛЬТАТЫ</span><span>${name.toUpperCase()}</span></div>
+ <div class="quick-grid">
+  <button class="quick" data-action="profile"><span class="ico">♙</span><span><b>Профиль</b><small>Уровень и достижения</small></span></button>
+  <button class="quick" data-action="stats"><span class="ico">▤</span><span><b>Статистика</b><small>История и результаты</small></span></button>
+ </div>
+ <div class="quick-title"><span>НАСТРОЙКИ И СПРАВКА</span></div>
+ <div class="quick-grid">
+  <button class="quick" data-action="settings"><span class="ico">⚙</span><span><b>Настройки</b><small>Звук и отображение</small></span></button>
+  <button class="quick" data-action="guide"><span class="ico">?</span><span><b>Как играть</b><small>Правила за минуту</small></span></button>
+ </div>
+ <div class="quick-title"><span>ТВОЙ ПРОГРЕСС</span></div>'+statsCompact(p);
+}function play(){
  const modes=[{id:'cpu',icon:'◉',title:'Против компьютера',desc:'Тренируй тактику против бота. Выбирай сложность.'},{id:'local',icon:'♟',title:'Два игрока на одном устройстве',desc:'Передавайте телефон после каждого хода.'},{id:'online',icon:'⌁',title:'Онлайн с другом',desc:'Играйте с разных устройств по коду комнаты.'}];
  return header('Новая партия','Сначала выбери режим, затем настрой матч.')+'<div class="mode-list">'+modes.map(m=>'<button class="mode-card '+(selectedMode===m.id?'selected':'')+'" data-mode-choice="'+m.id+'" type="button"><span class="mode-icon">'+m.icon+'</span><span class="mode-copy"><b>'+m.title+'</b><small>'+m.desc+'</small></span><span class="check">'+(selectedMode===m.id?'✓':'›')+'</span></button>').join('')+'</div><div class="difficulty" '+(selectedMode==='cpu'?'':'hidden')+'><label for="grMenuDifficulty">СЛОЖНОСТЬ СОПЕРНИКА</label><select id="grMenuDifficulty"><option value="easy" '+(selectedDifficulty==='easy'?'selected':'')+'>Лёгкая · 20 GC за победу</option><option value="normal" '+(selectedDifficulty==='normal'?'selected':'')+'>Умная · 35 GC за победу</option><option value="hard" '+(selectedDifficulty==='hard'?'selected':'')+'>Сложная · 55 GC за победу</option><option value="expert" '+(selectedDifficulty==='expert'?'selected':'')+'>Профи · 85 GC за победу</option></select><p class="note">Сложность фиксируется на время партии. Награды за матч зависят от выбранного уровня.</p></div><button class="primary-cta" data-action="start">'+(selectedMode==='online'?'ПЕРЕЙТИ К ОНЛАЙН-КОМНАТЕ':'НАЧАТЬ ПАРТИЮ')+' →</button><p class="note">У обоих игроков есть ограниченный запас барьеров. Нельзя перекрыть сопернику все пути к финишу.</p>';
 }
@@ -92,20 +112,22 @@ function stats(){
 }
 function render(){body.innerHTML=page==='home'?home():page==='play'?play():page==='guide'?guide():page==='shop'?shop():stats()}
 function show(next){page=next;render()}
-function openMenu(next){document.body.classList.add('gr-menu-open');root.classList.add('open');show(next||'home')}
-function closeMenu(){root.classList.remove('open');document.body.classList.remove('gr-menu-open')}
+function openMenu(next){if(hasSession)window.GALRUSH_EXTENSION_API?.pauseGame?.();document.body.classList.add('gr-menu-open');root.classList.add('open');show(next||'home')}
+function closeMenu(resume=false){root.classList.remove('open');document.body.classList.remove('gr-menu-open');if(resume&&hasSession)window.GALRUSH_EXTENSION_API?.resumeGame?.()}
 function launch(){
  const mode=selectedMode;
  if(mode==='cpu'){selectedDifficulty=$('grMenuDifficulty')?.value||selectedDifficulty;const d=$('difficulty');if(d){d.value=selectedDifficulty;d.dispatchEvent(new Event('change',{bubbles:true}))}}
- saveSetup();hasSession=true;closeMenu();
+ window.GALRUSH_EXTENSION_API?.resumeGame?.();saveSetup();hasSession=true;closeMenu(false);
  requestAnimationFrame(()=>{$('modeBtn')?.click();requestAnimationFrame(()=>document.querySelector('.mode-option[data-mode="'+mode+'"]')?.click())});
 }
 function openNative(action){
- closeMenu();
- if(action==='mainShop'){$('walletButton')?.click();setTimeout(()=>$('shopTab')?.click(),80)}
+ closeMenu(false);
+ if(hasSession)document.body.classList.add('gr-match-active');
+ if(action==='bonus'){$('walletButton')?.click();setTimeout(()=>{$('earnTab')?.click();$('dailyClaimBtn')?.focus()},80)}
+ else if(action==='mainShop'){$('walletButton')?.click();setTimeout(()=>$('shopTab')?.click(),80)}
  else if(action==='extraShop'){$('grxOpen')?.click();setTimeout(()=>document.querySelector('#grxHub [data-tab="store"]')?.click(),80)}
  else if(action==='profile')$('profileButton')?.click();
- else if(action==='tasks'){$('profileButton')?.click();setTimeout(()=>{document.querySelector('[data-profile-tab="quests"]')?.click();$('profileQuests')?.scrollIntoView({behavior:prefs.reducedMotion?'auto':'smooth',block:'start'})},120)}
+ else if(action==='tasks'){$('profileButton')?.click();setTimeout(()=>{document.querySelector('[data-profile-tab="quests"]')?.click();$('profileQuests')?.scrollIntoView({behavior:prefs.reducedMotion?'auto':'smooth',block:'start'})},100)}
  else if(action==='settings'){$('grxOpen')?.click();setTimeout(()=>document.querySelector('#grxHub [data-tab="settings"]')?.click(),80)}
  else if(action==='rules')$('helpBtn')?.click();
 }
@@ -114,10 +136,10 @@ root.addEventListener('click',e=>{
  if(m){selectedMode=m.dataset.modeChoice;saveSetup();show('play');return}
  if(!a)return;
  const x=a.dataset.action;
- if(x==='home')show('home');else if(x==='play')show('play');else if(x==='guide')show('guide');else if(x==='start')launch();else if(x==='resume'&&hasSession)closeMenu();else if(x==='shop')show('shop');else if(x==='stats')show('stats');else if(['mainShop','extraShop','profile','tasks','settings','rules'].includes(x))openNative(x);
+ if(x==='home')show('home');else if(x==='play')show('play');else if(x==='guide')show('guide');else if(x==='start')launch();else if(x==='resume'&&hasSession)closeMenu(true);else if(x==='shop')show('shop');else if(x==='stats')show('stats');else if(['bonus','mainShop','extraShop','profile','tasks','settings','rules'].includes(x))openNative(x);
 });
 root.addEventListener('change',e=>{if(e.target.id==='grMenuDifficulty'){selectedDifficulty=e.target.value;saveSetup()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('open')){if(page==='home')closeMenu();else show('home')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('open')){if(page==='home')closeMenu(true);else show('home')}});
 const menuButton=document.createElement('button');menuButton.id='grMenuButton';menuButton.type='button';menuButton.title='Главное меню';menuButton.setAttribute('aria-label','Открыть главное меню');menuButton.textContent='⌂';
 const menuHeaderEl=$('modeBtn')?.parentElement;if(menuHeaderEl)menuHeaderEl.insertBefore(menuButton,$('modeBtn'));else document.body.appendChild(menuButton);
 menuButton.addEventListener('click',()=>openMenu('home'));

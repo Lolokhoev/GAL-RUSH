@@ -113,6 +113,15 @@ body.gr-match-active .modal-card{border-radius:20px!important}
   #grMainMenu .hero h1{font-size:clamp(23px,5.5vw,31px)!important}
 }
 `;
+style.textContent += `
+#grMainMenu .quick.daily{background:#e8f4ec!important;border-color:#a2c6af!important}
+#grMainMenu .quick.daily .ico{background:#d2ebdb!important;color:#285d45!important}
+#grMainMenu .quick-title{margin-top:18px!important}
+#grMainMenu .hero-board{border-color:#d6e5dc!important;box-shadow:0 12px 24px rgba(48,86,67,.08)!important}
+#grMainMenu .hero-board i.finish{animation:grFinishGlow 2.8s ease-in-out infinite}
+@keyframes grFinishGlow{0%,100%{box-shadow:0 0 0 0 rgba(87,158,121,.10)}50%{box-shadow:0 0 0 7px rgba(87,158,121,.18)}}
+@media(prefers-reduced-motion:reduce){#grMainMenu .hero-board i.finish{animation:none!important}}
+`;
 document.head.appendChild(style);
 
 function setMatchActive(active){
