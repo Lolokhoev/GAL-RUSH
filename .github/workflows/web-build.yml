@@ -1,0 +1,37 @@
+name: Build GAL RUSH web package
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'source/**'
+      - 'scripts/**'
+      - 'src/**'
+      - 'package.json'
+      - 'vite.config.mjs'
+      - 'public/**'
+      - '.github/workflows/web-build.yml'
+permissions:
+  contents: read
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Restore HTML from verified source chunks
+        run: npm run restore
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate source
+        run: npm run validate
+      - name: Build website
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gal-rush-web-dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 14
