@@ -1,0 +1,130 @@
+(() => {
+'use strict';
+const KEY='galrush_expansion_v1', PREF='galrush_expansion_prefs_v1';
+const $=id=>document.getElementById(id);
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??f}catch{return f}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const base={owned:[],equipped:{theme:'classic',frame:'none',board:'classic',effect:'none'}};
+const prefBase={sound:null,reducedMotion:false,vibration:true,highContrast:false,largeControls:false};
+let data=read(KEY,base),prefs={...prefBase,...read(PREF,{})};
+data={...base,...data,owned:Array.isArray(data.owned)?[...new Set(data.owned)]:[],equipped:{...base.equipped,...(data.equipped||{})}};
+const catalog=[
+{id:'theme_aurora',group:'theme',name:'Полярное сияние',desc:'Бирюзовые акценты и светлая сетка.',price:180,icon:'✦',rarity:'Редкая'},
+{id:'theme_midnight',group:'theme',name:'Полночь',desc:'Глубокая тёмная палитра с ледяными линиями.',price:240,icon:'☾',rarity:'Редкая'},
+{id:'theme_ember',group:'theme',name:'Жар',desc:'Тёплые красно-оранжевые акценты.',price:320,icon:'✹',rarity:'Эпическая'},
+{id:'theme_royal',group:'theme',name:'Королевский',desc:'Фиолетовый интерфейс с золотыми деталями.',price:420,icon:'♛',rarity:'Эпическая'},
+{id:'frame_silver',group:'frame',name:'Серебряная рамка',desc:'Серебряная окантовка аватара.',price:100,icon:'◇',rarity:'Обычная'},
+{id:'frame_gold',group:'frame',name:'Золотая рамка',desc:'Золотой контур профиля.',price:220,icon:'✧',rarity:'Редкая'},
+{id:'frame_cosmic',group:'frame',name:'Космическая рамка',desc:'Многослойное сияние аватара.',price:360,icon:'✺',rarity:'Эпическая'},
+{id:'board_coords',group:'board',name:'Координатная сетка',desc:'Тонкие направляющие на игровом поле.',price:140,icon:'▦',rarity:'Обычная'},
+{id:'board_neon',group:'board',name:'Неоновая сетка',desc:'Светящиеся границы игрового поля.',price:260,icon:'▧',rarity:'Редкая'},
+{id:'effect_stars',group:'effect',name:'Звёздный финиш',desc:'Подсветка поля при завершении матча.',price:280,icon:'✷',rarity:'Редкая'},
+{id:'effect_pulse',group:'effect',name:'Импульс',desc:'Пульсирующий эффект финального момента.',price:380,icon:'◎',rarity:'Эпическая'}
+];
+const groups={theme:'ТЕМЫ',frame:'РАМКИ',board:'ПОЛЕ',effect:'ЭФФЕКТЫ'};
+const css=[
+'#grxOpen{width:30px;height:30px;border-radius:9px;border:1px solid #d5ffb533;background:#14383b;color:#eaffdc;font-weight:900;font-size:16px;display:grid;place-items:center;cursor:pointer;flex:none}',
+'#grxHub{position:fixed;inset:0;z-index:9999;display:none;background:#031317dc;backdrop-filter:blur(8px);padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);box-sizing:border-box;color:#edffe9;font-family:inherit}',
+'#grxHub.open{display:flex;align-items:center;justify-content:center}#grxHub .shell{width:min(720px,100%);height:min(820px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid #b9f58b3d;border-radius:18px;background:linear-gradient(160deg,#102f35,#092126 68%,#101e27);box-shadow:0 24px 80px #000b}',
+'#grxHub .head{display:flex;align-items:center;gap:9px;padding:12px;border-bottom:1px solid #d8ffe51a}#grxHub .mark{width:36px;height:36px;border-radius:11px;background:#caff8d;color:#102b27;display:grid;place-items:center;font-weight:1000;font-size:19px}#grxHub .title{flex:1;min-width:0}#grxHub .title b{display:block;font-size:13px;letter-spacing:1px}#grxHub .title small{display:block;margin-top:3px;color:#a8c9bc;font-size:9px}#grxHub .balance{padding:7px 9px;border:1px solid #d5ffb52e;border-radius:10px;background:#0a252b;color:#d9ff91;font-weight:900;font-size:11px;white-space:nowrap}#grxHub .close{width:32px;height:32px;border:1px solid #d5ffb52e;border-radius:9px;background:#14383b;color:#efffea;font-size:19px}',
+'#grxHub .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px;border-bottom:1px solid #d8ffe51a}#grxHub .tab{min-width:0;padding:8px 2px;border:1px solid transparent;border-radius:8px;background:#0a252b;color:#a9cabb;font-size:9px;font-weight:900}#grxHub .tab.active{background:#d9ff91;color:#17302a;border-color:#d9ff91}',
+'#grxHub .content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:11px}#grxHub .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#grxHub .card{min-width:0;padding:11px;border:1px solid #d5ffb526;border-radius:12px;background:linear-gradient(145deg,#153a40,#0b282f)}#grxHub .card b{display:block;font-size:11px}#grxHub .card p{margin:5px 0 0;color:#a9c8bb;font-size:9px;line-height:1.45}#grxHub .value{font-size:20px;font-weight:1000;color:#d9ff91;margin:4px 0}#grxHub .section{font-size:9px;font-weight:1000;letter-spacing:1.1px;color:#b8d5c6;margin:4px 0 9px}',
+'#grxHub .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}#grxHub .btn{border:1px solid #d5ffb540;border-radius:9px;padding:8px 10px;background:#173d3d;color:#efffea;font-size:9px;font-weight:900;cursor:pointer}#grxHub .btn.primary{background:#d9ff91;color:#17302a;border-color:#d9ff91}#grxHub .btn:disabled{opacity:.5}',
+'#grxHub .cats{display:flex;gap:5px;overflow:auto;padding:2px 0 9px}#grxHub .cat{flex:none;padding:7px 9px;border:1px solid #d5ffb533;border-radius:20px;background:#0a252b;color:#b9d1c5;font-size:8px;font-weight:900}#grxHub .cat.active{background:#d9ff91;color:#17302a}',
+'#grxHub .item{display:flex;gap:8px;align-items:center;padding:9px;border:1px solid #d5ffb526;border-radius:12px;background:#103139;margin-bottom:7px}#grxHub .item-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:10px;background:#d9ff9117;color:#d9ff91;font-size:20px}#grxHub .item-copy{min-width:0;flex:1}#grxHub .item-copy b{font-size:10px}#grxHub .item-copy p{font-size:8px;color:#a8c9bb;line-height:1.35;margin:3px 0}#grxHub .item-copy small{color:#d9ff91;font-size:8px;font-weight:900}#grxHub .item .btn{flex:none;min-width:76px;padding:7px 5px}',
+'#grxHub .setting{display:flex;align-items:center;gap:10px;padding:10px 3px;border-bottom:1px solid #d5ffb51c}#grxHub .setting-copy{flex:1;min-width:0}#grxHub .setting-copy b{font-size:10px}#grxHub .setting-copy small{display:block;color:#a8c9bb;font-size:8px;line-height:1.35;margin-top:3px}#grxHub .switch{width:40px;height:23px;flex:none;accent-color:#caff8d}',
+'#grxHub .foot{padding:9px;border-top:1px solid #d8ffe51a;color:#87ab9e;font-size:8px;text-align:center}',
+'body.grx-reduced-motion *,body.grx-reduced-motion *:before,body.grx-reduced-motion *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}',
+'body.grx-high-contrast .app,body.grx-high-contrast .board-wrap,body.grx-high-contrast .player-card{outline:1px solid #efffe7!important;outline-offset:1px}body.grx-large-controls .action,body.grx-large-controls .top-btn,body.grx-large-controls .icon-btn{min-height:42px!important;font-size:11px!important}',
+'body[data-gr-theme=theme_aurora]{filter:hue-rotate(10deg) saturate(1.12)}body[data-gr-theme=theme_midnight] .app{background:linear-gradient(145deg,#07141e,#111c2c)!important}body[data-gr-theme=theme_ember] .app{background:linear-gradient(145deg,#321d20,#10242a)!important}body[data-gr-theme=theme_royal] .app{background:linear-gradient(145deg,#251b3b,#10242a)!important}',
+'body[data-gr-frame=frame_silver] #profileAvatar,body[data-gr-frame=frame_silver] #profileAvatarLarge{outline:2px solid #dce5eb;box-shadow:0 0 0 4px #aabac344}body[data-gr-frame=frame_gold] #profileAvatar,body[data-gr-frame=frame_gold] #profileAvatarLarge{outline:2px solid #ffd66b;box-shadow:0 0 0 4px #dca72c66}body[data-gr-frame=frame_cosmic] #profileAvatar,body[data-gr-frame=frame_cosmic] #profileAvatarLarge{outline:2px solid #d4a7ff;box-shadow:0 0 0 5px #8e61cd88,0 0 20px #c79affaa}',
+'body[data-gr-board=board_coords] #boardWrap:after{content:"";position:absolute;inset:4px;border-radius:14px;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(11.111% - 1px),#e6ffe72b calc(11.111% - 1px) 11.111%),repeating-linear-gradient(0deg,transparent 0 calc(8.333% - 1px),#e6ffe72b calc(8.333% - 1px) 8.333%)}body[data-gr-board=board_neon] #boardWrap{box-shadow:0 0 0 1px #b6fffa,0 0 18px #5effef77,inset 0 0 24px #5effef22!important}',
+'body.grx-celebrate #boardWrap{animation:grxPulse .65s ease-in-out 2}@keyframes grxPulse{50%{filter:brightness(1.4) saturate(1.5);box-shadow:0 0 30px #d9ff91aa}}',
+'@media(max-width:430px){#grxHub{padding-left:5px;padding-right:5px}#grxHub .shell{border-radius:14px}#grxHub .head{padding:10px}#grxHub .tabs{padding:6px;gap:3px}#grxHub .tab{font-size:8px;padding:8px 1px}#grxHub .content{padding:9px}#grxHub .card{padding:9px}}'
+].join('');
+const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
+const root=document.createElement('div');root.id='grxHub';
+root.innerHTML='<section class="shell" role="dialog" aria-modal="true" aria-label="GAL RUSH Club"><header class="head"><div class="mark">G</div><div class="title"><b>GAL RUSH CLUB</b><small>Коллекция · развитие · настройки</small></div><div class="balance" id="grxBalance">◈ 120 GC</div><button class="close" id="grxClose" type="button" aria-label="Закрыть">×</button></header><nav class="tabs"><button class="tab active" data-tab="overview">ОБЗОР</button><button class="tab" data-tab="store">МАГАЗИН</button><button class="tab" data-tab="stats">СТАТИСТИКА</button><button class="tab" data-tab="tasks">ЗАДАНИЯ</button><button class="tab" data-tab="settings">НАСТРОЙКИ</button></nav><main class="content" id="grxContent"></main><footer class="foot">Косметика не влияет на честность партии · GAL RUSH</footer></section>';
+document.body.appendChild(root);
+let activeTab='overview',activeCategory='theme';
+function wallet(){try{return window.GALRUSH_EXTENSION_API?.getWallet?.()||{coins:Number($('coinBalance')?.textContent||0)}}catch{return{coins:0}}}
+function profile(){try{return window.GALRUSH_EXTENSION_API?.getProfile?.()||{}}catch{return{}}}
+function balance(){const n=Math.max(0,Math.floor(Number(wallet().coins)||0));if($('grxBalance'))$('grxBalance').textContent='◈ '+n+' GC';return n}
+function apply(){
+ document.body.dataset.grTheme=data.equipped.theme||'classic';document.body.dataset.grFrame=data.equipped.frame||'none';document.body.dataset.grBoard=data.equipped.board||'classic';document.body.classList.toggle('grx-reduced-motion',!!prefs.reducedMotion);document.body.classList.toggle('grx-high-contrast',!!prefs.highContrast);document.body.classList.toggle('grx-large-controls',!!prefs.largeControls);
+ const snd=$('soundBtn');if(snd&&prefs.sound!==null&&snd.dataset.grInit!=='1'){snd.dataset.grInit='1';if(snd.textContent.includes('♫')!==!!prefs.sound)snd.click()}
+}
+function save(){write(KEY,data)}function savePrefs(){write(PREF,prefs)}
+function card(title,value,desc){return '<article class="card"><b>'+title+'</b><div class="value">'+value+'</div><p>'+desc+'</p></article>'}
+function renderOverview(){
+ const p=profile(),s=p.stats||{},w=Number(s.wins)||0,m=Number(s.matches)||0;
+ return '<div class="section">ТВОЙ GAL RUSH</div><div class="grid">'+card('Баланс',balance()+' GC','Основной игровой кошелёк')+card('Опыт',Number(p.xp)||0,'XP профиля')+card('Победы',w,'Из '+m+' завершённых матчей')+card('Коллекция',data.owned.length+1,'Дополнительные оформления')+'</div><article class="card" style="margin-top:8px"><b>БЫСТРЫЕ ДЕЙСТВИЯ</b><p>Открывай существующие игровые разделы прямо отсюда.</p><div class="actions"><button class="btn primary" data-action="wallet">Заработать монеты</button><button class="btn" data-action="profile">Профиль и достижения</button><button class="btn" data-action="rules">Правила игры</button></div></article>'
+}
+function renderStore(){
+ const cats=Object.keys(groups).map(k=>'<button class="cat '+(k===activeCategory?'active':'')+'" data-category="'+k+'">'+groups[k]+'</button>').join('');
+ const items=catalog.filter(i=>i.group===activeCategory).map(i=>{
+  const own=data.owned.includes(i.id),equipped=data.equipped[i.group]===i.id;
+  const label=equipped?'ИСПОЛЬЗУЕТСЯ':own?'ИСПОЛЬЗОВАТЬ':'◈ '+i.price+' GC';
+  return '<article class="item"><div class="item-icon">'+i.icon+'</div><div class="item-copy"><b>'+i.name+'</b><p>'+i.desc+'</p><small>'+i.rarity+' · '+(own?'В КОЛЛЕКЦИИ':i.price+' GC')+'</small></div><button class="btn '+(own?'':'primary')+'" data-item="'+i.id+'" '+(equipped?'disabled':'')+'>'+label+'</button></article>'
+ }).join('');
+ return '<div class="section">НОВЫЕ КОСМЕТИЧЕСКИЕ ПРЕДМЕТЫ</div><div class="cats">'+cats+'</div>'+items+'<p style="font-size:8px;color:#91b6a7;line-height:1.5">Покупки списывают GAL COINS из основного кошелька. Новые предметы сохраняются на этом устройстве. Серверная синхронизация пока не подключена.</p>'
+}
+function renderStats(){
+ const p=profile(),s=p.stats||{},m=Number(s.matches)||0,w=Number(s.wins)||0;
+ return '<div class="section">ТАКТИЧЕСКАЯ СТАТИСТИКА</div><div class="grid">'+card('Матчи',m,'Завершённые партии')+card('Победы',w,'Успешные финиши')+card('Поражения',Number(s.losses)||0,'Партии без победы')+card('Процент побед',(m?Math.round(w/m*100):0)+'%','От общего числа матчей')+card('Барьеры',Number(s.barriersPlaced)||0,'Установлено препятствий')+card('Ходы',Number(s.moves)||0,'Перемещения')+card('Лучшая серия',Number(s.bestStreak)||0,'Победы подряд')+card('Рейтинг',Number(p.rating)||500,'Локальный рейтинг')+'</div><div class="actions"><button class="btn" data-action="profile">Полный профиль и история</button></div>'
+}
+function setting(key,title,desc){return '<label class="setting"><span class="setting-copy"><b>'+title+'</b><small>'+desc+'</small></span><input class="switch" type="checkbox" data-pref="'+key+'" '+(prefs[key]?'checked':'')+'></label>'}
+function renderTasks(){
+ return '<div class="section">ЗАДАНИЯ И ДОСТИЖЕНИЯ</div><article class="card"><b>ЕЖЕДНЕВНЫЕ И НЕДЕЛЬНЫЕ ЗАДАНИЯ</b><p>В игре уже есть задания с наградами GAL COINS и XP. Открой профиль, чтобы посмотреть прогресс и забрать доступные награды.</p><div class="actions"><button class="btn primary" data-action="quests">Открыть задания</button><button class="btn" data-action="profile">Достижения и история</button></div></article><article class="card" style="margin-top:8px"><b>НАГРАДЫ ЗА МАТЧИ</b><p>Награды зависят от сложности. Рекламная награда доступна только при подключённом настоящем Android SDK и подтверждении просмотра.</p><div class="actions"><button class="btn" data-action="wallet">Открыть кошелёк</button></div></article>'
+}
+function renderSettings(){
+ const snd=$('soundBtn')?.textContent.includes('♫')||false;prefs.sound=snd;
+ return '<div class="section">УПРАВЛЕНИЕ И ОТОБРАЖЕНИЕ</div>'+setting('sound','Звуковые сигналы','Включает или выключает звуки ходов.')+setting('vibration','Виброотклик','Короткая вибрация при нажатии, если устройство поддерживает её.')+setting('reducedMotion','Уменьшить анимации','Снижает движение и вспышки интерфейса.')+setting('highContrast','Высокий контраст','Добавляет контуры ключевым областям.')+setting('largeControls','Крупные кнопки','Увеличивает основные кнопки для удобного касания.')+'<div class="section" style="margin-top:12px">ДАННЫЕ И ПРОФИЛЬ</div><article class="card"><b>РЕЗЕРВНАЯ КОПИЯ</b><p>Сохрани или восстанови профиль через встроенные функции игры.</p><div class="actions"><button class="btn primary" data-action="export">Экспорт профиля</button><button class="btn" data-action="import">Импорт профиля</button></div></article><article class="card" style="margin-top:8px"><b>СБРОС ОФОРМЛЕНИЯ</b><p>Удалятся только покупки и настройки GAL RUSH Club. Основной кошелёк и профиль останутся без изменений.</p><div class="actions"><button class="btn" data-action="reset">Сбросить оформление</button></div></article><p style="font-size:8px;color:#91b6a7;line-height:1.5">Баланс и профиль пока хранятся локально. Перед очисткой браузера экспортируй профиль.</p>'
+}
+function render(){
+ const c=$('grxContent');if(!c)return;
+ c.innerHTML=activeTab==='overview'?renderOverview():activeTab==='store'?renderStore():activeTab==='stats'?renderStats():activeTab==='tasks'?renderTasks():renderSettings();
+ root.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===activeTab));balance()
+}
+function open(tab){root.classList.add('open');activeTab=tab||'overview';render();$('grxClose').focus()}
+function close(){root.classList.remove('open');$('grxOpen')?.focus()}
+function native(action){
+ close();
+ if(action==='wallet')$('walletButton')?.click();
+ if(action==='profile')$('profileButton')?.click();
+ if(action==='rules')$('helpBtn')?.click();
+ if(action==='quests'){$('profileButton')?.click();setTimeout(()=>$('profileQuests')?.scrollIntoView({behavior:prefs.reducedMotion?'auto':'smooth',block:'start'}),100)}
+ if(action==='export'){$('profileButton')?.click();setTimeout(()=>$('exportProfileBtn')?.click(),100)}
+ if(action==='import'){$('profileButton')?.click();setTimeout(()=>$('importProfileBtn')?.click(),100)}
+ if(action==='reset'&&confirm('Сбросить только покупки и настройки GAL RUSH Club? Основной баланс и профиль останутся без изменений.')){data={...base,owned:[],equipped:{...base.equipped}};prefs={...prefBase};save();savePrefs();apply();render()}
+}
+function buy(id){
+ const i=catalog.find(x=>x.id===id);if(!i)return;
+ if(!data.owned.includes(id)){
+  if(!window.GALRUSH_EXTENSION_API?.spendCoins?.(i.price)){alert('Недостаточно GAL COINS. Сыграй ещё партии или забери доступный ежедневный бонус.');return}
+  data.owned.push(id)
+ }
+ data.equipped[i.group]=id;save();apply();render()
+}
+root.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tab]'),c=e.target.closest('[data-category]'),i=e.target.closest('[data-item]'),a=e.target.closest('[data-action]');
+ if(t){activeTab=t.dataset.tab;render()}if(c){activeCategory=c.dataset.category;render()}if(i)buy(i.dataset.item);if(a)native(a.dataset.action);if(e.target===root)close()
+});
+root.addEventListener('change',e=>{
+ const el=e.target.closest('[data-pref]');if(!el)return;
+ const key=el.dataset.pref;prefs[key]=!!el.checked;
+ if(key==='sound'){const b=$('soundBtn');if(b&&b.textContent.includes('♫')!==prefs.sound)b.click()}
+ apply();savePrefs()
+});
+$('grxClose').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('open'))close()});
+const openBtn=document.createElement('button');openBtn.id='grxOpen';openBtn.type='button';openBtn.title='Дополнительные функции';openBtn.setAttribute('aria-label','Открыть GAL RUSH Club');openBtn.textContent='✦';
+const header=$('soundBtn')?.parentElement;if(header)header.appendChild(openBtn);else document.body.appendChild(openBtn);
+openBtn.addEventListener('click',()=>open('overview'));
+document.addEventListener('click',e=>{if(prefs.vibration&&'vibrate'in navigator&&e.target.closest('button'))navigator.vibrate(10)},{passive:true});
+const toast=$('toast');if(toast&&typeof MutationObserver!=='undefined')new MutationObserver(()=>{
+ if(data.equipped.effect!=='effect_stars'&&data.equipped.effect!=='effect_pulse')return;
+ const msg=(toast.textContent||'').toLowerCase();if(msg.includes('побед')||msg.includes('выиграл')||msg.includes('финиш')){$('boardWrap')?.classList.add('grx-celebrate');setTimeout(()=>$('boardWrap')?.classList.remove('grx-celebrate'),1500)}
+}).observe(toast,{childList:true,subtree:true,characterData:true,attributes:true});
+apply();
+})();
