@@ -15,3 +15,11 @@
 - Added profile backup shortcuts and cosmetic reset that leaves the primary wallet and profile intact.
 - Added offline caching and extended project validation for the new module.
 - Cloud sync and server-verified rewards remain future work; all new extension purchases are local to the device.
+
+## 1.0.0 — New game flow and visual redesign
+- The first screen is now the main menu, with clear entry points for play, shop, profile, quests and settings.
+- Added an explicit match setup flow: mode first, then difficulty, then start.
+- Preserved the existing CPU, local two-player and online room entry points.
+- Added a home-menu button while a match is active and a way to return to the current session.
+- Reworked the interface with a restrained dark graphite palette and muted sage accent, reducing saturated colours and background gradients.
+- Updated offline asset caching and build validation for the new menu module.
