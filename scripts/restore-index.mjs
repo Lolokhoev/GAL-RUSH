@@ -31,6 +31,21 @@ if (Buffer.byteLength(html, 'utf8') !== 125686 ||
 }
 
 let fixedHtml = html.replaceAll('./icons/icon-192.png', './icons/icon.svg');
+const replaceRequired=(before,after,label)=>{if(!fixedHtml.includes(before))throw new Error('GAL RUSH patch target not found: '+label);fixedHtml=fixedHtml.replace(before,after)};
+replaceRequired("const THEMES=[","const THEMES=[\n {id:'white',name:'Белая',cost:0,colors:['#f8fafc','#e7edf4','#cbd7e4'],frame:'#566b82',edge:'#536b85',hue:210,sat:16,cellTop:96,cellBottom:87,grid:'#93a7bb',gridLight:'#ffffffaa',finishLight:'#ffffff',finishDark:'#60758b',finishLine:'#ffffff'},\n {id:'black',name:'Чёрная',cost:0,colors:['#17202d','#0d1420','#050a12'],frame:'#1b2b40',edge:'#354b65',hue:215,sat:22,cellTop:45,cellBottom:32,grid:'#536c87',gridLight:'#d4e4f233',finishLight:'#b5c7dc',finishDark:'#18283d',finishLine:'#c9d9ed'},\n {id:'blue',name:'Синяя',cost:0,colors:['#b8ddff','#5b9cda','#234f85'],frame:'#173c68',edge:'#254f7c',hue:211,sat:58,cellTop:82,cellBottom:67,grid:'#27527f',gridLight:'#e6f4ff66',finishLight:'#edf7ff',finishDark:'#1d416c',finishLine:'#d8efff'},","theme catalog");
+replaceRequired("let round=1,best=readNum('galrush_best'),state='playing'","let infiniteWallsMode=false;let round=1,best=readNum('galrush_best'),state='playing'","infinite mode flag");
+replaceRequired("ownedThemes:['classic']","ownedThemes:['classic','white','black','blue']","default themes");
+replaceRequired("new Set(['classic',...v.ownedThemes.filter(id=>THEMES.some(t=>t.id===id))])]:['classic']","new Set(['classic','white','black','blue',...v.ownedThemes.filter(id=>THEMES.some(t=>t.id===id))])]:['classic','white','black','blue']","wallet migration");
+replaceRequired("g.addColorStop(0,`hsl(${th.hue+t*10} ${th.sat}% ${68-t*11}%)`);g.addColorStop(1,`hsl(${th.hue-12+t*9} ${th.sat+2}% ${72-t*12}%)`);poly(q,g,'#263f4c',3.3);","const light=th.cellTop??68,shade=th.cellBottom??72;g.addColorStop(0,'hsl('+(th.hue+t*10)+' '+th.sat+'% '+(light-t*7)+'%)');g.addColorStop(1,'hsl('+(th.hue-12+t*9)+' '+(th.sat+2)+'% '+(shade-t*8)+'%)');poly(q,g,th.grid||'#263f4c',3.3);","dynamic cells");
+replaceRequired("poly([{x:board.topL-11,y:board.topY-8},{x:board.topR+11,y:board.topY-8},{x:board.botR+13,y:board.botY+10},{x:board.botL-13,y:board.botY+10}],'#263e49');","poly([{x:board.topL-11,y:board.topY-8},{x:board.topR+11,y:board.topY-8},{x:board.botR+13,y:board.botY+10},{x:board.botL-13,y:board.botY+10}],themeById(wallet.theme).edge||'#263e49');","board edge");
+replaceRequired("ctx.strokeStyle='#effff51c';ctx.lineWidth=1.2;","ctx.strokeStyle=th.gridLight||'#effff51c';ctx.lineWidth=1.2;","grid accent");
+replaceRequired("i%2===0?'#f5fff0':'#263940'","i%2===0?(themeById(wallet.theme).finishLight||'#f5fff0'):(themeById(wallet.theme).finishDark||'#263940')","finish checker");
+replaceRequired("ctx.strokeStyle='#e7ff8b';ctx.lineWidth=6;","ctx.strokeStyle=themeById(wallet.theme).finishLine||'#e7ff8b';ctx.lineWidth=6;","finish glow");
+replaceRequired("you={x:2,y:11,walls:MAX_WALLS,moves:0};cpu={x:6,y:11,walls:MAX_WALLS,moves:0};","you={x:2,y:11,walls:infiniteWallsMode?999999:MAX_WALLS,moves:0};cpu={x:6,y:11,walls:infiniteWallsMode?999999:MAX_WALLS,moves:0};","initial infinite barriers");
+replaceRequired("chk.cells.forEach(c=>occupied.set(key(c.x,c.y),w.id));actor.walls--;","chk.cells.forEach(c=>occupied.set(key(c.x,c.y),w.id));if(!infiniteWallsMode)actor.walls--;","no barrier deduction");
+replaceRequired("youStock.textContent=`${you.walls} барьеров`;cpuStock.textContent=`${cpu.walls} барьеров`;","youStock.textContent=infiniteWallsMode?'∞ барьеров':you.walls+' барьеров';cpuStock.textContent=infiniteWallsMode?'∞ барьеров':cpu.walls+' барьеров';","infinite HUD");
+replaceRequired("stockNote.textContent=`Осталось ${actor.walls}`;stockInline.textContent=actor.walls;","stockNote.textContent=infiniteWallsMode?'Барьеры без ограничений':'Осталось '+actor.walls;stockInline.textContent=infiniteWallsMode?'∞':actor.walls;","stock counter");
+
 fixedHtml = fixedHtml.replaceAll('TACTICAL STRATEGY · 0.8', 'TACTICAL STRATEGY · 1.2');
 fixedHtml = fixedHtml.replaceAll('Выбери персонажа и соседнюю клетку', 'Коснись соседней клетки для хода или своей фигуры для подсветки шагов');
 fixedHtml = fixedHtml.replaceAll('Выбери ориентацию и коснись клетки для установки.', 'Выбери ориентацию барьера, затем коснись клетки. Путь к финишу должен оставаться открытым.');
@@ -40,7 +55,7 @@ fixedHtml = fixedHtml.replaceAll(
 );
 fixedHtml = fixedHtml.replace(
   'grantMatchCoins(who);updateTurnUI();if(gameMode',
-  "grantMatchCoins(who);updateTurnUI();if(gameMode!=='local')setTimeout(()=>window.GALRUSH_ADS?.showAdBreak?.(),850);if(gameMode"
+  "grantMatchCoins(who);updateTurnUI();window.GALRUSH_UI?.showVictory?.(who);if(gameMode!=='local')setTimeout(()=>window.GALRUSH_ADS?.showAdBreak?.(),1700);if(gameMode"
 );
 
 const walletMarker = "function saveWallet(){try{localStorage.setItem(WALLET_KEY,JSON.stringify(wallet))}catch{}}";
@@ -62,6 +77,11 @@ window.GALRUSH_EXTENSION_API = {
     extensionCpuTurnPending=false;
     if(resumeCpu && state==='playing' && gameMode==='cpu' && turn==='cpu'){clearTimeout(cpuTimer);cpuTimer=setTimeout(cpuTurn,520);}
   },
+  getBoardTheme(){return wallet.theme||'classic';},
+  setBoardTheme(id){if(!THEMES.some(t=>t.id===id))return false;wallet.theme=id;wallet.ownedThemes=[...new Set([...(wallet.ownedThemes||['classic']),id])];document.body.dataset.grPalette=id;saveWallet();renderEconomy();draw();return true;},
+  getSoundEnabled(){return !!soundOn;},
+  setSoundEnabled(enabled){if(soundOn!==!!enabled)soundBtn.click();return !!soundOn;},
+  setInfiniteWalls(enabled){infiniteWallsMode=!!enabled;},
   setAdMuted(muted){
     const shouldMute=!!muted;
     if(shouldMute && !extensionAdMuted){extensionAdMuted=true;extensionSoundBeforeAd=!!soundOn;if(soundOn)soundBtn.click();}
@@ -118,8 +138,10 @@ if (!fixedHtml.includes('window.SDK_OPTIONS')) fixedHtml = fixedHtml.replace('</
 const expansionTag = '<script src="./gal-rush-expansion.js" defer></script>';
 const mainMenuTag = '<script src="./gal-rush-main-menu.js" defer></script>';
 const stage2Tag = '<script src="./gal-rush-stage2.js" defer></script>';
-if (!fixedHtml.includes(expansionTag)) fixedHtml = fixedHtml.replace('</body>', expansionTag + mainMenuTag + stage2Tag + '</body>');
-else if (!fixedHtml.includes(stage2Tag)) fixedHtml = fixedHtml.replace('</body>', stage2Tag + '</body>');
+const nextStageTag = '<script src="./gal-rush-next-stage.js" defer></script>';
+if (!fixedHtml.includes(expansionTag)) fixedHtml = fixedHtml.replace('</body>', expansionTag + mainMenuTag + stage2Tag + nextStageTag + '</body>');
+else if (!fixedHtml.includes(stage2Tag)) fixedHtml = fixedHtml.replace('</body>', stage2Tag + nextStageTag + '</body>');
+else if (!fixedHtml.includes(nextStageTag)) fixedHtml = fixedHtml.replace('</body>', nextStageTag + '</body>');
 
 writeFileSync(new URL('../index.html', import.meta.url), fixedHtml, 'utf8');
 console.log(`Restored GAL RUSH index.html (${Buffer.byteLength(fixedHtml)} bytes) from ${sourceParts.length} verified chunks.`);

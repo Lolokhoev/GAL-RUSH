@@ -7,7 +7,7 @@ const PROFILE='galrush_profile_v1',WALLET='galrush_wallet_v1',PREFS='galrush_exp
 let prefs={sound:null,reducedMotion:false,vibration:true,highContrast:false,largeControls:false,...read(PREFS,{})};
 const SETUP='galrush_match_setup_v1';
 const setup=read(SETUP,{});
-let page='home',selectedMode=['cpu','local','online'].includes(setup.mode)?setup.mode:'cpu',selectedDifficulty=['easy','normal','hard','expert'].includes(setup.difficulty)?setup.difficulty:'normal',hasSession=false;
+let page='home',selectedMode=['cpu','infinite','local','online'].includes(setup.mode)?setup.mode:'cpu',selectedDifficulty=['easy','normal','hard','expert'].includes(setup.difficulty)?setup.difficulty:'normal',hasSession=false;
 function saveSetup(){try{localStorage.setItem(SETUP,JSON.stringify({mode:selectedMode,difficulty:selectedDifficulty}))}catch{}}
 const css=[
 ':root{color-scheme:dark;--gm-bg:#0d1112;--gm-panel:#151c1d;--gm-border:#2a3736;--gm-text:#e7eee9;--gm-muted:#91a19a;--gm-accent:#c2d2c5}',
@@ -84,8 +84,8 @@ function home(){
  + '<div class="quick-title"><span>ТВОЙ ПРОГРЕСС</span></div>'+statsCompact(p);
 }
 function play(){
- const modes=[{id:'cpu',icon:'◉',title:'Против компьютера',desc:'Тренируй тактику против бота. Выбирай сложность.'},{id:'local',icon:'♟',title:'Два игрока на одном устройстве',desc:'Передавайте телефон после каждого хода.'},{id:'online',icon:'⌁',title:'Онлайн с другом',desc:'Играйте с разных устройств по коду комнаты.'}];
- return header('Новая партия','Сначала выбери режим, затем настрой матч.')+'<div class="mode-list">'+modes.map(m=>'<button class="mode-card '+(selectedMode===m.id?'selected':'')+'" data-mode-choice="'+m.id+'" type="button"><span class="mode-icon">'+m.icon+'</span><span class="mode-copy"><b>'+m.title+'</b><small>'+m.desc+'</small></span><span class="check">'+(selectedMode===m.id?'✓':'›')+'</span></button>').join('')+'</div><div class="difficulty" '+(selectedMode==='cpu'?'':'hidden')+'><label for="grMenuDifficulty">СЛОЖНОСТЬ СОПЕРНИКА</label><select id="grMenuDifficulty"><option value="easy" '+(selectedDifficulty==='easy'?'selected':'')+'>Лёгкая · 20 GC за победу</option><option value="normal" '+(selectedDifficulty==='normal'?'selected':'')+'>Умная · 35 GC за победу</option><option value="hard" '+(selectedDifficulty==='hard'?'selected':'')+'>Сложная · 55 GC за победу</option><option value="expert" '+(selectedDifficulty==='expert'?'selected':'')+'>Профи · 85 GC за победу</option></select><p class="note">Сложность фиксируется на время партии. Награды за матч зависят от выбранного уровня.</p></div><button class="primary-cta" data-action="start">'+(selectedMode==='online'?'ПЕРЕЙТИ К ОНЛАЙН-КОМНАТЕ':'НАЧАТЬ ПАРТИЮ')+' →</button><p class="note">У обоих игроков есть ограниченный запас барьеров. Нельзя перекрыть сопернику все пути к финишу.</p>';
+ const modes=[{id:'cpu',icon:'◉',title:'Против компьютера',desc:'Тренируй тактику против бота. Выбирай сложность.'},{id:'infinite',icon:'∞',title:'Бесконечные препятствия',desc:'Безлимитные барьеры для тебя и бота. Продумывай длинные ловушки.'},{id:'local',icon:'♟',title:'Два игрока на одном устройстве',desc:'Передавайте телефон после каждого хода.'},{id:'online',icon:'⌁',title:'Онлайн с другом',desc:'Играйте с разных устройств по коду комнаты.'}];
+ return header('Новая партия','Сначала выбери режим, затем настрой матч.')+'<div class="mode-list">'+modes.map(m=>'<button class="mode-card '+(selectedMode===m.id?'selected':'')+'" data-mode-choice="'+m.id+'" type="button"><span class="mode-icon">'+m.icon+'</span><span class="mode-copy"><b>'+m.title+'</b><small>'+m.desc+'</small></span><span class="check">'+(selectedMode===m.id?'✓':'›')+'</span></button>').join('')+'</div><div class="difficulty" '+(['cpu','infinite'].includes(selectedMode)?'':'hidden')+'><label for="grMenuDifficulty">СЛОЖНОСТЬ СОПЕРНИКА</label><select id="grMenuDifficulty"><option value="easy" '+(selectedDifficulty==='easy'?'selected':'')+'>Лёгкая · 20 GC за победу</option><option value="normal" '+(selectedDifficulty==='normal'?'selected':'')+'>Умная · 35 GC за победу</option><option value="hard" '+(selectedDifficulty==='hard'?'selected':'')+'>Сложная · 55 GC за победу</option><option value="expert" '+(selectedDifficulty==='expert'?'selected':'')+'>Профи · 85 GC за победу</option></select><p class="note">Сложность фиксируется на время партии. Награды за матч зависят от выбранного уровня.</p></div><button class="primary-cta" data-action="start">'+(selectedMode==='online'?'ПЕРЕЙТИ К ОНЛАЙН-КОМНАТЕ':'НАЧАТЬ ПАРТИЮ')+' →</button><p class="note">В любом режиме нельзя полностью перекрыть путь к финишу. В режиме с бесконечными препятствиями запас барьеров не ограничен.</p>';
 }
 function shop(){
  const w=refresh().w;
@@ -101,14 +101,15 @@ function stats(){
 }
 function render(){body.innerHTML=page==='home'?home():page==='play'?play():page==='guide'?guide():page==='shop'?shop():stats()}
 function show(next){page=next;render()}
-function openMenu(next){if(hasSession)window.GALRUSH_EXTENSION_API?.pauseGame?.();document.body.classList.add('gr-menu-open');root.classList.add('open');show(next||'home')}
-function closeMenu(resume=false){root.classList.remove('open');document.body.classList.remove('gr-menu-open');if(resume&&hasSession)window.GALRUSH_EXTENSION_API?.resumeGame?.()}
+function openMenu(next){if(hasSession)window.GALRUSH_EXTENSION_API?.pauseGame?.();document.body.classList.remove('gr-match-active');document.body.classList.add('gr-menu-open');root.classList.add('open');show(next||'home')}
+function closeMenu(resume=false){root.classList.remove('open');document.body.classList.remove('gr-menu-open');if(resume&&hasSession){document.body.classList.add('gr-match-active');window.GALRUSH_EXTENSION_API?.resumeGame?.()}}
 function launch(){
- const mode=selectedMode;
+ const chosen=selectedMode,mode=chosen==='infinite'?'cpu':chosen;
+ window.GALRUSH_EXTENSION_API?.setInfiniteWalls?.(chosen==='infinite');
  if(mode==='cpu'){selectedDifficulty=$('grMenuDifficulty')?.value||selectedDifficulty;const d=$('difficulty');if(d){d.value=selectedDifficulty;d.dispatchEvent(new Event('change',{bubbles:true}))}}
  window.GALRUSH_EXTENSION_API?.resumeGame?.();saveSetup();hasSession=true;closeMenu(false);
- requestAnimationFrame(()=>{$('modeBtn')?.click();requestAnimationFrame(()=>document.querySelector('.mode-option[data-mode="'+mode+'"]')?.click())});
-}
+ requestAnimationFrame(()=>{$('modeBtn')?.click();requestAnimationFrame(()=>document.querySelector('.mode-option[data-mode="'+mode+'"]').click())});
+}window.GALRUSH_UI=Object.assign(window.GALRUSH_UI||{},{openMenu,closeMenu});
 function openNative(action){
  closeMenu(false);
  if(hasSession)document.body.classList.add('gr-match-active');

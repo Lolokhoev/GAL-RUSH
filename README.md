@@ -1,4 +1,12 @@
-# GAL RUSH 1.2.0
+# GAL RUSH 1.3.0
+
+## Release 1.3.0
+- Added a minimal match HUD: one gear control remains above the board; profile, wallet, mode switching, help, music shortcut, move history and restart controls are hidden during play.
+- The gear opens an in-match settings panel with sound and three free coordinated palettes: White, Black and Blue. Settings pause the CPU timer and restore the pending turn when closed.
+- Added a dedicated Endless Barriers mode against the computer. Both sides can place barriers without depleting stock; the path-to-finish rule is still enforced.
+- Added a victory/finish presentation with a medal animation, falling confetti, replay and return-to-menu actions.
+- Kept the match-end GameMonetize request after the victory sequence; the provider still controls when a video becomes available and plays.
+
 
 ## Release 1.2.0
 - Reordered the main menu into a clear sequence: play, rewards and quests, shops, profile and statistics, settings and guide.

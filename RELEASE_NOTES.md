@@ -1,5 +1,14 @@
 # GAL RUSH — Release Notes
 
+## 1.3.0
+
+- Minimal gameplay screen with a single settings gear and no profile, wallet, mode, help or music shortcuts during a match.
+- Added pause-aware match settings with sound toggle and White, Black and Blue themes.
+- Added Endless Barriers mode against CPU; both players get unlimited barrier placements while valid finish paths remain mandatory.
+- Added a full-screen victory/replay panel with floating medal and falling confetti.
+- GameMonetize ad request remains tied to match completion, after the victory presentation begins.
+
+
 ## 1.2.0
 
 - Reordered the main menu into a predictable player flow and reordered GAL RUSH Club tabs.
