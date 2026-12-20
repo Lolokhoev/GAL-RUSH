@@ -1,0 +1,12 @@
+{
+  "name": "GAL RUSH — Tactical Board Game",
+  "short_name": "GAL RUSH",
+  "description": "Пошаговая тактическая игра: умный бот, игра вдвоём и онлайн, профиль, достижения, задания, монеты и магазин.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#102b35",
+  "theme_color": "#102b35",
+  "icons": [{"src":"./icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
