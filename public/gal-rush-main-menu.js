@@ -71,30 +71,19 @@ function refresh(){const p=profile(),w=wallet(),coin=$('coinBalance');$('grMenuB
 function header(title,sub){return '<div class="view-head"><button class="back" data-action="home" aria-label="Назад">‹</button><div><h2>'+title+'</h2><small>'+sub+'</small></div></div>'}
 function statsCompact(p){const s=p.stats||{};return '<div class="stat-grid"><div class="stat"><small>УРОВЕНЬ</small><b>'+Math.max(1,Math.floor((Number(p.xp)||0)/250)+1)+'</b><p>'+(Number(p.xp)||0)+' XP опыта</p></div><div class="stat"><small>РЕЙТИНГ</small><b>'+(Number(p.rating)||500)+'</b><p>Локальный профиль</p></div></div>'}
 function home(){
- const p=refresh().p,name=esc(p.name||'Игрок');
- return '<section class="hero"><div class="eyebrow">ВАША СЛЕДУЮЩАЯ ПАРТИЯ</div><h1>Планируй.<br>Блокируй. Побеждай.</h1><p>Пошаговая тактическая игра, где каждый ход меняет маршрут к финишу. Побеждает не самый быстрый, а тот, кто думает точнее.</p><div class="hero-board" aria-hidden="true"><i class="player"></i><i></i><i></i><i class="barrier"></i><i></i><i></i><i></i><i></i><i class="barrier"></i><i></i><i></i><i></i><i></i><i class="finish"></i></div><button class="primary-cta" data-action="play">НАЧАТЬ ИГРУ →</button><button class="resume '+(hasSession?'visible':'')+'" data-action="resume">↩ ВЕРНУТЬСЯ К ТЕКУЩЕЙ ПАРТИИ</button></section>
- <div class="quick-title"><span>НАГРАДЫ И ЗАДАНИЯ</span><span>ПОЛУЧАЙ ЗА АКТИВНОСТЬ</span></div>
- <div class="quick-grid">
-  <button class="quick daily" data-action="bonus"><span class="ico">✦</span><span><b>Ежедневный бонус</b><small>Забрать награду за вход</small></span></button>
-  <button class="quick" data-action="tasks"><span class="ico">◎</span><span><b>Задания</b><small>Ежедневные и недельные цели</small></span></button>
- </div>
- <div class="quick-title"><span>МАГАЗИНЫ</span><span>56 ПРЕДМЕТОВ</span></div>
- <div class="quick-grid">
-  <button class="quick" data-action="shop"><span class="ico">◈</span><span><b>Магазин</b><small>45 предметов и оформление</small></span></button>
-  <button class="quick" data-action="extraShop"><span class="ico">✧</span><span><b>Коллекция</b><small>Дополнительные 11 предметов</small></span></button>
- </div>
- <div class="quick-title"><span>ПРОФИЛЬ И РЕЗУЛЬТАТЫ</span><span>${name.toUpperCase()}</span></div>
- <div class="quick-grid">
-  <button class="quick" data-action="profile"><span class="ico">♙</span><span><b>Профиль</b><small>Уровень и достижения</small></span></button>
-  <button class="quick" data-action="stats"><span class="ico">▤</span><span><b>Статистика</b><small>История и результаты</small></span></button>
- </div>
- <div class="quick-title"><span>НАСТРОЙКИ И СПРАВКА</span></div>
- <div class="quick-grid">
-  <button class="quick" data-action="settings"><span class="ico">⚙</span><span><b>Настройки</b><small>Звук и отображение</small></span></button>
-  <button class="quick" data-action="guide"><span class="ico">?</span><span><b>Как играть</b><small>Правила за минуту</small></span></button>
- </div>
- <div class="quick-title"><span>ТВОЙ ПРОГРЕСС</span></div>'+statsCompact(p);
-}function play(){
+ const p=refresh().p;
+ return '<section class="hero"><div class="eyebrow">ВАША СЛЕДУЮЩАЯ ПАРТИЯ</div><h1>Планируй.<br>Блокируй. Побеждай.</h1><p>Пошаговая тактическая игра, где каждый ход меняет маршрут к финишу. Побеждает не самый быстрый, а тот, кто думает точнее.</p><div class="hero-board" aria-hidden="true"><i class="player"></i><i></i><i></i><i class="barrier"></i><i></i><i></i><i></i><i></i><i class="barrier"></i><i></i><i></i><i></i><i></i><i class="finish"></i></div><button class="primary-cta" data-action="play">НАЧАТЬ ИГРУ →</button><button class="resume '+(hasSession?'visible':'')+'" data-action="resume">↩ ВЕРНУТЬСЯ К ТЕКУЩЕЙ ПАРТИИ</button></section>'
+ + '<div class="quick-title"><span>НАГРАДЫ И ЗАДАНИЯ</span><span>ПОЛУЧАЙ ЗА АКТИВНОСТЬ</span></div>'
+ + '<div class="quick-grid"><button class="quick daily" data-action="bonus"><span class="ico">✦</span><span><b>Ежедневный бонус</b><small>Забрать награду за вход</small></span></button><button class="quick" data-action="tasks"><span class="ico">◎</span><span><b>Задания</b><small>Ежедневные и недельные цели</small></span></button></div>'
+ + '<div class="quick-title"><span>МАГАЗИНЫ</span><span>56 ПРЕДМЕТОВ</span></div>'
+ + '<div class="quick-grid"><button class="quick" data-action="shop"><span class="ico">◈</span><span><b>Магазин</b><small>45 предметов и оформление</small></span></button><button class="quick" data-action="extraShop"><span class="ico">✧</span><span><b>Коллекция</b><small>Дополнительные 11 предметов</small></span></button></div>'
+ + '<div class="quick-title"><span>ПРОФИЛЬ И РЕЗУЛЬТАТЫ</span></div>'
+ + '<div class="quick-grid"><button class="quick" data-action="profile"><span class="ico">♙</span><span><b>Профиль</b><small>Уровень и достижения</small></span></button><button class="quick" data-action="stats"><span class="ico">▤</span><span><b>Статистика</b><small>История и результаты</small></span></button></div>'
+ + '<div class="quick-title"><span>НАСТРОЙКИ И СПРАВКА</span></div>'
+ + '<div class="quick-grid"><button class="quick" data-action="settings"><span class="ico">⚙</span><span><b>Настройки</b><small>Звук и отображение</small></span></button><button class="quick" data-action="guide"><span class="ico">?</span><span><b>Как играть</b><small>Правила за минуту</small></span></button></div>'
+ + '<div class="quick-title"><span>ТВОЙ ПРОГРЕСС</span></div>'+statsCompact(p);
+}
+function play(){
  const modes=[{id:'cpu',icon:'◉',title:'Против компьютера',desc:'Тренируй тактику против бота. Выбирай сложность.'},{id:'local',icon:'♟',title:'Два игрока на одном устройстве',desc:'Передавайте телефон после каждого хода.'},{id:'online',icon:'⌁',title:'Онлайн с другом',desc:'Играйте с разных устройств по коду комнаты.'}];
  return header('Новая партия','Сначала выбери режим, затем настрой матч.')+'<div class="mode-list">'+modes.map(m=>'<button class="mode-card '+(selectedMode===m.id?'selected':'')+'" data-mode-choice="'+m.id+'" type="button"><span class="mode-icon">'+m.icon+'</span><span class="mode-copy"><b>'+m.title+'</b><small>'+m.desc+'</small></span><span class="check">'+(selectedMode===m.id?'✓':'›')+'</span></button>').join('')+'</div><div class="difficulty" '+(selectedMode==='cpu'?'':'hidden')+'><label for="grMenuDifficulty">СЛОЖНОСТЬ СОПЕРНИКА</label><select id="grMenuDifficulty"><option value="easy" '+(selectedDifficulty==='easy'?'selected':'')+'>Лёгкая · 20 GC за победу</option><option value="normal" '+(selectedDifficulty==='normal'?'selected':'')+'>Умная · 35 GC за победу</option><option value="hard" '+(selectedDifficulty==='hard'?'selected':'')+'>Сложная · 55 GC за победу</option><option value="expert" '+(selectedDifficulty==='expert'?'selected':'')+'>Профи · 85 GC за победу</option></select><p class="note">Сложность фиксируется на время партии. Награды за матч зависят от выбранного уровня.</p></div><button class="primary-cta" data-action="start">'+(selectedMode==='online'?'ПЕРЕЙТИ К ОНЛАЙН-КОМНАТЕ':'НАЧАТЬ ПАРТИЮ')+' →</button><p class="note">У обоих игроков есть ограниченный запас барьеров. Нельзя перекрыть сопернику все пути к финишу.</p>';
 }
