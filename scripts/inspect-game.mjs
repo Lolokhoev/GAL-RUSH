@@ -16,3 +16,7 @@ for (const term of ['localStorage','GAL COINS','coins','balance','магазин
 }
 
 // Trigger inspection run.
+
+for (const term of ['const COSMETIC_ITEMS','function renderEconomy','function renderProfile','function renderQuests','function setEconomyTab','function saveWallet','function saveProfile','id="walletModal"','id="profileModal"','id="economyModal"','id="soundBtn"','id="themeGrid"','data-shop-category']) {
+ const p=html.indexOf(term); console.log('DETAIL',term,p, p>=0 ? html.slice(Math.max(0,p-100),Math.min(html.length,p+3200)).replace(/\\s+/g,' ') : 'NOT_FOUND');
+}
