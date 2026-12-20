@@ -8,3 +8,5 @@ for(const id of ['modeModal','profileModal','economyModal','helpModal','modeBtn'
 for(const term of ['function openMode','function startGame','function setMode','function resetGame','function beginGame','modeBtn.addEventListener','function openEconomy','function openProfile']){
  const p=html.indexOf(term);if(p>=0)console.log('\n===JS '+term+'===\n'+html.slice(p,p+2200).replace(/\\s+/g,' '));
 }
+
+// Trigger UI inspection.
