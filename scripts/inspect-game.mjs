@@ -38,3 +38,5 @@ if(itemBlock){
 for(const term of ['function renderEconomy','function renderProfile','function setEconomyTab','function renderProfileModal','function renderWallet']) {
  const p=html.indexOf(term); if(p>=0)console.log('FUNCTION_SOURCE',term,html.slice(p,p+1200).replace(/\s+/g,' '));
 }
+
+// Trigger catalog extraction.
