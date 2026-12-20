@@ -23,3 +23,6 @@
 - Added a home-menu button while a match is active and a way to return to the current session.
 - Reworked the interface with a restrained dark graphite palette and muted sage accent, reducing saturated colours and background gradients.
 - Updated offline asset caching and build validation for the new menu module.
+
+## 1.0.1 — Cache refresh
+- Bumped the PWA cache key so existing installed web apps download the latest main menu and visual theme.
