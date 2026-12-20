@@ -28,8 +28,8 @@ if(itemBlock){
  const items=[...itemBlock[1].matchAll(/\{[^{}]*\}/g)].map(m=>{
   const o=m[0], out={};
   for(const key of ['id','category','name','price','description','type','color','hue','sat']) {
-   const q=o.match(new RegExp(key+':(?:'([^']*)'|([^,}]+))'));
-   if(q) out[key]=q[1]??q[2]?.trim();
+   const q=o.match(new RegExp(key+\":[^,}]+"));
+   if(q) out[key]=q[0].slice(key.length+1).trim();
   }
   return out;
  });
