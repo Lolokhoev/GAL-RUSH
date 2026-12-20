@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'index.html.br.b64'
+      - 'source/**'
       - 'scripts/**'
       - 'src/**'
       - 'package.json'
@@ -17,16 +17,22 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    env:
+      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+      VITE_ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+      VITE_ADMOB_REWARDED_ID: ${{ vars.ADMOB_REWARDED_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - uses: actions/setup-java@v4
+          cache: npm
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-      - name: Restore compressed game source
+          cache: gradle
+      - name: Restore HTML from verified source chunks
         run: npm run restore
       - name: Install dependencies
         run: npm install --no-audit --no-fund
@@ -36,6 +42,8 @@ jobs:
         run: npm run build
       - name: Generate Android project
         run: npx cap add android
+      - name: Configure AdMob Android App ID
+        run: node scripts/configure-android.mjs
       - name: Sync Capacitor and AdMob
         run: npx cap sync android
       - name: Build debug APK
