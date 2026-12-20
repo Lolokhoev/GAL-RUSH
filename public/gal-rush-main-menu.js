@@ -51,7 +51,7 @@ const css=[
 '#grMainMenu .shop-symbol{width:45px;height:45px;display:grid;place-items:center;flex:none;border-radius:12px;background:#202a29;border:1px solid #394541;color:#d1ddd4;font-size:19px}#grMainMenu .shop-card b{display:block;font-size:12px}#grMainMenu .shop-card small{display:block;color:var(--gm-muted);font-size:9px;margin-top:4px;line-height:1.4}#grMainMenu .shop-card .arrow{margin-left:auto;color:#a6b5aa;font-size:18px}',
 '#grMainMenu .stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#grMainMenu .stat{padding:14px;border:1px solid var(--gm-border);border-radius:13px;background:#151d1e}#grMainMenu .stat small{color:#97a79d;font-size:9px}#grMainMenu .stat b{display:block;font-size:22px;margin-top:6px;color:#e7eee8}#grMainMenu .stat p{margin:4px 0 0;color:#8e9d94;font-size:8px}',
 '#grMainMenu .footer{padding:10px 0 5px;text-align:center;color:#6f7e76;font-size:8px;letter-spacing:.6px}',
-'#grMenuButton{width:29px;height:29px;display:grid;place-items:center;flex:none;border:1px solid #34413d;border-radius:9px;background:#1a2423;color:#dce6de;font-size:15px;cursor:pointer}',
+'#grMenuButton{width:29px;height:29px;display:grid;place-items:center;flex:none;border:1px solid #34413d;border-radius:9px;background:#1a2423;color:#dce6de;font-size:15px;cursor:pointer}#grxOpen{display:none!important}',
 'body.gr-reduced-motion *,body.gr-reduced-motion *:before,body.gr-reduced-motion *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}',
 'body.gr-high-contrast .app,body.gr-high-contrast .board-wrap,body.gr-high-contrast .player-card{outline:1px solid #e8eee8!important}body.gr-large-controls .action,body.gr-large-controls .top-btn,body.gr-large-controls .icon-btn{min-height:42px!important}',
 '@media(min-width:700px){#grMainMenu{padding-left:22px;padding-right:22px}#grMainMenu .body{padding-top:25px}#grMainMenu .hero{padding:28px}#grMainMenu .quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}',
@@ -99,7 +99,7 @@ function openNative(action){
  if(action==='mainShop'){$('walletButton')?.click();setTimeout(()=>$('shopTab')?.click(),80)}
  else if(action==='extraShop'){$('grxOpen')?.click();setTimeout(()=>document.querySelector('#grxHub [data-tab="store"]')?.click(),80)}
  else if(action==='profile')$('profileButton')?.click();
- else if(action==='tasks'){$('profileButton')?.click();setTimeout(()=>$('profileQuests')?.scrollIntoView({behavior:prefs.reducedMotion?'auto':'smooth',block:'start'}),120)}
+ else if(action==='tasks'){$('profileButton')?.click();setTimeout(()=>{document.querySelector('[data-profile-tab="quests"]')?.click();$('profileQuests')?.scrollIntoView({behavior:prefs.reducedMotion?'auto':'smooth',block:'start'})},120)}
  else if(action==='settings'){$('grxOpen')?.click();setTimeout(()=>document.querySelector('#grxHub [data-tab="settings"]')?.click(),80)}
  else if(action==='rules')$('helpBtn')?.click();
 }
