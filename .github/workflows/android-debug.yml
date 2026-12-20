@@ -26,12 +26,10 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-          cache: npm
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
       - name: Restore HTML from verified source chunks
         run: npm run restore
       - name: Install dependencies
