@@ -1,6 +1,14 @@
-# GAL RUSH 0.8
+# GAL RUSH 0.9
 
 GAL RUSH is a mobile-first, turn-based tactical board game. You manually move your character or place one of your limited barriers. The first player to reach the finish wins.
+
+## Release 0.9
+- GAL RUSH Club companion hub: overview, store, statistics, quests and settings in a single no-scroll screen overlay.
+- 11 additional cosmetic purchases: four interface themes, three profile frames, two board overlays and two finish effects.
+- Additional purchases deduct GAL COINS from the existing primary game wallet through a narrow in-page bridge.
+- Persistent preferences: sound toggle, vibration feedback, reduced motion, high contrast and larger controls.
+- PWA service worker caches the expansion module for offline use.
+- These new cosmetics and settings are stored locally on the device; cloud sync and server-authoritative currency are not yet enabled.
 
 ## Release 0.8
 - Difficulty-scaled match rewards and XP locked at match start.
