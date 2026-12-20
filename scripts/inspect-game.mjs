@@ -14,3 +14,5 @@ for (const term of ['localStorage','GAL COINS','coins','balance','магазин
  const hits=[]; let p=0; while ((p=html.toLowerCase().indexOf(term.toLowerCase(),p))!==-1) { hits.push(html.slice(Math.max(0,p-130),Math.min(html.length,p+250)).replace(/\s+/g,' ')); p+=term.length; if(hits.length>=12) break; }
  console.log('\nTERM',term,'COUNT_SAMPLE',hits.length); for(const h of hits) console.log(h);
 }
+
+// Trigger inspection run.
