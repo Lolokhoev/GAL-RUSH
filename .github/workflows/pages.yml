@@ -17,16 +17,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/configure-pages@v5
-      - uses: actions/setup-node@v4
+        with:
+          enablement: true
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Restore HTML from compressed source
+      - name: Restore HTML from verified source chunks
         run: npm run restore
-      - name: Build static site
-        run: npm install --no-audit --no-fund && npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - name: Install dependencies and build
+        run: npm install --no-audit --no-fund && npm run validate && npm run build
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
       - id: deployment
