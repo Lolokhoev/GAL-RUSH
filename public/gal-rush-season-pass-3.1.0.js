@@ -157,9 +157,10 @@
       }
     });
     document.addEventListener('galrush:season-pass-updated', () => { if (modal.classList.contains('open')) render(); });
+    document.addEventListener('galrush:entitlements-updated', () => { if (modal.classList.contains('open')) render(); });
     const observer = new MutationObserver(insertEntry); observer.observe(screen, {childList:true,subtree:true});
     insertEntry();
-    window.GALRUSH_RELEASE = Object.assign({}, window.GALRUSH_RELEASE || {}, {features:[...(window.GALRUSH_RELEASE?.features || []),'season-pass-30-tiers','free-reward-claims','premium-track-preview']});
+    window.GALRUSH_RELEASE = Object.assign({}, window.GALRUSH_RELEASE || {}, {features:[...(window.GALRUSH_RELEASE?.features || []),'season-pass-30-tiers','free-reward-claims','premium-track-with-server-entitlement']});
     return true;
   }
   document.addEventListener('galrush:v2-ready', attach);
