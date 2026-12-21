@@ -9,6 +9,9 @@ if (!fs.existsSync(manifestPath) || !fs.existsSync(stringsPath)) {
 }
 const appId = process.env.ADMOB_APP_ID || 'ca-app-pub-3940256099942544~3347511713';
 let manifest = fs.readFileSync(manifestPath, 'utf8');
+if (!/android:screenOrientation="portrait"/.test(manifest)) {
+  manifest = manifest.replace(/<activity\b/, '<activity android:screenOrientation="portrait"');
+}
 if (!manifest.includes('com.google.android.gms.ads.APPLICATION_ID')) {
   manifest = manifest.replace(/<application([\s\S]*?)>/, match => `${match}\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id" />`);
   fs.writeFileSync(manifestPath, manifest);
