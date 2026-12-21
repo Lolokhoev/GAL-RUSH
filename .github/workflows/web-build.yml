@@ -29,6 +29,13 @@ jobs:
         run: npm run validate
       - name: Build website
         run: npm run build
+      - name: Set up headless Chrome
+        uses: browser-actions/setup-chrome@v1
+        id: setup-chrome
+      - name: Test full match launch in Chrome
+        run: node scripts/test-match-start-browser.mjs
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
       - uses: actions/upload-artifact@v4
         with:
           name: gal-rush-web-dist

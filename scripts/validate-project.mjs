@@ -59,6 +59,6 @@ if (!wallrushSource.includes('window.GALRUSH_DESIGN_TOKENS') || !wallrushSource.
 }
 execFileSync(process.execPath, ['--check', wallrushUiPath.pathname], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--check', restorePath.pathname], { stdio: 'inherit' });
-execFileSync(process.execPath, [new URL('./inspect-runtime.mjs', import.meta.url).pathname], { stdio: 'inherit' });
+
 
 console.log(`Validated GAL RUSH 2.5: ${ids.length} HTML ids, no duplicate ids, expansion and restore scripts parse successfully.`);
