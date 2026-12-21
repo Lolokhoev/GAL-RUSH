@@ -9,7 +9,7 @@ assert.equal(encoded.length,46688,'season-pass runtime bundle length');
 const runtime = gunzipSync(Buffer.from(encoded,'base64')).toString('utf8');
 for (const marker of [
   "window.GALRUSH_RELEASE={version:'2.8.1'",
-  "function ensureSeasonPassState()",
+  "const ensureSeasonPassState =",
   "const SEASON_PASS_XP_PER_MATCH = 8",
   "window.GALRUSH_SEASON_PASS_API =",
   "claimFreeReward(tier)",
