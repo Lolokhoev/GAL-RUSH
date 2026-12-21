@@ -1,5 +1,13 @@
 # GAL RUSH — Release Notes
 
+## 2.3.0 — Mobile touch controls
+- Finger-drag wall placement with live preview and placement on release.
+- Pointer capture/cancel handling for steadier touch gestures.
+- Optional haptic feedback for successful moves and wall placements, respecting the existing vibration preference.
+- Mobile canvas touch behavior, overscroll and Android safe-area spacing improvements.
+- Android activity configured for portrait orientation.
+- Existing match HUD remains minimal.
+
 ## 1.3.1
 - Set White as the default palette and migrated old Classic selections to White.
 - Black and Blue remain free selectable themes.
