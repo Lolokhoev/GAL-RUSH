@@ -1,11 +1,12 @@
-# GAL RUSH 2.2.0
+# GAL RUSH 2.3.0
 
-## Release 2.2.0 — Tactical route engine
-- Added a shortest-path finder that returns the actual route, not only its length.
-- Added tactical wall evaluation: each legal placement is scored by its effect on both players' remaining route lengths.
-- Added ranked legal moves and ranked wall options for future in-game hints and stronger computer strategies.
-- Expanded automated rule tests for path reconstruction, sealed routes, legal ranked walls and move suggestions.
-- This is a rules-engine capability; it does not claim that global online PvP or server-backed matchmaking is active.
+## Release 2.3.0 — Mobile touch controls
+- Improved finger-based wall placement: dragging across the board now shows the wall preview and places it on release.
+- Added pointer capture and cancellation handling so a gesture remains stable when a finger moves toward the edge of the board.
+- Added short optional haptic feedback for successful moves and wall placements; it follows the existing vibration setting.
+- Tuned touch behavior, overscroll and safe-area spacing for Android portrait screens.
+- Android build configuration now explicitly requests portrait orientation.
+- The match HUD stays minimal; no additional permanent controls were added.
 
 # GAL RUSH 2.1.0
 
