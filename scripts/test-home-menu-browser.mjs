@@ -15,6 +15,7 @@ const injected = `<script>
     try {
       await wait(1400);
       const root = document.getElementById('grV2');
+      if (document.getElementById('grMainMenu')) throw new Error('Obsolete dark menu overlay is still attached.');
       if (!root || !root.querySelector('.gr29-home')) throw new Error('GAL RUSH 2.9 home screen was not installed.');
       const nav = [...root.querySelectorAll('#g2-nav button')].map(button => button.textContent.trim());
       if (nav.length !== 3 || !nav[0].includes('Главная') || !nav[1].includes('Рейтинг') || !nav[2].includes('Профиль')) throw new Error('Bottom navigation is not reduced to Home/Rating/Profile: '+JSON.stringify(nav));
@@ -66,7 +67,7 @@ try {
   const dom=result.stdout||'';
   const state=dom.match(/data-gr-e2e-home-state="([^"]*)"/)?.[1]||'not reported';
   if(!dom.includes('data-gr-e2e-home="passed"'))throw new Error('Home-menu browser test failed. State: '+state+'\n'+(result.stderr||''));
-  console.log('GAL RUSH 2.9 home-menu browser test passed. '+state);
+  console.log('GAL RUSH 3.0.2 light home-menu browser test passed. '+state);
 } finally {
   preview.kill('SIGTERM');
   try { unlinkSync(e2ePath); } catch {}
