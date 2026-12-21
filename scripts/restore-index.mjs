@@ -162,12 +162,16 @@ window.SDK_OPTIONS = {
         window.GALRUSH_ADS.ready = true;
         break;
       case 'SDK_GAME_PAUSE':
+        window.GALRUSH_V2_API?.setAdMuted?.(true);
+        window.GALRUSH_V2_API?.pause?.();
         window.GALRUSH_EXTENSION_API?.pauseGame?.();
         window.GALRUSH_EXTENSION_API?.setAdMuted?.(true);
         break;
       case 'SDK_GAME_START':
         window.GALRUSH_EXTENSION_API?.setAdMuted?.(false);
         window.GALRUSH_EXTENSION_API?.resumeGame?.();
+        window.GALRUSH_V2_API?.setAdMuted?.(false);
+        window.GALRUSH_V2_API?.resume?.();
         break;
     }
   }
