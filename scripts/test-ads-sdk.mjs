@@ -30,7 +30,8 @@ function createHarness(gameId = 'test-game-id') {
     window, document, console: { warn() {} }, Date,
     setTimeout: window.setTimeout, clearTimeout: window.clearTimeout
   };
-  runInNewContext(configSource, sandbox);
+  const testConfigSource = configSource.replace(/gameId: ['"][^'"]*['"]/, "gameId: '" + gameId + "'");
+  runInNewContext(testConfigSource, sandbox);
   runInNewContext(adapterSource, sandbox);
   return { window, scripts, timers };
 }
