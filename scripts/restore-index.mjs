@@ -141,9 +141,11 @@ const expansionTag = '<script src="./gal-rush-expansion.js" defer></script>';
 const mainMenuTag = '<script src="./gal-rush-main-menu.js" defer></script>';
 const stage2Tag = '<script src="./gal-rush-stage2.js" defer></script>';
 const nextStageTag = '<script src="./gal-rush-next-stage.js" defer></script>';
+const navigation21Tag = '<script src="./gal-rush-2.1-navigation.js" defer></script>';
 if (!fixedHtml.includes(expansionTag)) fixedHtml = fixedHtml.replace('</body>', expansionTag + mainMenuTag + stage2Tag + nextStageTag + '</body>');
 else if (!fixedHtml.includes(stage2Tag)) fixedHtml = fixedHtml.replace('</body>', stage2Tag + nextStageTag + '</body>');
 else if (!fixedHtml.includes(nextStageTag)) fixedHtml = fixedHtml.replace('</body>', nextStageTag + '</body>');
+if (!fixedHtml.includes(navigation21Tag)) fixedHtml = fixedHtml.replace('</body>', navigation21Tag + '</body>');
 
 writeFileSync(new URL('../index.html', import.meta.url), fixedHtml, 'utf8');
 console.log(`Restored GAL RUSH index.html (${Buffer.byteLength(fixedHtml)} bytes) from ${sourceParts.length} verified chunks.`);
