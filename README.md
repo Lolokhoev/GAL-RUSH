@@ -1,4 +1,12 @@
-# GAL RUSH 2.9.0
+# GAL RUSH 3.0.0
+
+## Release 3.0.0 — Advertising reliability and release checks
+- Moved GameMonetize setup into a dedicated adapter using the documented `SDK_OPTIONS` and `sdk.showBanner()` interface.
+- A single ad request after an eligible completed match waits for `SDK_READY`; nothing is requested on initial load.
+- Added duplicate-request protection, SDK readiness/load timeouts, an in-flight timeout, and pause/resume plus audio-mute handling.
+- Added automated ad lifecycle checks to the build. Browser rewarded-coin ads remain off; coins are not granted for an unverified ad view.
+- Real ad delivery still requires GameMonetize verification, game activation and available inventory. Self-hosted Cloudflare distribution must be cleared with GameMonetize support.
+
 
 ## Release 2.9.0 — Organized mobile navigation
 - Rebuilt the launch screen around match selection only: quick AI match, same-device two-player mode, practice and rules.

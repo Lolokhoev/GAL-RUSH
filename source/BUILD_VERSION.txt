@@ -1,2 +1,2 @@
-GAL RUSH 0.8.0
+GAL RUSH 3.0.0
 Compressed source integrity: verified with Brotli round-trip and exact chunk hashes.

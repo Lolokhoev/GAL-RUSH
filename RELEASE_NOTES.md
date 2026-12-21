@@ -1,5 +1,13 @@
 # GAL RUSH — Release Notes
 
+## 3.0.0 — Advertising reliability and release checks
+- Moved the GameMonetize SDK setup into the dedicated adapter while retaining the official SDK contract.
+- Queue a single post-match ad request until `SDK_READY`; no ads are requested on initial page load.
+- Prevent duplicate requests, time out stalled SDK loads/requests, and preserve pause/resume and audio-mute events.
+- Added adapter lifecycle regression tests to the build validation pipeline.
+- Browser rewarded ads remain unavailable; the game does not award coins for an unverified ad view.
+- Live ad delivery remains subject to GameMonetize SDK verification, game activation, distribution permission and available ad inventory.
+
 ## 2.5.6 — Reliable start CTA and mobile setup navigation
 - The match-start button now has its own guarded click handler and cannot be processed twice by the menu's delegated handler.
 - The bottom navigation is hidden while choosing the mode and difficulty so it cannot cover or intercept the start action on mobile.

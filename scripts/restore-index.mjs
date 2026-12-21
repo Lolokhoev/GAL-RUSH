@@ -31,7 +31,7 @@ if (Buffer.byteLength(html, 'utf8') !== 125686 ||
 }
 
 let fixedHtml = html.replaceAll('./icons/icon-192.png', './icons/icon.svg');
-fixedHtml = fixedHtml.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH — Tactical Strategy · v2.9.0</title>');
+fixedHtml = fixedHtml.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH — Tactical Strategy · v3.0.0</title>');
 fixedHtml = fixedHtml.replace(/<meta name="description"[^>]*>/i, '<meta name="description" content="GAL RUSH — пошаговая тактическая игра против ИИ и вдвоём на одном устройстве." />');
 
 const replaceRequired=(before,after,label)=>{if(!fixedHtml.includes(before))throw new Error('GAL RUSH patch target not found: '+label);fixedHtml=fixedHtml.replace(before,after)};
@@ -147,6 +147,25 @@ window.GALRUSH_EXTENSION_API = {
 if (!fixedHtml.includes(walletMarker)) throw new Error('GAL RUSH wallet integration point was not found.');
 fixedHtml = fixedHtml.replace(walletMarker, walletMarker + walletBridge);
 
+// Load the ad configuration and adapter as normal scripts. The adapter queues a
+// single post-match request until the official SDK reports SDK_READY.
+const adsScriptStart = fixedHtml.indexOf('window.GALRUSH_ADS = {');
+if (adsScriptStart >= 0) {
+  const scriptOpen = fixedHtml.lastIndexOf('<script', adsScriptStart);
+  const scriptClose = fixedHtml.indexOf('</script>', adsScriptStart);
+  const existingSdkBlock = scriptOpen >= 0 && scriptClose >= 0
+    ? fixedHtml.slice(scriptOpen, scriptClose + '</script>'.length)
+    : '';
+  if (!existingSdkBlock.includes('window.SDK_OPTIONS') || !existingSdkBlock.includes('api.gamemonetize.com/sdk.js')) {
+    throw new Error('Existing GameMonetize SDK block did not match the expected official integration.');
+  }
+  const adScriptTags = '<script src="./gal-rush-ads-config.js"></script>\n<script src="./gal-rush-ads.js"></script>';
+  fixedHtml = fixedHtml.slice(0, scriptOpen) + adScriptTags + fixedHtml.slice(scriptClose + '</script>'.length);
+}
+if (!fixedHtml.includes('gal-rush-ads.js')) {
+  throw new Error('GameMonetize adapter is not attached to the page.');
+}
+
 const gameMonetizeSdk = `<script>
 window.GALRUSH_ADS = {
   enabled: true,
@@ -184,7 +203,7 @@ window.SDK_OPTIONS = {
   a.getElementById(c) || (a = a.createElement(b), a.id = c, a.src = 'https://api.gamemonetize.com/sdk.js', d.parentNode.insertBefore(a, d));
 })(document, 'script', 'gamemonetize-sdk');
 </script>`;
-if (!fixedHtml.includes('window.SDK_OPTIONS')) fixedHtml = fixedHtml.replace('</head>', gameMonetizeSdk + '</head>');
+if (!fixedHtml.includes('gal-rush-ads.js') && !fixedHtml.includes('window.SDK_OPTIONS')) fixedHtml = fixedHtml.replace('</head>', gameMonetizeSdk + '</head>');
 
 const expansionTag = '<script src="./gal-rush-expansion.js" defer></script>';
 const mainMenuTag = '<script src="./gal-rush-main-menu.js" defer></script>';
