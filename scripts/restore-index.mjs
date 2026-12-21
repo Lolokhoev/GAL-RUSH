@@ -31,9 +31,9 @@ if (Buffer.byteLength(html, 'utf8') !== 125686 ||
 }
 
 let fixedHtml = html.replaceAll('./icons/icon-192.png', './icons/icon.svg');
-fixedHtml = fixedHtml.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH — Tactical Strategy · v3.0.2</title>');
+fixedHtml = fixedHtml.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH — Tactical Strategy · v3.1.0</title>');
 fixedHtml = fixedHtml.replace(/<meta name="description"[^>]*>/i, '<meta name="description" content="GAL RUSH — пошаговая тактическая игра против ИИ и вдвоём на одном устройстве." />');
-fixedHtml = fixedHtml.replace('<span id="buildText">0.8</span>', '<span id="buildText">3.0.2</span>');
+fixedHtml = fixedHtml.replace('<span id="buildText">0.8</span>', '<span id="buildText">3.1.0</span>');
 
 const replaceRequired=(before,after,label)=>{if(!fixedHtml.includes(before))throw new Error('GAL RUSH patch target not found: '+label);fixedHtml=fixedHtml.replace(before,after)};
 replaceRequired("const THEMES=[","const THEMES=[\n {id:'white',name:'Белая',cost:0,colors:['#f8fafc','#e7edf4','#cbd7e4'],frame:'#566b82',edge:'#536b85',hue:210,sat:16,cellTop:96,cellBottom:87,grid:'#93a7bb',gridLight:'#ffffffaa',finishLight:'#ffffff',finishDark:'#60758b',finishLine:'#ffffff'},\n {id:'black',name:'Чёрная',cost:0,colors:['#17202d','#0d1420','#050a12'],frame:'#1b2b40',edge:'#354b65',hue:215,sat:22,cellTop:45,cellBottom:32,grid:'#536c87',gridLight:'#d4e4f233',finishLight:'#b5c7dc',finishDark:'#18283d',finishLine:'#c9d9ed'},\n {id:'blue',name:'Синяя',cost:0,colors:['#b8ddff','#5b9cda','#234f85'],frame:'#173c68',edge:'#254f7c',hue:211,sat:58,cellTop:82,cellBottom:67,grid:'#27527f',gridLight:'#e6f4ff66',finishLight:'#edf7ff',finishDark:'#1d416c',finishLine:'#d8efff'},","theme catalog");

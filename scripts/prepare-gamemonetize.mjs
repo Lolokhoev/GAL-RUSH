@@ -11,9 +11,9 @@ cpSync(dist, target, { recursive: true });
 
 const indexPath = fileURLToPath(new URL('../dist-gamemonetize/index.html', import.meta.url));
 let html = readFileSync(indexPath, 'utf8');
-if (!html.includes('gal-rush-home-3.0.2.js')) throw new Error('The GameMonetize package does not reference the 3.0.2 menu.');
+if (!html.includes('gal-rush-home-3.0.2.js') || !html.includes('gal-rush-season-pass-3.1.0.js')) throw new Error('The GameMonetize package does not reference the 3.1.0 season pass.');
 if (html.includes('gal-rush-main-menu.js')) throw new Error('The obsolete dark menu is still referenced by index.html.');
-if (!html.includes('3.0.2')) throw new Error('The GameMonetize package is missing the 3.0.2 release marker.');
+if (!html.includes('3.1.0')) throw new Error('The GameMonetize package is missing the 3.1.0 release marker.');
 
 const serviceWorkerRegistration = "if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}";
 if (!html.includes(serviceWorkerRegistration)) throw new Error('Expected Service Worker registration hook was not found in the GameMonetize HTML.');
@@ -43,4 +43,4 @@ if (!html.includes('</body>')) throw new Error('The built index.html has no clos
 html = html.replace('</body>', cleanup + '\n</body>');
 writeFileSync(indexPath, html, 'utf8');
 rmSync(fileURLToPath(new URL('../dist-gamemonetize/sw.js', import.meta.url)), { force: true });
-console.log('Prepared GameMonetize-only package: current menu, no old overlay, no service-worker cache.');
+console.log('Prepared GameMonetize-only package: 3.1.0 season pass, no old overlay, no service-worker cache.');

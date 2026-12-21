@@ -1,6 +1,16 @@
 name: Build GAL RUSH web package
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'source/**'
+      - 'scripts/**'
+      - 'src/**'
+      - 'package.json'
+      - 'vite.config.mjs'
+      - 'public/**'
+      - '.github/workflows/web-build.yml'
   push:
     branches: [main]
     paths:
@@ -38,6 +48,10 @@ jobs:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
       - name: Test GAL RUSH 2.9 home navigation in Chrome
         run: node scripts/test-home-menu-browser.mjs
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+      - name: Test 30-tier season pass in Chrome
+        run: node scripts/test-season-pass-browser.mjs
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
       - name: Prepare GameMonetize package without PWA service worker
