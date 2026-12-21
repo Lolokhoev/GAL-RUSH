@@ -361,8 +361,7 @@ document.addEventListener('click', event => {
 const boot = () => { initialise(); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
 else boot();
-const observer = new MutationObserver(() => { initialise(); });
-observer.observe(document.documentElement,{childList:true,subtree:true});
+// Main menu module loads earlier with defer; no document-wide observer is needed.
 
 window.GALRUSH_WALLRUSH_UI = Object.freeze({
   tokens: TOKENS,
