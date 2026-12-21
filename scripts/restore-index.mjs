@@ -65,6 +65,9 @@ replaceRequired("canvas.addEventListener('pointerdown',e=>{pointer={x:e.clientX,
 if (!fixedHtml.includes("movePawn(actor,cell,owner);finishPlayerAction('ХОД СДЕЛАН');")) throw new Error('Player movement hook not found.');
 fixedHtml = fixedHtml.replaceAll("movePawn(actor,cell,owner);finishPlayerAction('ХОД СДЕЛАН');", "movePawn(actor,cell,owner);window.GALRUSH_MOBILE?.feedback('move');finishPlayerAction('ХОД СДЕЛАН');");
 replaceRequired("addWall(center,orientation,owner);finishPlayerAction('БАРЬЕР УСТАНОВЛЕН');", "addWall(center,orientation,owner);window.GALRUSH_MOBILE?.feedback('wall');finishPlayerAction('БАРЬЕР УСТАНОВЛЕН');", 'mobile wall haptic');
+replaceRequired("function legalMoves(actor,other){return DIRS.map(d=>({x:actor.x+d.x,y:actor.y+d.y})).filter(p=>inBounds(p.x,p.y)&&!occupied.has(key(p.x,p.y))&&!(other.x===p.x&&other.y===p.y))}","function legalMoves(actor,other){\n  const out=[],seen=new Set();\n  const add=point=>{\n    const k=key(point.x,point.y);\n    if(!inBounds(point.x,point.y)||occupied.has(k)||seen.has(k))return;\n    seen.add(k);out.push(point);\n  };\n  for(const d of DIRS){\n    const next={x:actor.x+d.x,y:actor.y+d.y};\n    if(!inBounds(next.x,next.y)||occupied.has(key(next.x,next.y)))continue;\n    if(next.x!==other.x||next.y!==other.y){add(next);continue;}\n    const jump={x:other.x+d.x,y:other.y+d.y};\n    if(inBounds(jump.x,jump.y)&&!occupied.has(key(jump.x,jump.y))){add(jump);continue;}\n    const sides=d.x===0?[{x:1,y:0},{x:-1,y:0}]:[{x:0,y:1},{x:0,y:-1}];\n    for(const side of sides)add({x:other.x+side.x,y:other.y+side.y});\n  }\n  return out;\n}",'Quoridor jump and diagonal movement');
+replaceRequired("function evaluatePosition(){if(cpu.y===0)return 10000;if(you.y===0)return-10000;const dy=distanceToFinish(you,cpu),dc=distanceToFinish(cpu,you);const wallBalance=(cpu.walls-you.walls)*0.72;const laneProgress=(you.y-cpu.y)*0.22;return(dy-dc)*8.5+wallBalance+laneProgress}","function routeTurns(path){\n  if(!path||path.length<3)return 0;\n  let turns=0,previous=null;\n  for(let i=1;i<path.length;i++){\n    const direction={x:path[i].x-path[i-1].x,y:path[i].y-path[i-1].y};\n    if(previous&&(direction.x!==previous.x||direction.y!==previous.y))turns++;\n    previous=direction;\n  }\n  return turns;\n}\nfunction evaluatePosition(){\n  if(cpu.y===0)return 10000;\n  if(you.y===0)return-10000;\n  const youPath=pathFor(you,cpu),cpuPath=pathFor(cpu,you);\n  const dy=youPath?youPath.length-1:COLS*ROWS+20;\n  const dc=cpuPath?cpuPath.length-1:COLS*ROWS+20;\n  const youMoves=legalMoves(you,cpu).length;\n  const cpuMoves=legalMoves(cpu,you).length;\n  const urgency=(dy<=2?4:0)+(dc<=2?4:0);\n  const race=(dy-dc)*(9.5+urgency);\n  const immediateThreat=(dy<=1?-120:0)+(dc<=1?120:0);\n  const wallBalance=(Math.min(cpu.walls,8)-Math.min(you.walls,8))*0.45;\n  const mobility=(cpuMoves-youMoves)*0.38;\n  const routeShape=(routeTurns(youPath)-routeTurns(cpuPath))*0.18;\n  const laneProgress=(you.y-cpu.y)*0.12;\n  return race+immediateThreat+wallBalance+mobility+routeShape+laneProgress;\n}",'tactical position evaluation');
+replaceRequired("function chooseCpuAction(){let candidates=generateActions('cpu').sort((a,b)=>b.score-a.score);if(!candidates.length)return null;if(roundDifficulty==='easy'){const top=candidates.slice(0,Math.min(3,candidates.length));return top[Math.floor(Math.random()*top.length)]}const depthCandidates=roundDifficulty==='normal'?4:roundDifficulty==='hard'?8:12;let best=null,bestScore=-Infinity;for(const action of candidates.slice(0,depthCandidates)){const replyWorst=simulateAction('cpu',action,()=>{const replies=generateActions('you');if(!replies.length)return evaluatePosition();let worst=Infinity;for(const reply of replies){if(reply.score<worst)worst=reply.score;if(worst<=-9999)break}return worst});const combined=replyWorst*0.82+action.score*0.18;if(combined>bestScore){bestScore=combined;best=action}}return best||candidates[0]}","function chooseCpuAction(){const searched=window.GALRUSH_AI_SEARCH?.choose?.({difficulty:roundDifficulty||'normal',generateActions,simulateAction,evaluatePosition});if(searched)return searched;return generateActions('cpu').sort((a,b)=>b.score-a.score)[0]||null}",'bounded multi-ply CPU decision search');
 const walletMarker = "function saveWallet(){try{localStorage.setItem(WALLET_KEY,JSON.stringify(wallet))}catch{}}";
 const walletBridge = `
 let extensionPaused=false, extensionCpuTurnPending=false, extensionAdMuted=false, extensionSoundBeforeAd=false;
@@ -88,6 +91,15 @@ window.GALRUSH_EXTENSION_API = {
   setBoardTheme(id){if(!THEMES.some(t=>t.id===id))return false;wallet.theme=id;wallet.ownedThemes=[...new Set([...(wallet.ownedThemes||['classic']),id])];document.body.dataset.grPalette=id;saveWallet();renderEconomy();draw();return true;},
   getSoundEnabled(){return !!soundOn;},
   setSoundEnabled(enabled){if(soundOn!==!!enabled)soundBtn.click();return !!soundOn;},
+  getTacticalHint(){
+    if(state!=='playing'||!isHumanTurn())return null;
+    const owner=turn,actions=generateActions(owner);
+    actions.sort((a,b)=>owner==='cpu'?b.score-a.score:a.score-b.score);
+    const action=actions[0];if(!action)return null;
+    const label=point=>String.fromCharCode(65+point.x)+(ROWS-point.y);
+    if(action.type==='move')return{type:'move',to:{...action.to},label:'Лучший шаг: '+label(action.to)};
+    return{type:'wall',center:{...action.center},axis:action.axis,label:'Лучший барьер: '+(action.axis==='h'?'горизонтальный':'вертикальный')+' · '+label(action.center)};
+  },
   setInfiniteWalls(enabled){infiniteWallsMode=!!enabled;},
   setAdMuted(muted){
     const shouldMute=!!muted;
@@ -148,17 +160,15 @@ const stage2Tag = '<script src="./gal-rush-stage2.js" defer></script>';
 const nextStageTag = '<script src="./gal-rush-next-stage.js" defer></script>';
 const navigation21Tag = '<script src="./gal-rush-2.1-navigation.js" defer></script>';
 const mobile23Tag = '<script src="./gal-rush-mobile-2.3.js" defer></script>';
+const ai24Tag = '<script src="./gal-rush-ai-2.4.js" defer></script>';
 if (!fixedHtml.includes(expansionTag)) fixedHtml = fixedHtml.replace('</body>', expansionTag + mainMenuTag + stage2Tag + nextStageTag + '</body>');
 else if (!fixedHtml.includes(stage2Tag)) fixedHtml = fixedHtml.replace('</body>', stage2Tag + nextStageTag + '</body>');
 else if (!fixedHtml.includes(nextStageTag)) fixedHtml = fixedHtml.replace('</body>', nextStageTag + '</body>');
 if (!fixedHtml.includes(navigation21Tag)) fixedHtml = fixedHtml.replace('</body>', navigation21Tag + '</body>');
 if (!fixedHtml.includes(mobile23Tag)) fixedHtml = fixedHtml.replace('</body>', mobile23Tag + '</body>');
+if (!fixedHtml.includes(ai24Tag)) fixedHtml = fixedHtml.replace('</body>', ai24Tag + '</body>');
 
 
 
-for (const marker of ['const ROWS', 'const COLS', 'const DIRS', 'function pathFor', 'function wallCheck', 'function cellsForWall', 'function legalMoves', 'function generateActions', 'function chooseCpuAction']) {
-  const at = fixedHtml.indexOf(marker);
-  if (at >= 0) console.log('[GAL_RUSH_LAYOUT] ' + marker + ' @' + at + '\\n' + fixedHtml.slice(Math.max(0, at - 250), Math.min(fixedHtml.length, at + 1400)).replace(/\\s+/g, ' '));
-}
 writeFileSync(new URL('../index.html', import.meta.url), fixedHtml, 'utf8');
 console.log(`Restored GAL RUSH index.html (${Buffer.byteLength(fixedHtml)} bytes) from ${sourceParts.length} verified chunks.`);
