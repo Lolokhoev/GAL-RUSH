@@ -70,7 +70,8 @@ function choose(options = {}) {
   return bestAction || candidates[0];
 }
 
-window.GALRUSH_AI_SEARCH = Object.freeze({
+const host = typeof window !== 'undefined' ? window : globalThis;
+host.GALRUSH_AI_SEARCH = Object.freeze({
   choose,
   profiles: PROFILES
 });
