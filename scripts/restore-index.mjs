@@ -101,6 +101,30 @@ window.GALRUSH_EXTENSION_API = {
     return{type:'wall',center:{...action.center},axis:action.axis,label:'Лучший барьер: '+(action.axis==='h'?'горизонтальный':'вертикальный')+' · '+label(action.center)};
   },
   setInfiniteWalls(enabled){infiniteWallsMode=!!enabled;},
+  startMatch(mode,level,endless=false){
+    if(mode!=='cpu'&&mode!=='local')return false;
+    clearTimeout(cpuTimer);
+    clearOnline();
+    extensionPaused=false;
+    extensionCpuTurnPending=false;
+    gameMode=mode;
+    if(mode==='cpu'){
+      const allowed=['easy','normal','hard','expert'];
+      difficulty=allowed.includes(level)?level:'normal';
+      difficultySelect.value=difficulty;
+    }
+    infiniteWallsMode=mode==='cpu'&&!!endless;
+    round=1;
+    resetGame();
+    modeModal.classList.add('hidden');
+    helpModal.classList.add('hidden');
+    return state==='playing'&&gameMode===mode&&turn==='you';
+  },
+  openOnlineSetup(){
+    openModeModal();
+    selectMode('online');
+    return true;
+  },
   setAdMuted(muted){
     const shouldMute=!!muted;
     if(shouldMute && !extensionAdMuted){extensionAdMuted=true;extensionSoundBeforeAd=!!soundOn;if(soundOn)soundBtn.click();}

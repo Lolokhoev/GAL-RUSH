@@ -104,11 +104,29 @@ function show(next){page=next;render()}
 function openMenu(next){if(hasSession)window.GALRUSH_EXTENSION_API?.pauseGame?.();document.body.classList.remove('gr-match-active');document.body.classList.add('gr-menu-open');root.classList.add('open');show(next||'home')}
 function closeMenu(resume=false){root.classList.remove('open');document.body.classList.remove('gr-menu-open');if(resume&&hasSession){document.body.classList.add('gr-match-active');window.GALRUSH_EXTENSION_API?.resumeGame?.()}}
 function launch(){
- const chosen=selectedMode,mode=chosen==='infinite'?'cpu':chosen;
- window.GALRUSH_EXTENSION_API?.setInfiniteWalls?.(chosen==='infinite');
- if(mode==='cpu'){selectedDifficulty=$('grMenuDifficulty')?.value||selectedDifficulty;const d=$('difficulty');if(d){d.value=selectedDifficulty;d.dispatchEvent(new Event('change',{bubbles:true}))}}
- window.GALRUSH_EXTENSION_API?.resumeGame?.();saveSetup();hasSession=true;closeMenu(false);
- requestAnimationFrame(()=>{$('modeBtn')?.click();requestAnimationFrame(()=>document.querySelector('.mode-option[data-mode="'+mode+'"]').click())});
+ const chosen=selectedMode;
+ selectedDifficulty=$('grMenuDifficulty')?.value||selectedDifficulty;
+ saveSetup();
+ if(chosen==='online'){
+  const openOnline=window.GALRUSH_EXTENSION_API?.openOnlineSetup;
+  if(typeof openOnline!=='function')return;
+  closeMenu(false);
+  openOnline();
+  hasSession=true;
+  document.body.classList.add('gr-match-active');
+  return;
+ }
+ const mode=chosen==='infinite'?'cpu':chosen;
+ const start=window.GALRUSH_EXTENSION_API?.startMatch;
+ const started=typeof start==='function'&&start(mode,selectedDifficulty,chosen==='infinite');
+ if(!started){
+  window.GALRUSH_WALLRUSH_UI?.openModal?.('Не удалось запустить партию','!',
+   '<p class="grw-modal-lead">Игровой модуль не подтвердил запуск. Вернись в меню и попробуй ещё раз.</p>');
+  return;
+ }
+ hasSession=true;
+ closeMenu(false);
+ document.body.classList.add('gr-match-active');
 }window.GALRUSH_UI=Object.assign(window.GALRUSH_UI||{},{openMenu,closeMenu});
 function openNative(action){
  closeMenu(false);

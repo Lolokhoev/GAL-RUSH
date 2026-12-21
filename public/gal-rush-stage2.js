@@ -133,14 +133,6 @@ document.addEventListener('click',(event)=>{
     setMatchActive(false);
     return;
   }
-  if(target.closest('#grMenuBody [data-action="start"]')){
-    window.setTimeout(()=>setMatchActive(true),420);
-    return;
-  }
-  if(target.closest('#grMenuBody [data-action="resume"]')){
-    window.setTimeout(()=>setMatchActive(true),40);
-    return;
-  }
   if(target.closest('.mode-option[data-mode]')){
     window.setTimeout(()=>{
       if(!document.body.classList.contains('gr-menu-open'))setMatchActive(true);
