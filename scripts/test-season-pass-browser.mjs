@@ -59,12 +59,24 @@ html = html.replace('</head>', seed + '</head>');
 html = html.replace('</body>', injected + '\\n</body>');
 writeFileSync(e2ePath, html);
 
-const chrome = process.env.CHROME_BIN || 'google-chrome';
+async function waitForPreview() {
+  for (let i = 0; i < 50; i++) {
+    try {
+      const response = await fetch('http://127.0.0.1:4175/__e2e-season-pass.html');
+      if (response.ok) return;
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+  throw new Error('Vite preview did not start.');
+}
+
 try {
+  await waitForPreview();
+  const chrome = process.env.CHROME_BIN || 'google-chrome';
   const result = spawnSync(chrome, [
     '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
     '--virtual-time-budget=9000', '--dump-dom', 'http://127.0.0.1:4175/__e2e-season-pass.html'
-  ], { encoding: 'utf8', timeout: 45000 });
+  ], { encoding: 'utf8', timeout: 45000, maxBuffer: 8 * 1024 * 1024 });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(result.stderr || 'Headless Chrome failed.');
   const match = result.stdout.match(/data-gr-season-pass-state="([^"]+)"/);
