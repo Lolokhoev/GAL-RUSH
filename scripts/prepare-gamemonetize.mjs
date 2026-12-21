@@ -15,6 +15,10 @@ if (!html.includes('gal-rush-home-3.0.2.js')) throw new Error('The GameMonetize 
 if (html.includes('gal-rush-main-menu.js')) throw new Error('The obsolete dark menu is still referenced by index.html.');
 if (!html.includes('3.0.2')) throw new Error('The GameMonetize package is missing the 3.0.2 release marker.');
 
+const serviceWorkerRegistration = "if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}";
+if (!html.includes(serviceWorkerRegistration)) throw new Error('Expected Service Worker registration hook was not found in the GameMonetize HTML.');
+html = html.replace(serviceWorkerRegistration, '');
+
 const cleanup = `<script id="galrush-gamemonetize-cache-reset">
 (() => {
   const clearLegacyCaches = async () => {
