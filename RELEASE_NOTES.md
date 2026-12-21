@@ -1,5 +1,12 @@
 # GAL RUSH — Release Notes
 
+## 2.5.0 — WallRush-inspired visual system
+- Added shared design tokens for the light canvas, subtle geometric grid, blue primary actions, semantic player colours, rounded surfaces and soft elevations.
+- Rebuilt the home presentation as a progress card, quick-match CTA, CPU/local mode cards, store/help rows and local profile summary.
+- Unified top bar, streak and language controls, fixed bottom navigation, match HUD, board frame, wall controls, Club surfaces and modal styling.
+- Added streak/language information dialogs and expanded the victory action stack without replacing gameplay logic.
+- Clearly labels local-only progress and leaves multiplayer, live online counts, push reminders, 3D tilt and Premium payments inactive until their supporting services exist.
+
 ## 2.4.0 — Tactical AI
 - Bounded multi-ply CPU search with Easy, Normal, Hard and Expert profiles.
 - More complete positional evaluation: race distance, immediate finish threats, mobility, wall reserve and route bends.

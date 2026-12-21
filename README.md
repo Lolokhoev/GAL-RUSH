@@ -1,3 +1,12 @@
+# GAL RUSH 2.5.0
+
+## Release 2.5.0 — WallRush-inspired visual system
+- Added a shared light design-token layer with pale geometric grid, white rounded cards, blue primary actions and red/blue player semantics.
+- Reworked the home screen into a progress card, quick-match action, CPU/local mode tiles, help/store rows and a compact local profile summary.
+- Restyled the top bar, streak and language controls, fixed three-tab navigation, match HUD, board frame, wall controls, existing Club surfaces and dialogs.
+- Added streak and language dialogs plus a clearer post-match action stack while preserving the original gameplay and AI modules.
+- Online matchmaking, global player counts, public rooms, push reminders, 3D board tilt and Premium billing are not represented as active services.
+
 # GAL RUSH 2.4.0
 
 ## Release 2.4.0 — Tactical AI

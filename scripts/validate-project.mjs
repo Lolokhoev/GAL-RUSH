@@ -13,6 +13,7 @@ const nextStagePath = new URL('../public/gal-rush-next-stage.js', import.meta.ur
 const navigation21Path = new URL('../public/gal-rush-2.1-navigation.js', import.meta.url);
 const mobile23Path = new URL('../public/gal-rush-mobile-2.3.js', import.meta.url);
 const aiSearchPath = new URL('../public/gal-rush-ai-2.4.js', import.meta.url);
+const wallrushUiPath = new URL('../public/gal-rush-wallrush-ui-2.5.js', import.meta.url);
 
 if (!existsSync(htmlPath)) throw new Error('index.html is missing; run npm run restore first.');
 if (!existsSync(expansionPath)) throw new Error('GAL RUSH Club expansion script is missing.');
@@ -24,6 +25,7 @@ if (!existsSync(nextStagePath)) throw new Error('GAL RUSH next-stage script is m
 if (!existsSync(navigation21Path)) throw new Error('GAL RUSH 2.1 navigation script is missing.');
 if (!existsSync(mobile23Path)) throw new Error('GAL RUSH mobile 2.3 script is missing.');
 if (!existsSync(aiSearchPath)) throw new Error('GAL RUSH 2.4 AI search module is missing.');
+if (!existsSync(wallrushUiPath)) throw new Error('GAL RUSH 2.5 WallRush-inspired UI layer is missing.');
 
 const html = readFileSync(htmlPath, 'utf8');
 const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
@@ -38,7 +40,7 @@ const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 if (duplicates.length) throw new Error('Duplicate HTML ids: ' + [...new Set(duplicates)].join(', '));
 
-for (const required of ['GAL RUSH', 'GAL COINS', 'Профи', 'магазин', 'rewarded', 'gal-rush-expansion.js', 'gal-rush-main-menu.js', 'gal-rush-stage2.js', 'GALRUSH_EXTENSION_API', 'window.SDK_OPTIONS', 'api.gamemonetize.com/sdk.js', 'b6yxm69vp3lwf4nqp81zoa7dhi0mtyyw', 'gal-rush-next-stage.js', 'gal-rush-2.1-navigation.js', 'gal-rush-ai-2.4.js', 'window.GALRUSH_AI_SEARCH', 'Коснись соседней клетки']) {
+for (const required of ['GAL RUSH', 'GAL COINS', 'Профи', 'магазин', 'rewarded', 'gal-rush-expansion.js', 'gal-rush-main-menu.js', 'gal-rush-stage2.js', 'GALRUSH_EXTENSION_API', 'window.SDK_OPTIONS', 'api.gamemonetize.com/sdk.js', 'b6yxm69vp3lwf4nqp81zoa7dhi0mtyyw', 'gal-rush-next-stage.js', 'gal-rush-2.1-navigation.js', 'gal-rush-ai-2.4.js', 'window.GALRUSH_AI_SEARCH', 'gal-rush-wallrush-ui-2.5.js', 'window.GALRUSH_DESIGN_TOKENS', 'Коснись соседней клетки']) {
   if (!html.toLowerCase().includes(required.toLowerCase())) throw new Error('Missing expected game feature marker: ' + required);
 }
 
@@ -51,5 +53,6 @@ execFileSync(process.execPath, ['--check', nextStagePath.pathname], { stdio: 'in
 execFileSync(process.execPath, ['--check', navigation21Path.pathname], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--check', mobile23Path.pathname], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--check', aiSearchPath.pathname], { stdio: 'inherit' });
+execFileSync(process.execPath, ['--check', wallrushUiPath.pathname], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--check', restorePath.pathname], { stdio: 'inherit' });
-console.log(`Validated GAL RUSH 1.3: ${ids.length} HTML ids, no duplicate ids, expansion and restore scripts parse successfully.`);
+console.log(`Validated GAL RUSH 2.5: ${ids.length} HTML ids, no duplicate ids, expansion and restore scripts parse successfully.`);

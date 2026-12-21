@@ -161,12 +161,14 @@ const nextStageTag = '<script src="./gal-rush-next-stage.js" defer></script>';
 const navigation21Tag = '<script src="./gal-rush-2.1-navigation.js" defer></script>';
 const mobile23Tag = '<script src="./gal-rush-mobile-2.3.js" defer></script>';
 const ai24Tag = '<script src="./gal-rush-ai-2.4.js" defer></script>';
+const wallrush25Tag = '<script src="./gal-rush-wallrush-ui-2.5.js" defer></script>';
 if (!fixedHtml.includes(expansionTag)) fixedHtml = fixedHtml.replace('</body>', expansionTag + mainMenuTag + stage2Tag + nextStageTag + '</body>');
 else if (!fixedHtml.includes(stage2Tag)) fixedHtml = fixedHtml.replace('</body>', stage2Tag + nextStageTag + '</body>');
 else if (!fixedHtml.includes(nextStageTag)) fixedHtml = fixedHtml.replace('</body>', nextStageTag + '</body>');
 if (!fixedHtml.includes(navigation21Tag)) fixedHtml = fixedHtml.replace('</body>', navigation21Tag + '</body>');
 if (!fixedHtml.includes(mobile23Tag)) fixedHtml = fixedHtml.replace('</body>', mobile23Tag + '</body>');
 if (!fixedHtml.includes(ai24Tag)) fixedHtml = fixedHtml.replace('</body>', ai24Tag + '</body>');
+if (!fixedHtml.includes(wallrush25Tag)) fixedHtml = fixedHtml.replace('</body>', wallrush25Tag + '</body>');
 
 
 
