@@ -1,5 +1,10 @@
 # GAL RUSH — Release Notes
 
+## 2.5.1 — Mobile performance hotfix
+- Removed the full-document MutationObserver from the visual layer; the menu retains only its local observer.
+- Reduced multi-ply AI branching and restored a cheaper position evaluator to reduce synchronous work during CPU turns.
+- Kept Easy, Normal, Hard and Expert profiles, including Expert's bounded counter-response.
+
 ## 2.5.0 — WallRush-inspired visual system
 - Added shared design tokens for the light canvas, subtle geometric grid, blue primary actions, semantic player colours, rounded surfaces and soft elevations.
 - Rebuilt the home presentation as a progress card, quick-match CTA, CPU/local mode cards, store/help rows and local profile summary.
