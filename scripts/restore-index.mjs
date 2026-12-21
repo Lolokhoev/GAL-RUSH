@@ -59,8 +59,10 @@ fixedHtml = fixedHtml.replaceAll(
   'Выбери своего персонажа, затем соседнюю клетку.<br>Или поставь барьер, чтобы изменить путь соперника.',
   'Коснись соседней клетки для хода. Коснись своей фигуры, чтобы подсветить доступные шаги.<br>Поставь барьер, чтобы изменить маршрут соперника.'
 );
+const matchResultHook = 'grantMatchCoins(who);updateTurnUI();if(gameMode';
+if (!fixedHtml.includes(matchResultHook)) throw new Error('Match result recording hook was not found.');
 fixedHtml = fixedHtml.replace(
-  'grantMatchCoins(who);updateTurnUI();if(gameMode',
+  matchResultHook,
   "grantMatchCoins(who);updateTurnUI();window.GALRUSH_COMPETITIVE?.recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty,endless:infiniteWallsMode});window.GALRUSH_UI?.showVictory?.(who);if(gameMode!=='local')setTimeout(()=>window.GALRUSH_ADS?.showAdBreak?.(),1700);if(gameMode"
 );
 
