@@ -24,7 +24,7 @@ if (missing.length) {
   html = html.slice(0, closingBody) + '\n' + missing.join('\n') + '\n' + html.slice(closingBody);
 }
 if (!tags.every(tag => html.includes(tag))) {
-  throw new Error('GAL RUSH runtime or uniquely versioned 3.0.2 menu was not attached.');
+  throw new Error('GAL RUSH runtime, light home menu or season pass was not attached.');
 }
 if (html.includes('gal-rush-main-menu.js') || html.includes('gal-rush-home-3.0.js" defer')) {
   throw new Error('An obsolete GAL RUSH home-menu script remains in index.html.');
