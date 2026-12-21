@@ -3,7 +3,7 @@
   const loader = document.currentScript;
   const assetBase = loader?.src || location.href;
   const expectedLength = 8176;
-  const expectedChecksum = 3361912345;
+  const expectedChecksum = 1126643865;
   async function boot() {
     if (typeof DecompressionStream !== 'function') throw new Error('Для обновлённого меню GAL RUSH нужен современный браузер.');
     const response = await fetch(new URL('./gal-rush-home-2.9.txt', assetBase), { cache: 'no-cache' });
