@@ -23,7 +23,12 @@ const injected = `<script>
       click('#g2-nav [data-tab="rating"]'); await wait(100);
       if (!home.textContent.includes('Глобальная таблица')) throw new Error('Rating destination did not open.');
       click('#g2-nav [data-tab="profile"]'); await wait(100);
-      if (!home.textContent.includes('ТВОЙ ИГРОВОЙ ПРОФИЛЬ') || !home.querySelector('[data-act="settings"]') || !home.querySelector('[data-tab="shop"]') || !home.querySelector('[data-tab="inventory"]') || !home.querySelector('[data-tab="quests"]')) throw new Error('Profile section is missing its store, settings, inventory or achievements links.');
+      if (!home.textContent.includes('ТВОЙ ИГРОВОЙ ПРОФИЛЬ') || !home.querySelector('[data-tab="settings"]') || !home.querySelector('[data-tab="shop"]') || !home.querySelector('[data-tab="inventory"]') || !home.querySelector('[data-tab="quests"]')) throw new Error('Profile section is missing its store, settings, inventory or achievements links.');
+      click('#g2-screen [data-tab="settings"]'); await wait(100);
+      if (!home.textContent.includes('ПЕРСОНАЛИЗАЦИЯ') || !home.querySelector('[data-pref="sound"]') || !home.querySelector('[data-pref="vibration"]')) throw new Error('Settings destination does not show only game settings.');
+      click('#g2-nav [data-tab="profile"]'); await wait(100);
+      click('#g2-screen [data-tab="shop"]'); await wait(100);
+      if (home.textContent.includes('Как получить GC?') || !home.textContent.includes('МАГАЗИН')) throw new Error('Shop contains content outside its purchase/catalog purpose.');
       click('#g2-nav [data-tab="home"]'); await wait(100);
       if (!home.querySelector('.gr29-home')) throw new Error('Home did not return after switching tabs.');
       click('#g2-screen .gr29-fast'); await wait(100);

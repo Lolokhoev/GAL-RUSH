@@ -4,7 +4,7 @@ const FILES = [
   './gal-rush-expansion.js','./gal-rush-main-menu.js','./gal-rush-stage2.js',
   './gal-rush-ads-config.js','./gal-rush-ads.js','./gal-rush-next-stage.js','./gal-rush-2.1-navigation.js',
   './gal-rush-mobile-2.3.js','./gal-rush-ai-2.4.js','./gal-rush-wallrush-ui-2.5.js',
-  './gal-rush-quoridor-core.js','./gal-rush-2.js','./gal-rush-home-2.9.js','./gal-rush-home-2.9.txt',
+  './gal-rush-quoridor-core.js','./gal-rush-2.js','./gal-rush-home-2.9.js',
   './gal-rush-2.8.0-01.txt','./gal-rush-2.8.0-02.txt','./gal-rush-2.8.0-03.txt','./gal-rush-2.8.0-04.txt',
   './gal-rush-2.8.0-05.txt','./gal-rush-2.8.0-06.txt','./gal-rush-2.8.0-07.txt','./gal-rush-2.8.0-08.txt',
   './gal-rush-art-patch.js','./gal-rush-board.webp',
