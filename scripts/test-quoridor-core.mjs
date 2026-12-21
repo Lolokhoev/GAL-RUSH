@@ -64,3 +64,39 @@ test('walls may connect end-to-end without overlapping', () => {
   assert.equal(Rules.canPlaceWall(start, [{ x: 3, y: 4, o: 'h' }], 5, 4, 'h'), true);
   assert.equal(Rules.canPlaceWall(start, [{ x: 3, y: 4, o: 'v' }], 3, 6, 'v'), true);
 });
+
+test('shortest-path helper returns an explicit legal route', () => {
+  const path = Rules.findShortestPath(start[0], 0, []);
+  assert.equal(path.length, 9);
+  assert.deepEqual(path[0], { x: 4, y: 8 });
+  assert.deepEqual(path.at(-1), { x: 4, y: 0 });
+  for (let i = 1; i < path.length; i++) {
+    assert.equal(Rules.edgeBlocked(path[i - 1], path[i], []), false);
+  }
+});
+
+test('path finder reports no route when a full row is sealed', () => {
+  const walls = [0, 2, 4, 6, 7].map(x => ({ x, y: 7, o: 'h' }));
+  assert.deepEqual(Rules.findShortestPath(start[1], 8, walls), []);
+  assert.equal(Rules.distanceFrom(start[1], 8, walls), Infinity);
+});
+
+test('wall ranking only returns legal placements and sorts by tactical value', () => {
+  const ranked = Rules.rankWallPlacements(start, [], 0, 12);
+  assert.equal(ranked.length, 12);
+  for (const option of ranked) {
+    assert.equal(Rules.canPlaceWall(start, [], option.x, option.y, option.o), true);
+    assert.ok(Number.isFinite(option.ownDistance));
+    assert.ok(Number.isFinite(option.opponentDistance));
+    assert.equal(option.score, option.opponentDelay - option.ownDelay);
+  }
+  for (let i = 1; i < ranked.length; i++) assert.ok(ranked[i - 1].score >= ranked[i].score);
+});
+
+test('move ranking never suggests an illegal move', () => {
+  const players = [{ x: 4, y: 4 }, { x: 4, y: 3 }];
+  const ranked = Rules.rankMoves(players, [], 0, 4);
+  const legal = Rules.legalMoves(players, [], 0);
+  assert.ok(ranked.length > 0);
+  for (const move of ranked) assert.ok(legal.some(p => p.x === move.x && p.y === move.y));
+});
