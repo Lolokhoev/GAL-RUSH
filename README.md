@@ -1,3 +1,12 @@
+# GAL RUSH 2.1.0
+
+## Release 2.1.0
+- Added persistent bottom navigation with three primary tabs: Home, Rating and Profile.
+- Added a local play-streak counter that advances only when a match is started or resumed; milestone notices appear at 3, 7, 14, 30, 50, 100, 200 and 365 days.
+- Added a rating overview that clearly labels the current score as device-local and does not fabricate a global leaderboard or online-player count.
+- Kept the existing local profile and match flow; the Profile tab opens the existing profile screen.
+- Global PvP ranking, verified player counts, push reminders, paid subscriptions and server-synced streak recovery remain future backend work.
+
 # GAL RUSH 1.3.1
 
 ## Release 1.3.1
