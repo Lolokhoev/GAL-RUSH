@@ -40,6 +40,16 @@ jobs:
         run: node scripts/test-home-menu-browser.mjs
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+      - name: Prepare GameMonetize package without PWA service worker
+        run: npm run prepare:gamemonetize
+      - name: Verify GameMonetize package
+        run: npm run test:gamemonetize
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gal-rush-gamemonetize
+          path: dist-gamemonetize
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: gal-rush-web-dist
