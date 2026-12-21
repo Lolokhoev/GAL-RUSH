@@ -1,6 +1,6 @@
 {
   "name": "gal-rush",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,7 +14,9 @@
     "prevalidate": "npm run restore && node scripts/attach-v2.mjs",
     "validate": "node scripts/validate-project.mjs && node scripts/validate-quoridor.mjs && node --test scripts/test-navigation-startup.mjs && node scripts/test-v2-release.mjs && node --test scripts/test-ads-sdk.mjs",
     "test": "node --test scripts/test-quoridor-core.mjs scripts/test-ai-search.mjs scripts/test-navigation-startup.mjs scripts/test-v2-release.mjs scripts/test-ads-sdk.mjs",
-    "android:open": "npx cap open android"
+    "android:open": "npx cap open android",
+    "prepare:gamemonetize": "node scripts/prepare-gamemonetize.mjs",
+    "test:gamemonetize": "node scripts/test-gamemonetize-build.mjs"
   },
   "dependencies": {
     "@capacitor-community/admob": "9.1.0",
