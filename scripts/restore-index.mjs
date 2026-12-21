@@ -74,7 +74,7 @@ let extensionPaused=false, extensionCpuTurnPending=false, extensionAdMuted=false
 window.GALRUSH_EXTENSION_API = {
   getWallet(){ return { coins: Number(wallet.coins)||0, ownedCosmetics: [...(wallet.ownedCosmetics||[])], equippedCosmetics: {...(wallet.equippedCosmetics||{})} }; },
   getProfile(){ return { name: profile.name||'Игрок', avatar: profile.avatar||'♟', xp: Number(profile.xp)||0, rating: Number(profile.rating)||500, stats: {...(profile.stats||{})} }; },
-  getMatchState(){ return { state, turn, mode: gameMode, paused: extensionPaused }; },
+  getMatchState(){ return { state, turn, mode: gameMode, paused: extensionPaused, difficulty, roundDifficulty }; },
   pauseGame(){
     if(extensionPaused || state!=='playing') return;
     extensionPaused=true;

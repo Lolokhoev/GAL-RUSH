@@ -19,28 +19,32 @@ const injected = [
   '  };',
   "  document.addEventListener('DOMContentLoaded', () => {",
   '    try {',
-  "const quickMode = document.querySelector('#grMainMenu [data-grw-mode=\"cpu\"]');",
-  "if (quickMode) quickMode.click();",
-  "else { click('#grMainMenu [data-action=\"play\"]'); click('#grMainMenu [data-mode-choice=\"cpu\"]'); }",
-  "click('#grMainMenu [data-action=\"start\"]');",
+  "      click('#grMainMenu [data-action=\"play\"]');",
+  "      click('#grMainMenu [data-mode-choice=\"cpu\"]');",
+  "      const difficulty = document.getElementById('grMenuDifficulty');",
+  "      if (!difficulty) throw new Error('Difficulty selector not found.');",
+  "      difficulty.value = 'expert';",
+  "      difficulty.dispatchEvent(new Event('change', { bubbles: true }));",
+  "      click('#grMainMenu [data-action=\"start\"]');",
   '    } catch (error) { errors.push(String(error && error.stack || error)); }',
   '    setTimeout(() => {',
   "      const root = document.getElementById('grMainMenu');",
   "      const board = document.getElementById('boardWrap');",
   "      const runtime = window.GALRUSH_EXTENSION_API?.getMatchState?.();",
-  "      const started = runtime?.state === \"playing\" && runtime?.mode === \"cpu\" && runtime?.turn === \"you\" &&",
+  "      const started = runtime?.state === \"playing\" && runtime?.mode === \"cpu\" && runtime?.turn === \"you\" && runtime?.roundDifficulty === \"expert\" &&",
   "        document.body.classList.contains(\"gr-match-active\") &&",
   '        !document.body.classList.contains("gr-menu-open") &&',
-  '        !root?.classList.contains("open") && board &&',
+  '        !root?.classList.contains("open") && root?.style.display === "none" && board &&',
   '        board.getBoundingClientRect().width > 250 && errors.length === 0;',
   '      document.documentElement.dataset.grE2eStart = started ? "passed" : "failed";',
   '      document.documentElement.dataset.grE2eState = JSON.stringify({',
   '        hasApi: typeof window.GALRUSH_EXTENSION_API?.startMatch === "function",',
   '        bodyClasses: document.body.className,',
   '        menuOpen: !!root?.classList.contains("open"),',
+  '        menuDisplay: root?.style.display || "",',
   "        boardWidth: board?.getBoundingClientRect().width || 0, runtime, errors",
   '      });',
-  '    }, 120);',
+  '    }, 850);',
   '  }, { once: true });',
   '})();',
   '</script>'
@@ -82,7 +86,7 @@ try {
   if (!dom.includes('data-gr-e2e-start="passed"')) {
     throw new Error('CPU match did not launch in headless Chrome. State: ' + state + '\n' + (result.stderr || ''));
   }
-  console.log('Browser smoke test passed: home quick-mode tile → CPU start → active runtime → visible match board.');
+  console.log('Browser E2E passed: Play → CPU mode → Expert difficulty → Start → active runtime → menu closed.');
   console.log('Runtime state: ' + state);
 } finally {
   preview.kill('SIGTERM');

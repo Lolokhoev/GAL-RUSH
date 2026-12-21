@@ -31,10 +31,19 @@ test('CPU and local matches start through the game runtime API', () => {
   assert.equal(menu.includes("requestAnimationFrame(()=>{$('modeBtn')?.click()"), false);
 });
 
+test('the start button owns its click and the setup nav cannot cover the start CTA', () => {
+  assert.ok(menu.includes("startButton.addEventListener('click'"));
+  assert.ok(menu.includes("event.__galRushLaunchHandled=true"));
+  assert.ok(menu.includes("if(e.__galRushLaunchHandled)return;"));
+  assert.ok(menu.includes('#grMainMenu[data-page="play"] .gr-bottom-nav{display:none!important}'));
+  assert.ok(menu.includes("root.style.display='none'"));
+  assert.ok(menu.includes("root.style.removeProperty('display')"));
+});
+
 test('failed direct launches fall back to original mode controls and verify runtime state', () => {
   assert.ok(menu.includes("startThroughLegacyControls(mode,selectedDifficulty,chosen==='infinite')"));
   assert.ok(menu.includes('getMatchState?.()'));
-  assert.ok(runtime.includes("getMatchState(){ return { state, turn, mode: gameMode, paused: extensionPaused }; }"));
+  assert.ok(runtime.includes("getMatchState(){ return { state, turn, mode: gameMode, paused: extensionPaused, difficulty, roundDifficulty }; }"));
   assert.ok(menu.includes("showStartError(detail||'MATCH_NOT_CONFIRMED')"));
 });
 

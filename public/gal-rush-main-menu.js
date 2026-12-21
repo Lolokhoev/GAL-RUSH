@@ -7,7 +7,7 @@ const PROFILE='galrush_profile_v1',WALLET='galrush_wallet_v1',PREFS='galrush_exp
 let prefs={sound:null,reducedMotion:false,vibration:true,highContrast:false,largeControls:false,...read(PREFS,{})};
 const SETUP='galrush_match_setup_v1';
 const setup=read(SETUP,{});
-let page='home',selectedMode=['cpu','infinite','local','online'].includes(setup.mode)?setup.mode:'cpu',selectedDifficulty=['easy','normal','hard','expert'].includes(setup.difficulty)?setup.difficulty:'normal',hasSession=false;
+let page='home',selectedMode=['cpu','infinite','local','online'].includes(setup.mode)?setup.mode:'cpu',selectedDifficulty=['easy','normal','hard','expert'].includes(setup.difficulty)?setup.difficulty:'normal',hasSession=false,startPending=false;
 function saveSetup(){try{localStorage.setItem(SETUP,JSON.stringify({mode:selectedMode,difficulty:selectedDifficulty}))}catch{}}
 const css=[
 ':root{color-scheme:dark;--gm-bg:#0d1112;--gm-panel:#151c1d;--gm-border:#2a3736;--gm-text:#e7eee9;--gm-muted:#91a19a;--gm-accent:#c2d2c5}',
@@ -54,6 +54,7 @@ const css=[
 '#grMainMenu .shop-symbol{width:45px;height:45px;display:grid;place-items:center;flex:none;border-radius:12px;background:#202a29;border:1px solid #394541;color:#d1ddd4;font-size:19px}#grMainMenu .shop-card b{display:block;font-size:12px}#grMainMenu .shop-card small{display:block;color:var(--gm-muted);font-size:9px;margin-top:4px;line-height:1.4}#grMainMenu .shop-card .arrow{margin-left:auto;color:#a6b5aa;font-size:18px}',
 '#grMainMenu .stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#grMainMenu .stat{padding:14px;border:1px solid var(--gm-border);border-radius:13px;background:#151d1e}#grMainMenu .stat small{color:#97a79d;font-size:9px}#grMainMenu .stat b{display:block;font-size:22px;margin-top:6px;color:#e7eee8}#grMainMenu .stat p{margin:4px 0 0;color:#8e9d94;font-size:8px}',
 '#grMainMenu .footer{padding:10px 0 5px;text-align:center;color:#6f7e76;font-size:8px;letter-spacing:.6px}',
+'#grMainMenu[data-page="play"] .gr-bottom-nav{display:none!important}#grMainMenu[data-page="play"] .body{padding-bottom:14px!important}',
 '#grMenuButton{width:29px;height:29px;display:grid;place-items:center;flex:none;border:1px solid #34413d;border-radius:9px;background:#1a2423;color:#dce6de;font-size:15px;cursor:pointer}#grxOpen{display:none!important}',
 'body.gr-reduced-motion *,body.gr-reduced-motion *:before,body.gr-reduced-motion *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}',
 'body.gr-high-contrast .app,body.gr-high-contrast .board-wrap,body.gr-high-contrast .player-card{outline:1px solid #e8eee8!important}body.gr-large-controls .action,body.gr-large-controls .top-btn,body.gr-large-controls .icon-btn{min-height:42px!important}',
@@ -99,10 +100,58 @@ function stats(){
  const vals=[['ПАРТИИ',m],['ПОБЕДЫ',w],['ПОРАЖЕНИЯ',Number(s.losses)||0],['ПРОЦЕНТ ПОБЕД',(m?Math.round(w/m*100):0)+'%'],['БАРЬЕРЫ',Number(s.barriersPlaced)||0],['ХОДЫ',Number(s.moves)||0],['ЛУЧШАЯ СЕРИЯ',Number(s.bestStreak)||0],['РЕЙТИНГ',Number(p.rating)||500]];
  return header('Статистика','Личные результаты на этом устройстве.')+'<div class="stat-grid">'+vals.map(v=>'<div class="stat"><small>'+v[0]+'</small><b>'+v[1]+'</b></div>').join('')+'</div><button class="primary-cta" data-action="profile">ОТКРЫТЬ ПРОФИЛЬ И ИСТОРИЮ</button>';
 }
-function render(){body.innerHTML=page==='home'?home():page==='play'?play():page==='guide'?guide():page==='shop'?shop():stats()}
+function render(){
+ root.dataset.page=page;
+ body.innerHTML=page==='home'?home():page==='play'?play():page==='guide'?guide():page==='shop'?shop():stats();
+ const startButton=page==='play'?body.querySelector('[data-action="start"]'):null;
+ if(startButton){
+  startButton.type='button';
+  startButton.addEventListener('click',event=>{
+   event.preventDefault();
+   event.__galRushLaunchHandled=true;
+   if(startPending)return;
+   startPending=true;
+   const idleLabel=startButton.innerHTML;
+   startButton.disabled=true;
+   startButton.textContent='ЗАПУСК ПАРТИИ…';
+   let started=false;
+   try{started=launch()===true;}
+   catch(error){showStartError(String(error?.message||error||'START_HANDLER_ERROR'));}
+   if(!started){
+    startPending=false;
+    startButton.disabled=false;
+    startButton.innerHTML=idleLabel;
+   }
+  });
+ }
+}
 function show(next){page=next;render()}
-function openMenu(next){if(hasSession)window.GALRUSH_EXTENSION_API?.pauseGame?.();document.body.classList.remove('gr-match-active');document.body.classList.add('gr-menu-open');root.classList.add('open');show(next||'home')}
-function closeMenu(resume=false){root.classList.remove('open');document.body.classList.remove('gr-menu-open');if(resume&&hasSession){document.body.classList.add('gr-match-active');window.GALRUSH_EXTENSION_API?.resumeGame?.()}}
+function openMenu(next){
+ if(hasSession)window.GALRUSH_EXTENSION_API?.pauseGame?.();
+ root.style.removeProperty('display');
+ root.setAttribute('aria-hidden','false');
+ document.body.classList.remove('gr-match-active');
+ document.body.classList.add('gr-menu-open');
+ root.classList.add('open');
+ show(next||'home');
+}
+function closeMenu(resume=false){
+ root.classList.remove('open');
+ document.body.classList.remove('gr-menu-open');
+ if(resume&&hasSession){
+  document.body.classList.add('gr-match-active');
+  window.GALRUSH_EXTENSION_API?.resumeGame?.();
+ }
+}
+function closeMenuForMatch(){
+ root.classList.remove('open');
+ root.style.display='none';
+ root.setAttribute('aria-hidden','true');
+ document.body.classList.remove('gr-menu-open');
+ document.body.classList.add('gr-match-active');
+ $('modeModal')?.classList.add('hidden');
+ $('helpModal')?.classList.add('hidden');
+}
 function matchIsReady(mode){
  try{const current=window.GALRUSH_EXTENSION_API?.getMatchState?.();return current?.state==='playing'&&current?.mode===mode&&current?.turn==='you';}catch{return false}
 }
@@ -126,8 +175,8 @@ function launch(){
  saveSetup();
  if(chosen==='online'){
   const openOnline=window.GALRUSH_EXTENSION_API?.openOnlineSetup;
-  if(typeof openOnline!=='function'){showStartError('ONLINE_SETUP_UNAVAILABLE');return;}
-  closeMenu(false);openOnline();hasSession=true;document.body.classList.add('gr-match-active');return;
+  if(typeof openOnline!=='function'){showStartError('ONLINE_SETUP_UNAVAILABLE');return false;}
+  closeMenu(false);openOnline();hasSession=true;document.body.classList.add('gr-match-active');return true;
  }
  const mode=chosen==='infinite'?'cpu':chosen;
  let started=false,detail='';
@@ -136,8 +185,8 @@ function launch(){
  catch(error){detail=String(error?.message||error||'START_API_ERROR');}
  if(!started)started=matchIsReady(mode);
  if(!started){try{started=startThroughLegacyControls(mode,selectedDifficulty,chosen==='infinite');}catch(error){detail=String(error?.message||error||'LEGACY_START_ERROR');}}
- if(!started){console.error('GAL RUSH could not start a match:',detail||'MATCH_NOT_CONFIRMED');showStartError(detail||'MATCH_NOT_CONFIRMED');return;}
- $('grStartError')?.remove();hasSession=true;closeMenu(false);document.body.classList.remove('gr-menu-open');document.body.classList.add('gr-match-active');
+ if(!started){console.error('GAL RUSH could not start a match:',detail||'MATCH_NOT_CONFIRMED');showStartError(detail||'MATCH_NOT_CONFIRMED');return false;}
+ $('grStartError')?.remove();hasSession=true;startPending=false;closeMenuForMatch();return true;
 }window.GALRUSH_UI=Object.assign(window.GALRUSH_UI||{},{openMenu,closeMenu});
 function openNative(action){
  closeMenu(false);
@@ -151,6 +200,7 @@ function openNative(action){
  else if(action==='rules')$('helpBtn')?.click();
 }
 root.addEventListener('click',e=>{
+ if(e.__galRushLaunchHandled)return;
  const m=e.target.closest('[data-mode-choice]'),a=e.target.closest('[data-action]');
  if(m){selectedMode=m.dataset.modeChoice;saveSetup();show('play');return}
  if(!a)return;

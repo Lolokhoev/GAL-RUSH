@@ -1,5 +1,13 @@
 # GAL RUSH — Release Notes
 
+## 2.5.6 — Reliable start CTA and mobile setup navigation
+- The match-start button now has its own guarded click handler and cannot be processed twice by the menu's delegated handler.
+- The bottom navigation is hidden while choosing the mode and difficulty so it cannot cover or intercept the start action on mobile.
+- On a confirmed start, all menu and legacy modal layers are hard-hidden and the active match screen is exposed.
+- The browser E2E test now follows the exact user sequence: Play → CPU → Expert difficulty → Start, then verifies the live runtime and closed menu after 850 ms.
+- The runtime reports the applied difficulty to the test harness; the offline cache key is bumped.
+
+
 ## 2.5.5 — Match start fallback and runtime verification
 - Added a fallback launch path through the original in-game mode controls if the menu-to-runtime bridge does not confirm the start.
 - Added a runtime state check before hiding the menu.
