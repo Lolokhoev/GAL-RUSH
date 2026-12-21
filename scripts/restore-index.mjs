@@ -31,7 +31,7 @@ if (Buffer.byteLength(html, 'utf8') !== 125686 ||
 }
 
 let fixedHtml = html.replaceAll('./icons/icon-192.png', './icons/icon.svg');
-fixedHtml = fixedHtml.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH — Tactical Strategy · v3.0.2</title>');
+fixedHtml = fixedHtml.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH — Tactical Strategy · v3.1.0</title>');
 fixedHtml = fixedHtml.replace(/<meta name="description"[^>]*>/i, '<meta name="description" content="GAL RUSH — пошаговая тактическая игра против ИИ и вдвоём на одном устройстве." />');
 fixedHtml = fixedHtml.replace('<span id="buildText">0.8</span>', '<span id="buildText">3.0.2</span>');
 
