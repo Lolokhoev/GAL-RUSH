@@ -224,5 +224,6 @@ if (!fixedHtml.includes(wallrush25Tag)) fixedHtml = fixedHtml.replace('</body>',
 
 
 
+fixedHtml = fixedHtml.replaceAll('v3.1.0', 'v3.2.0');
 writeFileSync(new URL('../index.html', import.meta.url), fixedHtml, 'utf8');
 console.log(`Restored GAL RUSH index.html (${Buffer.byteLength(fixedHtml)} bytes) from ${sourceParts.length} verified chunks.`);
