@@ -6,6 +6,7 @@
   const AI_KEY = 'galrush_ai_personality_v1';
   const PREMIUM_CLAIMS_KEY = 'galrush_premium_claims_v1';
   const $ = (selector, root=document) => root.querySelector(selector);
+  const baseAdsEnabled = !!window.GALRUSH_ADS?.enabled;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
@@ -383,7 +384,7 @@
       '<div class="section"><span>ТАКТИЧЕСКАЯ ЗАДАЧА ДНЯ</span><span>' + (solved?'РЕШЕНО':'+25 XP') + '</span></div>' +
       '<article class="card"><h3>' + esc(puzzle.title) + '</h3><p>' + esc(puzzle.scenario) + '</p><p><b>' + esc(puzzle.question) + '</b></p>' +
       '<div class="options">' + puzzle.answers.map((answer,i)=>'<button type="button" class="option" data-puzzle-answer="' + i + '"' + (solved?' disabled':'') + '>' + esc(answer) + '</button>').join('') + '</div>' +
-      '<p class="muted" data-puzzle-feedback>' + (solved?'Задача дня уже решена. Новая задача появится завтра.':'Выбери один вариант ответа. За правильный ответ начисляется 25 XP.') + '</p></article>' +
+      '<p class="muted" data-puzzle-feedback>' + (solved?'Задача дня решена. '+puzzle.explain:'Выбери один вариант ответа. За правильный ответ начисляется 25 XP.') + '</p></article>' +
       '<div class="section"><span>ЕЖЕНЕДЕЛЬНОЕ СОБЫТИЕ</span><span>' + data.weekly.score + ' / 15 очков</span></div>' +
       '<article class="card"><h3>Тактическая неделя</h3><p>Зарабатывай 3 очка за победу и 1 за завершённую партию. Это личное событие на устройстве, не глобальный турнир.</p><div class="progress"><i style="width:' + Math.min(100,data.weekly.score/15*100) + '%"></i></div></article>' +
       '<div class="section"><span>ДУЭЛЬ С ДРУГОМ</span></div><article class="card"><h3>На одном устройстве</h3><p>Передай телефон второму игроку и сыграйте по очереди. Онлайн-комнаты и сетевую синхронизацию пока не выдаём за готовую функцию.</p><button class="btn" type="button" data-local-duel>НАЧАТЬ ДУЭЛЬ</button></article>';
@@ -462,11 +463,12 @@
     if (modal?.classList.contains('open') && activeTab==='payments') render();
   }
   function applyNoAds() {
-    if (entitlements.no_ads && window.GALRUSH_ADS) {
-      window.GALRUSH_ADS.enabled=false;
-      window.GALRUSH_ADS.lastStatus='entitled-no-ads';
+    if (window.GALRUSH_ADS) {
+      window.GALRUSH_ADS.enabled=entitlements.no_ads ? false : baseAdsEnabled;
+      window.GALRUSH_ADS.lastStatus=entitlements.no_ads ? 'entitled-no-ads' : (window.GALRUSH_ADS.ready ? 'ready' : window.GALRUSH_ADS.lastStatus);
     }
     document.documentElement.dataset.galrushNoAds=entitlements.no_ads?'1':'0';
+    document.dispatchEvent(new CustomEvent('galrush:entitlements-updated'));
   }
   async function initSupabase() {
     const config=window.GALRUSH_BACKEND_CONFIG||{};
@@ -508,8 +510,8 @@
     if (window.Capacitor?.isNativePlatform?.()) {
       setMessage('Для Android требуется Google Play Billing. Покупка в этой сборке выключена.','error'); return;
     }
-    if (!sb) { setMessage('Сервис аккаунтов не подключён. Попробуй позже.','error');return; }
-    if (!session?.user) { activeTab='payments';setMessage('Сначала создай игровой аккаунт или войди.','error');return; }
+    if (!sb) { open('payments');setMessage('Сервис аккаунтов не подключён. Проверь интернет-соединение и настройки проекта.','error');return; }
+    if (!session?.user) { open('payments');setMessage('Сначала создай игровой аккаунт или войди. Покупки без аккаунта не сохранятся для восстановления.','error');return; }
     if (entitlements[productKey]) { setMessage('Эта покупка уже активна на аккаунте.','success');return; }
     setMessage('Создаём защищённую страницу оплаты…');
     const {data:checkoutData,error}=await sb.functions.invoke('galrush-checkout',{body:{product_key:productKey}});
@@ -545,16 +547,19 @@
     if (answer) {
       const puzzle=puzzleForToday(),choice=Number(answer.dataset.puzzleAnswer),correct=choice===puzzle.correct;
       if (data.puzzleDays[todayKey()]) return;
+      const feedback=$('[data-puzzle-feedback]',modal);
+      if (!correct) {
+        answer.disabled=true;
+        answer.classList.add('wrong');
+        if(feedback)feedback.textContent='Не совсем. Попробуй ещё раз: '+puzzle.explain;
+        return;
+      }
       modal.querySelectorAll('[data-puzzle-answer]').forEach((button,index)=>{
         button.disabled=true;
         if(index===puzzle.correct)button.classList.add('correct');
-        else if(index===choice)button.classList.add('wrong');
       });
-      const result=completePuzzle(puzzle.id,correct);
-      const feedback=$('[data-puzzle-feedback]',modal);
-      if(feedback)feedback.textContent=correct?'Верно. '+puzzle.explain: 'Неверно. '+puzzle.explain;
+      const result=completePuzzle(puzzle.id,true);
       if(result.ok) {
-        const feedback=$('[data-puzzle-feedback]',modal);
         if(feedback)feedback.textContent='Верно. '+puzzle.explain+' +25 XP.';
         render();
       }
@@ -595,6 +600,9 @@
     modal.innerHTML='<section class="panel" role="dialog" aria-modal="true" aria-label="Центр соревнований"><header class="head"><span class="brand">♜</span><span class="head-copy"><b>ЦЕНТР GAL RUSH</b><small>Задания · ранг · повторы · аккаунт</small></span><button type="button" class="close" data-gr32-close aria-label="Закрыть">×</button></header><nav class="tabs"><button class="tab active" data-tab="today">СЕГОДНЯ</button><button class="tab" data-tab="quests">МИССИИ</button><button class="tab" data-tab="stats">СТАТИСТИКА</button><button class="tab" data-tab="replays">ПОВТОРЫ</button><button class="tab" data-tab="payments">АККАУНТ</button></nav><main class="body"></main></section>';
     document.body.appendChild(modal);
     document.addEventListener('click',click,true);
+    modal.addEventListener('change',event=>{
+      if(event.target?.id==='gr32-ai-style') setAiPersonality(event.target.value);
+    });
     const observer=new MutationObserver(entry);observer.observe(screen,{childList:true,subtree:true});
     entry();
     window.GALRUSH_COMPETITIVE={
