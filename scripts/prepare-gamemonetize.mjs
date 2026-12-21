@@ -1,0 +1,42 @@
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const target = fileURLToPath(new URL('../dist-gamemonetize/', import.meta.url));
+if (!existsSync(new URL('../dist/index.html', import.meta.url))) {
+  throw new Error('Run the web build before preparing the GameMonetize package.');
+}
+rmSync(target, { recursive: true, force: true });
+cpSync(dist, target, { recursive: true });
+
+const indexPath = fileURLToPath(new URL('../dist-gamemonetize/index.html', import.meta.url));
+let html = readFileSync(indexPath, 'utf8');
+if (!html.includes('gal-rush-home-3.0.2.js')) throw new Error('The GameMonetize package does not reference the 3.0.2 menu.');
+if (html.includes('gal-rush-main-menu.js')) throw new Error('The obsolete dark menu is still referenced by index.html.');
+if (!html.includes('3.0.2')) throw new Error('The GameMonetize package is missing the 3.0.2 release marker.');
+
+const cleanup = `<script id="galrush-gamemonetize-cache-reset">
+(() => {
+  const clearLegacyCaches = async () => {
+    try {
+      if ('serviceWorker' in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map(registration => registration.unregister()));
+      }
+      if ('caches' in window) {
+        const names = await caches.keys();
+        await Promise.all(names.filter(name => name.startsWith('gal-rush-')).map(name => caches.delete(name)));
+      }
+    } catch (error) {
+      console.warn('GAL RUSH GameMonetize cache cleanup skipped:', error);
+    }
+  };
+  window.addEventListener('load', () => setTimeout(clearLegacyCaches, 1200), { once: true });
+})();
+</script>`;
+if (html.includes('galrush-gamemonetize-cache-reset')) throw new Error('GameMonetize cache cleanup was already injected.');
+if (!html.includes('</body>')) throw new Error('The built index.html has no closing body tag.');
+html = html.replace('</body>', cleanup + '\\n</body>');
+writeFileSync(indexPath, html, 'utf8');
+rmSync(fileURLToPath(new URL('../dist-gamemonetize/sw.js', import.meta.url)), { force: true });
+console.log('Prepared GameMonetize-only package: current menu, no old overlay, no service-worker cache.');
