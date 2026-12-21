@@ -18,7 +18,7 @@ for (const marker of [
 ]) assert.ok(runtime.includes(marker),'Missing season-pass runtime marker: '+marker);
 assert.ok(!runtime.includes('claimPremiumReward('),'Premium claims must not be granted on the client.');
 const passUi = read('public/gal-rush-season-pass-3.1.0.js');
-for (const marker of ['СЕЗОННЫЙ ПРОПУСК · 30 УРОВНЕЙ','ПРЕМИУМ-ПРОПУСК','БЕЗ РЕКЛАМЫ','ПОКУПКИ ПОКА НЕДОСТУПНЫ','data-gr31-claim']) {
+for (const marker of ['СЕЗОННЫЙ ПРОПУСК · 30 УРОВНЕЙ','ПРЕМИУМ-ПРОПУСК','БЕЗ РЕКЛАМЫ','data-gr31-claim','data-gr31-buy','data-gr31-premium-claim','GALRUSH_PURCHASES']) {
   assert.ok(passUi.includes(marker),'Missing season-pass UI marker: '+marker);
 }
 console.log('GAL RUSH season-pass runtime and safe premium purchase state passed source checks.');
