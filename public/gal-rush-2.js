@@ -41,12 +41,12 @@
     script.onload = () => { URL.revokeObjectURL(objectUrl); document.dispatchEvent(new Event('galrush:v2-ready')); };
     script.onerror = () => {
       URL.revokeObjectURL(objectUrl);
-      console.error('GAL RUSH V2.8.0: не удалось запустить игровой модуль.');
+      console.error('GAL RUSH V2.8.1: не удалось запустить игровой модуль.');
     };
     document.head.appendChild(script);
   }
   boot().catch(error => {
-    console.error('GAL RUSH V2.8.0 startup error:', error);
+    console.error('GAL RUSH V2.8.1 startup error:', error);
     document.dispatchEvent(new CustomEvent('galrushv2error', { detail: String(error?.message || error) }));
   });
 })();
