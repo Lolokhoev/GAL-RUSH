@@ -24,7 +24,7 @@ test('match runtime emits move, wall and completed-match records', () => {
   const restore = read('scripts/restore-index.mjs');
   assert.ok(restore.includes("recordAction?.({type:'move',owner,to:cell,round})"));
   assert.ok(restore.includes("recordAction?.({type:'wall',owner,center,orientation,round})"));
-  assert.ok(restore.includes('recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty})'));
+  assert.ok(restore.includes('recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty,endless:infiniteWallsMode})'));
 });
 
 test('AI personality setting only adds a small move or wall preference', () => {
