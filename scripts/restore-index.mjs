@@ -159,7 +159,7 @@ if (adsScriptStart >= 0) {
   if (!existingSdkBlock.includes('window.SDK_OPTIONS') || !existingSdkBlock.includes('api.gamemonetize.com/sdk.js')) {
     throw new Error('Existing GameMonetize SDK block did not match the expected official integration.');
   }
-  const adScriptTags = '<script src="./gal-rush-ads-config.js"></script>\n<script src="./gal-rush-ads.js"></script>';
+  const adScriptTags = '<script src="./gal-rush-ads-config.js"></script><script src="./gal-rush-ads.js"></script>';
   fixedHtml = fixedHtml.slice(0, scriptOpen) + adScriptTags + fixedHtml.slice(scriptClose + '</script>'.length);
 }
 if (!fixedHtml.includes('gal-rush-ads.js')) {
