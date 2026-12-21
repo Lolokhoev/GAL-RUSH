@@ -72,7 +72,7 @@ test('expert difficulty searches a CPU counter-response after the opponent reply
   assert.equal(expert.id, 'deep-trap');
 });
 
-test('easy difficulty deliberately varies among its best five candidates', () => {
+test('easy difficulty deliberately varies among its best four candidates', () => {
   const candidates = Array.from({ length: 7 }, (_, index) => ({
     id: 'candidate-' + index,
     score: 100 - index,
@@ -88,7 +88,7 @@ test('easy difficulty deliberately varies among its best five candidates', () =>
     random: () => 0.99
   });
 
-  assert.equal(selected.id, 'candidate-4');
+  assert.equal(selected.id, 'candidate-3');
 });
 
 test('search returns null when there are no legal actions', () => {
