@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 
 const preview = spawn(process.execPath, [
@@ -10,7 +10,7 @@ const injected = [
   '<script>',
   '(() => {',
   '  const errors = [];',
-  "  window.addEventListener('error', event => errors.push(String(event.message || event.error || 'window error')));",
+  "  window.addEventListener('error', event => errors.push({message:String(event.message || event.error || 'window error'),file:event.filename||'',line:event.lineno||0,stack:event.error?.stack||''}));",
   "  window.addEventListener('unhandledrejection', event => errors.push(String(event.reason || 'unhandled rejection')));",
   '  const click = selector => {',
   '    const element = document.querySelector(selector);',
@@ -82,4 +82,5 @@ try {
   console.log('Runtime state: ' + state);
 } finally {
   preview.kill('SIGTERM');
+  try { unlinkSync(e2ePath); } catch {}
 }
