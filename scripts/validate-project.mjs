@@ -10,6 +10,7 @@ const adsConfigPath = new URL('../public/gal-rush-ads-config.js', import.meta.ur
 const adsAdapterPath = new URL('../public/gal-rush-ads.js', import.meta.url);
 const nextStagePath = new URL('../public/gal-rush-next-stage.js', import.meta.url);
 const navigation21Path = new URL('../public/gal-rush-2.1-navigation.js', import.meta.url);
+const mobile23Path = new URL('../public/gal-rush-mobile-2.3.js', import.meta.url);
 
 if (!existsSync(htmlPath)) throw new Error('index.html is missing; run npm run restore first.');
 if (!existsSync(expansionPath)) throw new Error('GAL RUSH Club expansion script is missing.');
@@ -19,6 +20,7 @@ if (!existsSync(adsConfigPath)) throw new Error('GameMonetize configuration file
 if (!existsSync(adsAdapterPath)) throw new Error('GameMonetize adapter script is missing.');
 if (!existsSync(nextStagePath)) throw new Error('GAL RUSH next-stage script is missing.');
 if (!existsSync(navigation21Path)) throw new Error('GAL RUSH 2.1 navigation script is missing.');
+if (!existsSync(mobile23Path)) throw new Error('GAL RUSH mobile 2.3 script is missing.');
 
 const html = readFileSync(htmlPath, 'utf8');
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
@@ -36,5 +38,6 @@ execFileSync(process.execPath, ['--check', adsConfigPath.pathname], { stdio: 'in
 execFileSync(process.execPath, ['--check', adsAdapterPath.pathname], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--check', nextStagePath.pathname], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--check', navigation21Path.pathname], { stdio: 'inherit' });
+execFileSync(process.execPath, ['--check', mobile23Path.pathname], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--check', restorePath.pathname], { stdio: 'inherit' });
 console.log(`Validated GAL RUSH 1.3: ${ids.length} HTML ids, no duplicate ids, expansion and restore scripts parse successfully.`);
