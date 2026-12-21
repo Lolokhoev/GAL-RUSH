@@ -15,6 +15,14 @@ function ordered(actions, direction) {
     .sort((a, b) => direction * (Number(b.score) - Number(a.score)));
 }
 
+function personalityBias(action) {
+  const style = typeof window !== 'undefined' ? window.GALRUSH_AI_PERSONALITY : 'balanced';
+  if (style === 'aggressive' && action?.type === 'move') return 2.5;
+  if (style === 'defensive' && action?.type === 'wall') return 2.5;
+  if (style === 'tactical' && action?.type === 'wall') return 1.1;
+  return 0;
+}
+
 function choose(options = {}) {
   const generateActions = options.generateActions;
   const simulateAction = options.simulateAction;
@@ -60,7 +68,7 @@ function choose(options = {}) {
       return worst * 0.7 + average * 0.3;
     });
 
-    const combined = Number(responseScore) * 0.82 + Number(action.score) * 0.18;
+    const combined = Number(responseScore) * 0.82 + Number(action.score) * 0.18 + personalityBias(action);
     if (combined > bestScore) {
       bestScore = combined;
       bestAction = action;
