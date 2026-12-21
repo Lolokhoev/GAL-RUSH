@@ -1,5 +1,10 @@
 # GAL RUSH — Release Notes
 
+## 3.0.1 — GameMonetize cache and version hotfix
+- Bumped the visible in-game version to 3.0.1.
+- Renamed the home-menu script and bumped the service-worker cache to prevent older cached files from being reused.
+- Added regression checks for the new file path and cache version.
+
 ## 3.0.0 — Advertising reliability and release checks
 - Moved the GameMonetize SDK setup into the dedicated adapter while retaining the official SDK contract.
 - Queue a single post-match ad request until `SDK_READY`; no ads are requested on initial page load.

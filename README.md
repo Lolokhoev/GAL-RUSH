@@ -1,4 +1,9 @@
-# GAL RUSH 3.0.0
+# GAL RUSH 3.0.1
+
+## Release 3.0.1 — GameMonetize cache and version hotfix
+- Bumped the visible in-game build label to 3.0.1.
+- Renamed the main menu module to `gal-rush-home-3.0.js` so an older 2.9 service-worker cache cannot return the previous menu file.
+- Bumped the service-worker cache key and updated the release checks to verify the new menu module.
 
 ## Release 3.0.0 — Advertising reliability and release checks
 - Moved GameMonetize setup into a dedicated adapter using the documented `SDK_OPTIONS` and `sdk.showBanner()` interface.
