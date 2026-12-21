@@ -56,7 +56,7 @@ const e2ePath = new URL('../dist/__e2e-season-pass.html', import.meta.url);
 let html = readFileSync(indexPath, 'utf8');
 if (!html.includes('</head>') || !html.includes('</body>')) throw new Error('Built index is missing its document boundaries.');
 html = html.replace('</head>', seed + '</head>');
-html = html.replace('</body>', injected + '\\n</body>');
+html = html.replace('</body>', injected + '\n</body>');
 writeFileSync(e2ePath, html);
 
 async function waitForPreview() {
