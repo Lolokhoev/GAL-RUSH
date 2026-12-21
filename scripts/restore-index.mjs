@@ -156,17 +156,9 @@ if (!fixedHtml.includes(mobile23Tag)) fixedHtml = fixedHtml.replace('</body>', m
 
 
 
-for (const marker of ['chooseCpuAction', 'function cpuTurn', 'difficulty', 'selectedDifficulty', 'function wallCheck', 'function draw', 'let preview', 'preview=', 'wallMode.addEventListener', 'moveMode.addEventListener']) {
-  const at = fixedHtml.lastIndexOf(marker);
-  if (at >= 0) console.log('[GAL_RUSH_AI_INSPECT] ' + marker + ' @' + at + '\\n' + fixedHtml.slice(Math.max(0, at - 1300), Math.min(fixedHtml.length, at + 2600)).replace(/\\s+/g, ' '));
-}
-
-const cpuAt = fixedHtml.indexOf('chooseCpuAction');
-if (cpuAt >= 0) console.log('[GAL_RUSH_CPU_BODY]\\n' + fixedHtml.slice(Math.max(0, cpuAt - 4200), Math.min(fixedHtml.length, cpuAt + 1300)).replace(/\\s+/g, ' '));
-for (const term of ['easy','normal','hard','expert','difficulty','cpuDifficulty','aiLevel']) {
-  const positions=[]; let cursor=-1;
-  while ((cursor=fixedHtml.indexOf(term,cursor+1))>=0 && positions.length<30) positions.push(cursor);
-  console.log('[GAL_RUSH_TERM] ' + term + ' ' + positions.join(','));
+for (const marker of ['const ROWS', 'const COLS', 'const DIRS', 'function pathFor', 'function wallCheck', 'function cellsForWall', 'function legalMoves', 'function generateActions', 'function chooseCpuAction']) {
+  const at = fixedHtml.indexOf(marker);
+  if (at >= 0) console.log('[GAL_RUSH_LAYOUT] ' + marker + ' @' + at + '\\n' + fixedHtml.slice(Math.max(0, at - 250), Math.min(fixedHtml.length, at + 1400)).replace(/\\s+/g, ' '));
 }
 writeFileSync(new URL('../index.html', import.meta.url), fixedHtml, 'utf8');
 console.log(`Restored GAL RUSH index.html (${Buffer.byteLength(fixedHtml)} bytes) from ${sourceParts.length} verified chunks.`);
