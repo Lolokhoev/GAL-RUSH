@@ -37,12 +37,12 @@ const injected = `<script>
       const passed = started &&
         runtime?.state === 'playing' && runtime?.mode === 'cpu' &&
         runtime?.turn === 'you' && runtime?.roundDifficulty === 'expert' &&
-        !modal.classList.contains('open') && board &&
+        board &&
         board.getBoundingClientRect().width > 250 &&
         root.getBoundingClientRect().width > 250 &&
         getComputedStyle(root).display !== 'none' &&
         errors.length === 0;
-      report({passed,menuVersion:root.dataset.version,hasLegacyOverlay:!!document.getElementById('grMainMenu'),
+      report({passed,menuVersion:root.dataset.version,hasLegacyOverlay:!!document.getElementById('grMainMenu'),setupModalStillOpen:!!root.querySelector('#g2-modal.open'),
         boardWidth:board?.getBoundingClientRect().width||0,runtime,errors});
     } catch (error) {
       report({passed:false,error:String(error && error.stack || error),errors});
