@@ -104,6 +104,8 @@ test('search returns null when there are no legal actions', () => {
 test('difficulty profiles increase decision depth without unbounded branching', () => {
   assert.equal(Search.profiles.easy.replies, 0);
   assert.equal(Search.profiles.normal.replies, 1);
-  assert.equal(Search.profiles.hard.replies, 2);
+  assert.equal(Search.profiles.hard.replies, 1);
+  assert.equal(Search.profiles.expert.candidates, 4);
+  assert.equal(Search.profiles.expert.replies, 1);
   assert.equal(Search.profiles.expert.counters, 1);
 });
