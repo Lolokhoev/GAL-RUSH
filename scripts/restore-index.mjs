@@ -155,5 +155,10 @@ if (!fixedHtml.includes(navigation21Tag)) fixedHtml = fixedHtml.replace('</body>
 if (!fixedHtml.includes(mobile23Tag)) fixedHtml = fixedHtml.replace('</body>', mobile23Tag + '</body>');
 
 
+
+for (const marker of ['chooseCpuAction', 'function cpuTurn', 'difficulty', 'selectedDifficulty', 'function wallCheck', 'function draw', 'let preview', 'preview=', 'wallMode.addEventListener', 'moveMode.addEventListener']) {
+  const at = fixedHtml.lastIndexOf(marker);
+  if (at >= 0) console.log('[GAL_RUSH_AI_INSPECT] ' + marker + ' @' + at + '\\n' + fixedHtml.slice(Math.max(0, at - 1300), Math.min(fixedHtml.length, at + 2600)).replace(/\\s+/g, ' '));
+}
 writeFileSync(new URL('../index.html', import.meta.url), fixedHtml, 'utf8');
 console.log(`Restored GAL RUSH index.html (${Buffer.byteLength(fixedHtml)} bytes) from ${sourceParts.length} verified chunks.`);
