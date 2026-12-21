@@ -1,3 +1,12 @@
+# GAL RUSH 2.2.0
+
+## Release 2.2.0 — Tactical route engine
+- Added a shortest-path finder that returns the actual route, not only its length.
+- Added tactical wall evaluation: each legal placement is scored by its effect on both players' remaining route lengths.
+- Added ranked legal moves and ranked wall options for future in-game hints and stronger computer strategies.
+- Expanded automated rule tests for path reconstruction, sealed routes, legal ranked walls and move suggestions.
+- This is a rules-engine capability; it does not claim that global online PvP or server-backed matchmaking is active.
+
 # GAL RUSH 2.1.0
 
 ## Release 2.1.0
