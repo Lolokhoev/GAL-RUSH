@@ -36,7 +36,7 @@ const cleanup = `<script id="galrush-gamemonetize-cache-reset">
 </script>`;
 if (html.includes('galrush-gamemonetize-cache-reset')) throw new Error('GameMonetize cache cleanup was already injected.');
 if (!html.includes('</body>')) throw new Error('The built index.html has no closing body tag.');
-html = html.replace('</body>', cleanup + '\\n</body>');
+html = html.replace('</body>', cleanup + '\n</body>');
 writeFileSync(indexPath, html, 'utf8');
 rmSync(fileURLToPath(new URL('../dist-gamemonetize/sw.js', import.meta.url)), { force: true });
 console.log('Prepared GameMonetize-only package: current menu, no old overlay, no service-worker cache.');
