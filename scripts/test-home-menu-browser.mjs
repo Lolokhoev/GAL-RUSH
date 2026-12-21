@@ -28,7 +28,7 @@ const injected = `<script>
       if (!home.textContent.includes('ПЕРСОНАЛИЗАЦИЯ') || !home.querySelector('[data-pref="sound"]') || !home.querySelector('[data-pref="vibration"]')) throw new Error('Settings destination does not show only game settings.');
       click('#g2-nav [data-tab="profile"]'); await wait(100);
       click('#g2-screen [data-tab="shop"]'); await wait(100);
-      if (home.textContent.includes('Как получить GC?') || !home.textContent.includes('МАГАЗИН')) throw new Error('Shop contains content outside its purchase/catalog purpose.');
+      if (home.textContent.includes('Как получить GC?') || !home.textContent.includes('Собери свой стиль')) throw new Error('Shop contains content outside its purchase/catalog purpose.');
       click('#g2-nav [data-tab="home"]'); await wait(100);
       if (!home.querySelector('.gr29-home')) throw new Error('Home did not return after switching tabs.');
       click('#g2-screen .gr29-fast'); await wait(100);
