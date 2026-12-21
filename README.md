@@ -1,5 +1,21 @@
-# GAL RUSH 3.1.0
+# GAL RUSH 3.2.0
 
+## Release 3.2.0 — competition hub and secure purchase backend
+
+- Added a daily tactical multiple-choice puzzle with explanations and a once-per-day XP reward.
+- Added daily missions for matches, wins, barrier use and puzzle completion, plus a weekly local challenge.
+- Added local rank progression, player statistics, streaks and achievement markers.
+- Added match action logs with step-by-step move review. These are move records, not rendered video replays.
+- Added selectable AI styles: balanced, aggressive, defensive and tactical. Style preference only breaks close evaluations; the bounded tactical search remains active.
+- Added a competition center and same-device friend-duel shortcut.
+- Created a Supabase EU project, applied the protected profile / entitlement / replay / room / tournament schema, and deployed the authenticated `galrush-checkout` and signed `stripe-webhook` functions.
+- Added account-linked entitlements for permanent ad removal and the Season 1 Premium Pass. A paid entitlement is granted only after Stripe signature and Price ID verification.
+- **Payments are not live yet.** The owner must create Stripe products and add API keys, Price IDs, webhook signing secret and the production app URL to Supabase Secrets. See [IN_APP_PURCHASES_SETUP_RU.md](docs/IN_APP_PURCHASES_SETUP_RU.md).
+- Global leaderboard, authoritative online matches, real-time friend rooms and live tournaments are not enabled. Their tables are groundwork only; the current ranks, weekly event and replay history are device-local.
+- Stripe checkout is limited to the standalone `gal-rush.pages.dev` web app. Embedded GameMonetize pages and native Android builds cannot launch this checkout.
+- Android in-app purchases are not connected; a Google Play distribution needs a separate Google Play Billing integration.
+
+## Release 3.1.0 — Seasonal progression and premium-track preview
 ## Release 3.1.0 — Seasonal progression and premium-track preview
 - Added a 30-level season pass with free and premium reward tracks.
 - Completed matches against the AI award season XP according to the existing match XP reward and difficulty. Same-device and endless practice do not advance the pass.
@@ -176,6 +192,11 @@ Use Cloudflare Pages for public hosting. Connect this repository, select Vite, u
 Open the Actions tab and run "Build GAL RUSH Android APK". Download gal-rush-android-debug after the job succeeds. This is a debug APK for testing, not a production signed release.
 
 ## Monetization status
+
+- Stripe Checkout and its signed webhook are deployed to Supabase, but no real payments can be accepted until the account owner adds Stripe secrets, Price IDs and the production app URL. Follow [the Russian setup guide](docs/IN_APP_PURCHASES_SETUP_RU.md).
+- The public Supabase publishable key is in the frontend; database access is limited by row-level security. Service-role and Stripe secret keys are not in the repository.
+- The GameMonetize adapter is separate from Stripe. A No Ads entitlement disables GAL RUSH's own ad adapter in the standalone web app; it cannot remove ad units injected by an external host.
+- Android Google Play billing and live global multiplayer are not enabled.
 - Test ad IDs are used until production values are configured.
 - The AdMob bridge requests consent before initializing the SDK.
 - Real production ads require the app to be publicly listed in an AdMob-supported store and pass app readiness review.
