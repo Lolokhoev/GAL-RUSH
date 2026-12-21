@@ -1,4 +1,13 @@
-# GAL RUSH 3.0.1
+# GAL RUSH 3.1.0
+
+## Release 3.1.0 — Seasonal progression and premium-track preview
+- Added a 30-level season pass with free and premium reward tracks.
+- Completed matches against the AI award season XP according to the existing match XP reward and difficulty. Same-device and endless practice do not advance the pass.
+- Free-track milestones grant GAL COINS or three-match XP boosters. A booster adds 50% season XP for each of the next three eligible AI matches.
+- Added a mobile-friendly pass screen with claimable free rewards, premium reward preview and an explicit unavailable-purchases state.
+- The Premium Pass and permanent ad removal are catalogue previews only. Checkout is not connected and no payment is requested or charged.
+- Pass progress is stored locally in the game profile and included in the normal profile backup. Cloud sync is not enabled.
+- GameMonetize ad behavior is unchanged. An ad-free entitlement requires an approved platform setup and server-verified payment confirmation.
 
 ## Release 3.0.1 — GameMonetize cache and version hotfix
 - Bumped the visible in-game build label to 3.0.1.
