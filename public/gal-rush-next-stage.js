@@ -31,6 +31,8 @@ body.gr-match-active #grxHub{display:none!important}
 #grMatchSettings .close{width:38px;height:38px;border:0;border-radius:12px;background:#eef3f5;color:#29434d;font-size:22px}
 #grMatchSettings .section-label{margin:18px 0 9px;color:#71828b;font-size:10px;font-weight:900;letter-spacing:1.4px}
 #grMatchSettings .setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #edf1f2;color:#253f49;font-size:13px;font-weight:750}
+#grMatchSettings .hint-result{margin:8px 0 0;padding:11px 12px;border-radius:12px;background:#eef6f3;color:#315451;font-size:11px;font-weight:750;line-height:1.5;min-height:38px;display:flex;align-items:center}
+#grMatchSettings .hint-result.active{background:#e2f5ee;color:#176b5f}
 #grMatchSettings .sound-toggle{width:48px;height:29px;border:0;border-radius:20px;background:#dce5e7;padding:3px;text-align:left}
 #grMatchSettings .sound-toggle:after{content:"";display:block;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #1122;transition:transform .18s}
 #grMatchSettings .sound-toggle.on{background:#18a99c}
@@ -86,7 +88,7 @@ settings.id='grMatchSettings';
 settings.setAttribute('role','dialog');
 settings.setAttribute('aria-modal','true');
 settings.setAttribute('aria-label','Настройки матча');
-settings.innerHTML='<div class="panel"><div class="head"><div><b>НАСТРОЙКИ</b><small>Управление и оформление партии</small></div><button class="close" type="button" data-settings-close aria-label="Закрыть">×</button></div><div class="section-label">ЗВУК</div><div class="setting-row"><span>Звуковые сигналы</span><button class="sound-toggle" id="grMatchSound" type="button" aria-label="Включить или выключить звук"></button></div><div class="section-label">ТЕМА ИГРЫ</div><div class="theme-grid"><button class="theme-choice" data-theme="white" type="button"><div class="theme-preview" style="--preview-a:#f8fafc;--preview-b:#cbd7e4;--preview-grid:#8298ae"></div>БЕЛАЯ</button><button class="theme-choice" data-theme="black" type="button"><div class="theme-preview" style="--preview-a:#17202d;--preview-b:#050a12;--preview-grid:#7390b0"></div>ЧЁРНАЯ</button><button class="theme-choice" data-theme="blue" type="button"><div class="theme-preview" style="--preview-a:#b8ddff;--preview-b:#234f85;--preview-grid:#27527f"></div>СИНЯЯ</button></div><div class="actions"><button class="action-btn" type="button" data-settings-close>ПРОДОЛЖИТЬ ПАРТИЮ</button><button class="action-btn secondary" type="button" id="grExitMatch">В ГЛАВНОЕ МЕНЮ</button></div></div>';
+settings.innerHTML='<div class="panel"><div class="head"><div><b>НАСТРОЙКИ</b><small>Управление и оформление партии</small></div><button class="close" type="button" data-settings-close aria-label="Закрыть">×</button></div><div class="section-label">ЗВУК</div><div class="setting-row"><span>Звуковые сигналы</span><button class="sound-toggle" id="grMatchSound" type="button" aria-label="Включить или выключить звук"></button></div><div class="section-label">ТАКТИЧЕСКАЯ ПОМОЩЬ</div><button class="action-btn secondary" type="button" id="grHintButton">ПОЛУЧИТЬ ПОДСКАЗКУ</button><p class="hint-result" id="grHintResult">Подсказка проанализирует маршрут и предложит сильный ход.</p><div class="section-label">ТЕМА ИГРЫ</div><div class="theme-grid"><button class="theme-choice" data-theme="white" type="button"><div class="theme-preview" style="--preview-a:#f8fafc;--preview-b:#cbd7e4;--preview-grid:#8298ae"></div>БЕЛАЯ</button><button class="theme-choice" data-theme="black" type="button"><div class="theme-preview" style="--preview-a:#17202d;--preview-b:#050a12;--preview-grid:#7390b0"></div>ЧЁРНАЯ</button><button class="theme-choice" data-theme="blue" type="button"><div class="theme-preview" style="--preview-a:#b8ddff;--preview-b:#234f85;--preview-grid:#27527f"></div>СИНЯЯ</button></div><div class="actions"><button class="action-btn" type="button" data-settings-close>ПРОДОЛЖИТЬ ПАРТИЮ</button><button class="action-btn secondary" type="button" id="grExitMatch">В ГЛАВНОЕ МЕНЮ</button></div></div>';
 document.body.appendChild(settings);
 
 const victory=document.createElement('section');
@@ -124,6 +126,11 @@ settings.addEventListener('click',event=>{
 $('grMatchSound').addEventListener('click',()=>{
   api().setSoundEnabled?.(!api().getSoundEnabled?.());
   renderSettings();
+});
+$('grHintButton').addEventListener('click',()=>{
+  const output=$('grHintResult'),hint=api().getTacticalHint?.();
+  output.textContent=hint?.label||'Подсказка сейчас недоступна. Начни свой ход или дождись очереди.';
+  output.classList.toggle('active',!!hint);
 });
 $('grExitMatch').addEventListener('click',()=>{
   closeSettings(false);
