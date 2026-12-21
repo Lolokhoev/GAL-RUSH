@@ -26,12 +26,12 @@ if (!existsSync(mobile23Path)) throw new Error('GAL RUSH mobile 2.3 script is mi
 if (!existsSync(aiSearchPath)) throw new Error('GAL RUSH 2.4 AI search module is missing.');
 
 const html = readFileSync(htmlPath, 'utf8');
-const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
 for (let index = 0; index < inlineScripts.length; index++) {
   const attributes = inlineScripts[index][1] || '';
   const source = (inlineScripts[index][2] || '').trim();
-  const type = (attributes.match(/\\btype=[\"']([^\"']+)[\"']/i)?.[1] || '').toLowerCase();
-  if (!source || /\\bsrc=/i.test(attributes) || type === 'module' || /json|importmap/.test(type)) continue;
+  const type = (attributes.match(/\btype=[\"']([^\"']+)[\"']/i)?.[1] || '').toLowerCase();
+  if (!source || /\bsrc=/i.test(attributes) || type === 'module' || /json|importmap/.test(type)) continue;
   new Script(source, { filename: 'gal-rush-inline-' + index + '.js' });
 }
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
