@@ -59,16 +59,18 @@ fixedHtml = fixedHtml.replaceAll(
   'Выбери своего персонажа, затем соседнюю клетку.<br>Или поставь барьер, чтобы изменить путь соперника.',
   'Коснись соседней клетки для хода. Коснись своей фигуры, чтобы подсветить доступные шаги.<br>Поставь барьер, чтобы изменить маршрут соперника.'
 );
+const matchResultHook = 'grantMatchCoins(who);updateTurnUI();if(gameMode';
+if (!fixedHtml.includes(matchResultHook)) throw new Error('Match result recording hook was not found.');
 fixedHtml = fixedHtml.replace(
-  'grantMatchCoins(who);updateTurnUI();if(gameMode',
-  "grantMatchCoins(who);updateTurnUI();window.GALRUSH_UI?.showVictory?.(who);if(gameMode!=='local')setTimeout(()=>window.GALRUSH_ADS?.showAdBreak?.(),1700);if(gameMode"
+  matchResultHook,
+  "grantMatchCoins(who);updateTurnUI();window.GALRUSH_COMPETITIVE?.recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty,endless:infiniteWallsMode});window.GALRUSH_UI?.showVictory?.(who);if(gameMode!=='local')setTimeout(()=>window.GALRUSH_ADS?.showAdBreak?.(),1700);if(gameMode"
 );
 
 
 replaceRequired("canvas.addEventListener('pointerdown',e=>{pointer={x:e.clientX,y:e.clientY,id:e.pointerId}});canvas.addEventListener('pointermove',e=>{if(pointer&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>10)pointer.moved=true;if(e.pointerType==='mouse'&&mode==='wall'){preview=cellFromPoint(e.clientX,e.clientY);draw()}});canvas.addEventListener('pointerleave',()=>{preview=null;if(mode==='wall')draw()});canvas.addEventListener('pointerup',e=>{if(!pointer)return;const moved=pointer.moved;pointer=null;if(moved)return;clickCell(cellFromPoint(e.clientX,e.clientY))});canvas.addEventListener('contextmenu',e=>e.preventDefault());","canvas.style.touchAction='none';canvas.style.userSelect='none';canvas.addEventListener('pointerdown',e=>{pointer={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};try{canvas.setPointerCapture(e.pointerId)}catch{}});canvas.addEventListener('pointermove',e=>{if(pointer&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>9)pointer.moved=true;if(mode==='wall'&&(e.pointerType==='mouse'||(pointer&&pointer.moved))){preview=cellFromPoint(e.clientX,e.clientY);draw()}});canvas.addEventListener('pointerleave',()=>{if(!pointer){preview=null;if(mode==='wall')draw()}});canvas.addEventListener('pointerup',e=>{if(!pointer)return;const moved=!!pointer.moved,releaseId=pointer.id;pointer=null;try{canvas.releasePointerCapture(releaseId)}catch{}const cell=cellFromPoint(e.clientX,e.clientY);if(moved){if(mode==='wall'&&cell)clickCell(cell);preview=null;draw();return;}preview=null;clickCell(cell)});canvas.addEventListener('pointercancel',()=>{pointer=null;preview=null;draw()});canvas.addEventListener('contextmenu',e=>e.preventDefault());",'mobile pointer input');
 if (!fixedHtml.includes("movePawn(actor,cell,owner);finishPlayerAction('ХОД СДЕЛАН');")) throw new Error('Player movement hook not found.');
-fixedHtml = fixedHtml.replaceAll("movePawn(actor,cell,owner);finishPlayerAction('ХОД СДЕЛАН');", "movePawn(actor,cell,owner);window.GALRUSH_MOBILE?.feedback('move');finishPlayerAction('ХОД СДЕЛАН');");
-replaceRequired("addWall(center,orientation,owner);finishPlayerAction('БАРЬЕР УСТАНОВЛЕН');", "addWall(center,orientation,owner);window.GALRUSH_MOBILE?.feedback('wall');finishPlayerAction('БАРЬЕР УСТАНОВЛЕН');", 'mobile wall haptic');
+fixedHtml = fixedHtml.replaceAll("movePawn(actor,cell,owner);finishPlayerAction('ХОД СДЕЛАН');", "movePawn(actor,cell,owner);window.GALRUSH_MOBILE?.feedback('move');window.GALRUSH_COMPETITIVE?.recordAction?.({type:'move',owner,to:cell,round});finishPlayerAction('ХОД СДЕЛАН');");
+replaceRequired("addWall(center,orientation,owner);finishPlayerAction('БАРЬЕР УСТАНОВЛЕН');", "addWall(center,orientation,owner);window.GALRUSH_MOBILE?.feedback('wall');window.GALRUSH_COMPETITIVE?.recordAction?.({type:'wall',owner,center,orientation,round});finishPlayerAction('БАРЬЕР УСТАНОВЛЕН');", 'mobile wall haptic and match replay');
 replaceRequired("function legalMoves(actor,other){return DIRS.map(d=>({x:actor.x+d.x,y:actor.y+d.y})).filter(p=>inBounds(p.x,p.y)&&!occupied.has(key(p.x,p.y))&&!(other.x===p.x&&other.y===p.y))}","function legalMoves(actor,other){\n  const out=[],seen=new Set();\n  const add=point=>{\n    const k=key(point.x,point.y);\n    if(!inBounds(point.x,point.y)||occupied.has(k)||seen.has(k))return;\n    seen.add(k);out.push(point);\n  };\n  for(const d of DIRS){\n    const next={x:actor.x+d.x,y:actor.y+d.y};\n    if(!inBounds(next.x,next.y)||occupied.has(key(next.x,next.y)))continue;\n    if(next.x!==other.x||next.y!==other.y){add(next);continue;}\n    const jump={x:other.x+d.x,y:other.y+d.y};\n    if(inBounds(jump.x,jump.y)&&!occupied.has(key(jump.x,jump.y))){add(jump);continue;}\n    const sides=d.x===0?[{x:1,y:0},{x:-1,y:0}]:[{x:0,y:1},{x:0,y:-1}];\n    for(const side of sides)add({x:other.x+side.x,y:other.y+side.y});\n  }\n  return out;\n}",'Quoridor jump and diagonal movement');
 replaceRequired("function evaluatePosition(){if(cpu.y===0)return 10000;if(you.y===0)return-10000;const dy=distanceToFinish(you,cpu),dc=distanceToFinish(cpu,you);const wallBalance=(cpu.walls-you.walls)*0.72;const laneProgress=(you.y-cpu.y)*0.22;return(dy-dc)*8.5+wallBalance+laneProgress}","function routeTurns(path){\n  if(!path||path.length<3)return 0;\n  let turns=0,previous=null;\n  for(let i=1;i<path.length;i++){\n    const direction={x:path[i].x-path[i-1].x,y:path[i].y-path[i-1].y};\n    if(previous&&(direction.x!==previous.x||direction.y!==previous.y))turns++;\n    previous=direction;\n  }\n  return turns;\n}\nfunction evaluatePosition(){\n  if(cpu.y===0)return 10000;\n  if(you.y===0)return-10000;\n  const dy=distanceToFinish(you,cpu),dc=distanceToFinish(cpu,you);\n  const wallBalance=(cpu.walls-you.walls)*0.72;\n  const laneProgress=(you.y-cpu.y)*0.22;\n  return(dy-dc)*8.5+wallBalance+laneProgress;\n}",'tactical position evaluation');
 replaceRequired("function chooseCpuAction(){let candidates=generateActions('cpu').sort((a,b)=>b.score-a.score);if(!candidates.length)return null;if(roundDifficulty==='easy'){const top=candidates.slice(0,Math.min(3,candidates.length));return top[Math.floor(Math.random()*top.length)]}const depthCandidates=roundDifficulty==='normal'?4:roundDifficulty==='hard'?8:12;let best=null,bestScore=-Infinity;for(const action of candidates.slice(0,depthCandidates)){const replyWorst=simulateAction('cpu',action,()=>{const replies=generateActions('you');if(!replies.length)return evaluatePosition();let worst=Infinity;for(const reply of replies){if(reply.score<worst)worst=reply.score;if(worst<=-9999)break}return worst});const combined=replyWorst*0.82+action.score*0.18;if(combined>bestScore){bestScore=combined;best=action}}return best||candidates[0]}","function chooseCpuAction(){const searched=window.GALRUSH_AI_SEARCH?.choose?.({difficulty:roundDifficulty||'normal',generateActions,simulateAction,evaluatePosition});if(searched)return searched;return generateActions('cpu').sort((a,b)=>b.score-a.score)[0]||null}",'bounded multi-ply CPU decision search');
@@ -143,6 +145,16 @@ window.GALRUSH_EXTENSION_API = {
     const balance = String(wallet.coins);
     for (const id of ['coinBalance','walletBalance']) { const node=document.getElementById(id); if(node) node.textContent=balance; }
     return true;
+  },
+  grantCoins(amount){
+    const value = Math.floor(Number(amount));
+    if (!Number.isFinite(value) || value <= 0 || value > 5000) return false;
+    wallet.coins = Math.max(0,Number(wallet.coins)||0) + value;
+    saveWallet();
+    const balance = String(wallet.coins);
+    for (const id of ['coinBalance','walletBalance']) { const node=document.getElementById(id); if(node) node.textContent=balance; }
+    renderEconomy();
+    return true;
   }
 };`;
 if (!fixedHtml.includes(walletMarker)) throw new Error('GAL RUSH wallet integration point was not found.');
@@ -214,5 +226,6 @@ if (!fixedHtml.includes(wallrush25Tag)) fixedHtml = fixedHtml.replace('</body>',
 
 
 
+fixedHtml = fixedHtml.replaceAll('v3.1.0', 'v3.2.0');
 writeFileSync(new URL('../index.html', import.meta.url), fixedHtml, 'utf8');
 console.log(`Restored GAL RUSH index.html (${Buffer.byteLength(fixedHtml)} bytes) from ${sourceParts.length} verified chunks.`);

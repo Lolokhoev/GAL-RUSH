@@ -18,11 +18,11 @@ for(const marker of ['gr29-home','data-tab="rating"','data-tab="profile"','data-
 const loader=read('public/gal-rush-2.js'); new Script(loader,{filename:'gal-rush-2.js'});
 for(const marker of ['gal-rush-2.8.0-01.txt','gal-rush-2.8.0-08.txt','46688','3429874705',"version:'2.8.1'"]) if(!loader.includes(marker)) throw new Error('Loader marker missing: '+marker);
 const sw=read('public/sw.js');
-if(!sw.includes("const CACHE = 'gal-rush-v3.1.0'")) throw new Error('Service worker cache version missing.');
-if(!sw.includes("'./gal-rush-home-3.0.2.js'")||!sw.includes("'./gal-rush-season-pass-3.1.0.js'")||sw.includes('gal-rush-main-menu.js')) throw new Error('3.1.0 menu and season-pass precache is incorrect.');
-if(!read('scripts/attach-v2.mjs').includes('gal-rush-home-3.0.2.js')||!read('scripts/attach-v2.mjs').includes('gal-rush-season-pass-3.1.0.js')) throw new Error('3.1.0 season-pass module is not attached to the build.');
+if(!sw.includes("const CACHE = 'gal-rush-v3.2.0'")) throw new Error('Service worker cache version missing.');
+if(!sw.includes("'./gal-rush-home-3.0.2.js'")||!sw.includes("'./gal-rush-season-pass-3.1.0.js'")||!sw.includes("'./gal-rush-competitive-3.2.0.js'")||!sw.includes("'./gal-rush-backend-config.js'")||sw.includes('gal-rush-main-menu.js')) throw new Error('3.2.0 menu, season pass and competitive module precache is incorrect.');
+if(!read('scripts/attach-v2.mjs').includes('gal-rush-home-3.0.2.js')||!read('scripts/attach-v2.mjs').includes('gal-rush-season-pass-3.1.0.js')||!read('scripts/attach-v2.mjs').includes('gal-rush-competitive-3.2.0.js')||!read('scripts/attach-v2.mjs').includes('@supabase/supabase-js@2.120.1')) throw new Error('3.2.0 competitive module or Supabase client is not attached to the build.');
 if(read('scripts/restore-index.mjs').includes('mainMenuTag')) throw new Error('Obsolete dark menu injection remains.');
 if(!read('scripts/attach-v2.mjs').includes("html = html.replaceAll(tag, '')")) throw new Error('Legacy menu tags are not removed from generated HTML.');
 for(const name of names) if(!sw.includes('./'+name.replace(/^public\//,''))) throw new Error('Chunk not precached: '+name);
 if(!read('public/gal-rush-ads-config.js').includes('b6yxm69vp3lwf4nqp81zoa7dhi0mtyyw')) throw new Error('GameMonetize ID changed.');
-console.log('GAL RUSH 3.1.0 navigation and season-pass bundle and 2.8 gameplay runtime, progress systems, loaders, cache and GameMonetize ID passed integrity checks.');
+console.log('GAL RUSH 3.2.0 navigation, season pass, competitive module, Supabase loader and 2.8 gameplay runtime passed integrity checks.');

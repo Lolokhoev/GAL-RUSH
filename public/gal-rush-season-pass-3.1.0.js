@@ -7,9 +7,7 @@
   const freeReward = tier => tier % 5 === 0
     ? 'Ускоритель XP ×1,5 · 3 матча'
     : '+' + money(tier === 30 ? 1000 : 80 + tier * 20) + ' GC';
-  const premiumReward = tier => tier % 5 === 0
-    ? 'Ускоритель XP ×2 · 5 матчей'
-    : '+' + money(tier === 30 ? 2500 : 180 + tier * 35) + ' GC';
+  const premiumReward = tier => '+' + money(tier === 30 ? 2500 : 180 + tier * 35) + ' GC';
 
   const css = `
     #grV2 .gr31-entry{width:100%;display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #d6e3f7;border-radius:19px;background:linear-gradient(112deg,#172e58,#2659a6 70%,#3979d4);color:#fff;text-align:left;box-shadow:0 10px 24px #1f4d9022}
@@ -35,7 +33,7 @@
     #gr31-season-modal .gr31-premium-head b{display:block;font-size:12px;color:#624a20}#gr31-season-modal .gr31-premium-head small{display:block;margin-top:3px;color:#9a8457;font-size:8px;line-height:1.4}
     #gr31-season-modal .gr31-products{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
     #gr31-season-modal .gr31-product{padding:9px;border:1px solid #eee2c3;border-radius:12px;background:#fff}#gr31-season-modal .gr31-product b{display:block;font-size:9px;color:#59451e}#gr31-season-modal .gr31-product small{display:block;margin-top:4px;min-height:24px;color:#98865f;font-size:8px;line-height:1.4}
-    #gr31-season-modal .gr31-unavailable{width:100%;min-height:30px;margin-top:7px;border:1px solid #e6ddc9;border-radius:9px;background:#f4f0e5;color:#8f805f;font-size:8px;font-weight:900}
+    #gr31-season-modal .gr31-unavailable,#gr31-season-modal .gr31-buy{width:100%;min-height:30px;margin-top:7px;border:1px solid #e6ddc9;border-radius:9px;background:#f4f0e5;color:#8f805f;font-size:8px;font-weight:900}#gr31-season-modal .gr31-buy{border-color:#d5e2f5;background:#eaf1ff;color:#215eaf}#gr31-season-modal .gr31-buy:active{transform:translateY(1px)}
     #gr31-season-modal .gr31-explain{margin:8px 0 0;color:#96845c;font-size:8px;line-height:1.5}
     #gr31-season-modal .gr31-track-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:17px 2px 8px}#gr31-season-modal .gr31-track-head b{font-size:10px;font-weight:1000;letter-spacing:1px;color:#718198}#gr31-season-modal .gr31-track-head span{font-size:8px;color:#8a98ab}
     #gr31-season-modal .gr31-list{display:grid;gap:7px}
@@ -75,14 +73,20 @@
   function rewardMarkup(tier, s) {
     const unlocked = s.level >= tier;
     const claimed = s.claimedFree.includes(tier);
+    const premiumOwned = !!window.GALRUSH_PURCHASES?.has?.('season_pass');
+    const premiumClaimed = !!window.GALRUSH_COMPETITIVE?.premiumClaims?.().includes(tier);
     const status = claimed ? 'ПОЛУЧЕНО' : unlocked ? 'НАГРАДА ДОСТУПНА' : 'ЗАКРОЕТСЯ НА ' + (tier * 300) + ' XP';
     const statusClass = claimed ? 'done' : unlocked ? 'ready' : '';
     const freeAction = claimed ? '<button class="gr31-claim" disabled>ПОЛУЧЕНО</button>' : unlocked
       ? '<button class="gr31-claim" data-gr31-claim="' + tier + '">ЗАБРАТЬ</button>'
       : '<button class="gr31-claim" disabled>ЗАКРЫТО</button>';
+    const premiumAction = premiumClaimed ? '<button class="gr31-lock" disabled>ПОЛУЧЕНО</button>'
+      : !premiumOwned ? '<button class="gr31-lock" disabled>НУЖЕН ПРЕМИУМ-ПРОПУСК</button>'
+      : unlocked ? '<button class="gr31-buy" data-gr31-premium-claim="' + tier + '">ЗАБРАТЬ</button>'
+      : '<button class="gr31-lock" disabled>СНАЧАЛА ОТКРОЙ УРОВЕНЬ</button>';
     return '<article class="gr31-tier"><div class="gr31-tier-top"><b>УРОВЕНЬ ' + tier + '</b><span class="gr31-tier-status ' + statusClass + '">' + status + '</span></div>' +
       '<div class="gr31-rewards"><div class="gr31-reward"><small>БЕСПЛАТНО</small><strong>' + freeReward(tier) + '</strong>' + freeAction + '</div>' +
-      '<div class="gr31-reward premium"><small>ПРЕМИУМ</small><strong>' + premiumReward(tier) + '</strong><button class="gr31-lock" disabled>НУЖЕН ПРЕМИУМ-ПРОПУСК</button></div></div></article>';
+      '<div class="gr31-reward premium"><small>ПРЕМИУМ</small><strong>' + premiumReward(tier) + '</strong>' + premiumAction + '</div></div></article>';
   }
   function render() {
     const modal = $('#gr31-season-modal', root);
@@ -96,9 +100,9 @@
       '<section class="gr31-hero"><div class="gr31-kicker">GAL RUSH · ПЕРВЫЙ СЕЗОН</div><div class="gr31-hero-row"><div class="gr31-level">' + s.level + '<small> / 30 уровней</small></div><div class="gr31-xp">' + money(s.xp) + ' / 9 000 XP</div></div><div class="gr31-bar"><i style="width:' + percent + '%"></i></div><div class="gr31-kicker" style="margin-top:7px">' + progressLabel + '</div></section>' +
       '<div class="gr31-stats"><div class="gr31-stat"><small>УСКОРИТЕЛИ XP</small><b>' + s.boostMatches + ' матчей</b></div><div class="gr31-stat"><small>ЗАБРАНО БЕСПЛАТНЫХ НАГРАД</small><b>' + s.claimedFree.length + ' / 30</b></div></div>' +
       '<section class="gr31-premium"><div class="gr31-premium-head"><span class="gr31-crown">♛</span><span><b>ПРЕМИУМ-ПРОПУСК</b><small>Дополнительная награда на каждом уровне. Платный доступ пока не подключён.</small></span></div>' +
-      '<div class="gr31-products"><article class="gr31-product"><b>ПРЕМИУМ-ПРОПУСК</b><small>Открывает весь премиум-трек этого сезона.</small><button class="gr31-unavailable" disabled>ПОКУПКИ ПОКА НЕДОСТУПНЫ</button></article>' +
-      '<article class="gr31-product"><b>БЕЗ РЕКЛАМЫ</b><small>Постоянное отключение рекламы после согласования с площадкой.</small><button class="gr31-unavailable" disabled>ПОКУПКИ ПОКА НЕДОСТУПНЫ</button></article></div>' +
-      '<p class="gr31-explain">Оплата пока не принимается. Не вводи платёжные данные и не отправляй деньги. Для запуска нужны защищённая проверка платежей и подтверждение GameMonetize.</p></section>' +
+      '<div class="gr31-products"><article class="gr31-product"><b>ПРЕМИУМ-ПРОПУСК</b><small>Открывает весь премиум-трек этого сезона.</small><button class="gr31-buy" type="button" data-gr31-buy="season_pass">КУПИТЬ ПРОПУСК</button></article>' +
+      '<article class="gr31-product"><b>БЕЗ РЕКЛАМЫ</b><small>Постоянное отключение рекламы после согласования с площадкой.</small><button class="gr31-buy" type="button" data-gr31-buy="no_ads">ОТКРЫТЬ ОПЛАТУ</button></article></div>' +
+      '<p class="gr31-explain">Покупка открывается через защищённую страницу Stripe и выдаётся только после серверного подтверждения. В Android-версии Google Play потребуется отдельная интеграция Google Play Billing.</p></section>' +
       '<div class="gr31-track-head"><b>30 УРОВНЕЙ НАГРАД</b><span>Матчи против ИИ дают сезонный XP</span></div><div class="gr31-list">' + rows + '</div>' +
       '<div class="gr31-note">Прогресс первого сезона сохраняется на этом устройстве и включается в файл резервной копии профиля. Перенос между устройствами автоматически пока не работает. Обычная реклама GameMonetize продолжает показываться.</div>';
   }
@@ -124,6 +128,23 @@
     root.addEventListener('click', event => {
       if (event.target.closest('[data-gr31-open]')) { event.preventDefault(); open(); return; }
       if (event.target.closest('[data-gr31-close]') || event.target === modal) { close(); return; }
+      const buy = event.target.closest('[data-gr31-buy]');
+      if (buy) {
+        event.preventDefault();
+        window.GALRUSH_PURCHASES?.purchase?.(buy.dataset.gr31Buy);
+        return;
+      }
+      const premiumClaim = event.target.closest('[data-gr31-premium-claim]');
+      if (premiumClaim) {
+        const result = window.GALRUSH_COMPETITIVE?.claimPremiumReward?.(Number(premiumClaim.dataset.gr31PremiumClaim));
+        render();
+        const body = modal.querySelector('.gr31-body');
+        const old = body.querySelector('.gr31-toast'); old?.remove();
+        const toast = document.createElement('div'); toast.className = 'gr31-toast';
+        toast.textContent = result?.ok ? 'Премиум-награда добавлена: +' + money(result.coins) + ' GC.' : 'Премиум-награда пока недоступна.';
+        body.appendChild(toast);
+        return;
+      }
       const claim = event.target.closest('[data-gr31-claim]');
       if (claim) {
         const result = window.GALRUSH_SEASON_PASS_API?.claimFreeReward?.(Number(claim.dataset.gr31Claim));
@@ -136,9 +157,10 @@
       }
     });
     document.addEventListener('galrush:season-pass-updated', () => { if (modal.classList.contains('open')) render(); });
+    document.addEventListener('galrush:entitlements-updated', () => { if (modal.classList.contains('open')) render(); });
     const observer = new MutationObserver(insertEntry); observer.observe(screen, {childList:true,subtree:true});
     insertEntry();
-    window.GALRUSH_RELEASE = Object.assign({}, window.GALRUSH_RELEASE || {}, {features:[...(window.GALRUSH_RELEASE?.features || []),'season-pass-30-tiers','free-reward-claims','premium-track-preview']});
+    window.GALRUSH_RELEASE = Object.assign({}, window.GALRUSH_RELEASE || {}, {features:[...(window.GALRUSH_RELEASE?.features || []),'season-pass-30-tiers','free-reward-claims','premium-track-with-server-entitlement']});
     return true;
   }
   document.addEventListener('galrush:v2-ready', attach);

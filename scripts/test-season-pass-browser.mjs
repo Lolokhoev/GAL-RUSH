@@ -32,7 +32,12 @@ const injected = `<script>
       if (tiers.length !== 30) throw new Error('Expected 30 reward tiers, got ' + tiers.length + '.');
       const premiumProducts = [...modal.querySelectorAll('.gr31-product')];
       const noAds = premiumProducts.find(node => node.textContent.includes('БЕЗ РЕКЛАМЫ'));
-      if (!noAds || !noAds.querySelector('button')?.disabled) throw new Error('No-ads checkout must remain disabled before verified payments.');
+      const noAdsButton = noAds?.querySelector('[data-gr31-buy="no_ads"]');
+      if (!noAds || !noAdsButton || noAdsButton.disabled) throw new Error('No-ads product must route through the purchase API, not a fake disabled checkout.');
+      if (typeof window.GALRUSH_PURCHASES?.purchase !== 'function') throw new Error('Secure purchase API is missing.');
+      noAdsButton.click();
+      await wait(120);
+      if (!document.getElementById('gr32-modal')?.classList.contains('open')) throw new Error('Purchase action must open the account and payment screen.');
       const before = window.GALRUSH_V2_API.getProfile().gc;
       const claimButton = modal.querySelector('[data-gr31-claim="1"]');
       if (!claimButton) throw new Error('Unlocked free reward button is missing.');
@@ -42,7 +47,7 @@ const injected = `<script>
       const after = window.GALRUSH_V2_API.getProfile().gc;
       const duplicate = api.claimFreeReward(1);
       const passed = state.level === 30 && state.claimedFree.includes(1) && after === before + 100 && duplicate.ok === false && tiers.length === 30 && errors.length === 0;
-      report({passed, level:state.level, tiers:tiers.length, claimed:state.claimedFree, coinsBefore:before, coinsAfter:after, duplicateClaimRejected:duplicate.ok===false, noAdsCheckoutDisabled:!!noAds?.querySelector('button')?.disabled, errors});
+      report({passed, level:state.level, tiers:tiers.length, claimed:state.claimedFree, coinsBefore:before, coinsAfter:after, duplicateClaimRejected:duplicate.ok===false, noAdsCheckoutButtonPresent:!!noAdsButton,purchaseApiPresent:typeof window.GALRUSH_PURCHASES?.purchase==='function', errors});
     } catch (error) {
       report({passed:false,error:String(error && error.stack || error),errors});
     }
