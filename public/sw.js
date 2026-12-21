@@ -1,4 +1,4 @@
-const CACHE = 'gal-rush-v2.5.6';
+const CACHE = 'gal-rush-v2.5.7';
 const FILES = [
   './','./index.html','./manifest.webmanifest','./privacy-policy.html','./icons/icon.svg',
   './gal-rush-expansion.js','./gal-rush-main-menu.js','./gal-rush-stage2.js',
