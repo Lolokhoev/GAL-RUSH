@@ -1,5 +1,12 @@
 # GAL RUSH — Release Notes
 
+## 2.5.3 — Reliable match start
+- Added a direct game-runtime bridge for CPU, local two-player and Endless Barriers matches.
+- Applies difficulty before resetting the board and confirms the match has entered the playing state.
+- Removed the old menu-to-mode-modal click simulation and unconditional delayed HUD hide.
+- Kept online play in its explicit room creation/join flow.
+
+
 ## 2.5.2 — Critical menu freeze hotfix
 - Removed the document-wide MutationObserver in the streak/navigation module. Its callback rewrote the streak label, retriggering itself indefinitely and blocking all interface interaction.
 - Navigation initializes once after the main menu is available; streak DOM values are only updated when they actually change.

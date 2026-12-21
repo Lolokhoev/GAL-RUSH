@@ -1,4 +1,13 @@
-# GAL RUSH 2.5.2
+# GAL RUSH 2.5.3
+
+## Hotfix 2.5.3 — Reliable match start
+- Replaced the menu's simulated chain of button clicks with a direct, validated startMatch bridge into the game runtime.
+- CPU difficulty is applied before the board reset; local play and Endless Barriers initialise directly.
+- The online option opens the existing room-creation/join panel; it is not an instant-start CPU/local match.
+- Removed the delayed HUD switch that could hide the board even when a start action failed.
+- Added regression checks for the match-start bridge and HUD behavior.
+
+## GAL RUSH 2.5.2
 
 ## Hotfix 2.5.2 — Critical menu freeze
 - Removed the document-wide MutationObserver from the streak/navigation module. It was retriggering itself whenever it rewrote the streak label, creating an endless mutation loop that blocked all taps and menu actions.
