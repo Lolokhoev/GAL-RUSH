@@ -2,10 +2,10 @@
 'use strict';
 
 const PROFILES = Object.freeze({
-  easy: Object.freeze({ candidates: 5, replies: 0, counters: 0, random: true }),
-  normal: Object.freeze({ candidates: 4, replies: 1, counters: 0, random: false }),
-  hard: Object.freeze({ candidates: 7, replies: 2, counters: 0, random: false }),
-  expert: Object.freeze({ candidates: 8, replies: 2, counters: 1, random: false })
+  easy: Object.freeze({ candidates: 4, replies: 0, counters: 0, random: true }),
+  normal: Object.freeze({ candidates: 3, replies: 1, counters: 0, random: false }),
+  hard: Object.freeze({ candidates: 4, replies: 1, counters: 0, random: false }),
+  expert: Object.freeze({ candidates: 4, replies: 1, counters: 1, random: false })
 });
 
 function ordered(actions, direction) {
