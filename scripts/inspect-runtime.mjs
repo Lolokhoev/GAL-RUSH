@@ -4,9 +4,11 @@ const names=['game.br.00','game.br.01','game.br.02','game.br.03','game.br.04','g
 const encoded=names.map(n=>readFileSync(new URL('../source/'+n,import.meta.url),'utf8').trim()).join('');
 const html=brotliDecompressSync(Buffer.from(encoded,'base64')).toString('utf8');
 const terms=['function saveWallet','const modeBtn=','function resetGame','function clearOnline','function openModeModal','function selectMode','function updateHud','function cpuTurn'];
-console.log('RUNTIME INITIALIZATION ORDER');
-for(const term of terms) console.log(term+' => '+html.indexOf(term));
-const marker="function saveWallet(){try{localStorage.setItem(WALLET_KEY,JSON.stringify(wallet))}catch{}}";
-console.log('saveWallet marker count='+ (html.split(marker).length-1));
-console.log('mode modal snippet: '+html.slice(html.indexOf('const modeBtn='),html.indexOf('const modeBtn=')+550).replace(/\s+/g,' '));
-console.log('save wallet snippet: '+html.slice(html.indexOf('function saveWallet'),html.indexOf('function saveWallet')+500).replace(/\s+/g,' '));
+const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+console.log('RUNTIME SCRIPT-SCOPE MAP');
+for(const term of terms){
+ const i=html.indexOf(term);
+ const si=scripts.findIndex(m=>i>=m.index&&i<m.index+m[0].length);
+ console.log(term+' => source='+i+', inlineScriptIndex='+si);
+}
+console.log('script count='+scripts.length);
