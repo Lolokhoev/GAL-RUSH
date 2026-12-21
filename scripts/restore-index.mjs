@@ -148,12 +148,10 @@ else if (!fixedHtml.includes(nextStageTag)) fixedHtml = fixedHtml.replace('</bod
 if (!fixedHtml.includes(navigation21Tag)) fixedHtml = fixedHtml.replace('</body>', navigation21Tag + '</body>');
 
 
-const diagnosticMarkers = ['cpuTurn', 'playerMoveCell', 'playerWall', 'clickCell', 'placeWall', 'validWall', 'pointerdown', 'pointermove', 'pointerup', 'const canvas', 'let pointer', 'wallOrientation', 'wallMode', 'mode='];
+const diagnosticMarkers = ["function cpuTurn", "const cpuTurn", "cpuTurn=()=>", "function playerMoveCell", "function playerWall", "function legalMoves", "function clickCell", "function cellFromPoint", "pointerdown", "pointermove", "pointerup", "let pointer", "pointer={", "function placeWall", "function wallAllowed", "function updateTurnUI"];
 for (const marker of diagnosticMarkers) {
-  let at = -1, count = 0;
-  while ((at = fixedHtml.indexOf(marker, at + 1)) >= 0 && count < 5) {
-    console.log('[GAL_RUSH_INSPECT] ' + marker + ' #' + (++count) + '\\n' + fixedHtml.slice(Math.max(0, at - 650), Math.min(fixedHtml.length, at + 1250)).replace(/\\s+/g, ' '));
-  }
+  const at = fixedHtml.indexOf(marker);
+  if (at >= 0) console.log("[GAL_RUSH_INSPECT_2] " + marker + "\\n" + fixedHtml.slice(Math.max(0, at - 900), Math.min(fixedHtml.length, at + 2400)).replace(/\\s+/g, " "));
 }
 writeFileSync(new URL('../index.html', import.meta.url), fixedHtml, 'utf8');
 console.log(`Restored GAL RUSH index.html (${Buffer.byteLength(fixedHtml)} bytes) from ${sourceParts.length} verified chunks.`);
