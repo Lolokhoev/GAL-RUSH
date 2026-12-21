@@ -1,3 +1,10 @@
+# GAL RUSH 2.5.1
+
+## Hotfix 2.5.1 — Mobile performance
+- Removed the document-wide UI MutationObserver so the presentation layer no longer re-initialises on unrelated game DOM updates.
+- Reduced AI search branching on mobile and restored a lower-cost position evaluation to avoid repeated route and mobility scans for every candidate barrier.
+- Preserved the four difficulty levels and the Expert counter-response, with a tighter fixed search budget.
+
 # GAL RUSH 2.5.0
 
 ## Release 2.5.0 — WallRush-inspired visual system
