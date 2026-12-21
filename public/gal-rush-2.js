@@ -22,23 +22,23 @@
       return (await response.text()).trim();
     }));
     const encoded = encodedParts.join('');
-    if (encoded.length !== 44924) throw new Error('Проверка целостности GAL RUSH 2.8.0 не пройдена.');
+    if (encoded.length !== 46688) throw new Error('Проверка целостности GAL RUSH 2.8.0 не пройдена.');
     let checksum = 2166136261;
     for (let i = 0; i < encoded.length; i++) checksum = Math.imul(checksum ^ encoded.charCodeAt(i), 16777619) >>> 0;
-    if (checksum !== 172152743) throw new Error('Повреждены данные GAL RUSH 2.8.0. Обновите страницу.');
+    if (checksum !== 3429874705) throw new Error('Повреждены данные GAL RUSH 2.8.0. Обновите страницу.');
     const binary = atob(encoded);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     const source = await new Response(stream).text();
-    if (!source.includes("window.GALRUSH_RELEASE={version:'2.8.0'")) {
+    if (!source.includes("window.GALRUSH_RELEASE={version:'2.8.1'")) {
       throw new Error('Загружена неподходящая версия игрового модуля.');
     }
     const objectUrl = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
     const script = document.createElement('script');
     script.dataset.assetBase = assetBase;
     script.src = objectUrl;
-    script.onload = () => URL.revokeObjectURL(objectUrl);
+    script.onload = () => { URL.revokeObjectURL(objectUrl); document.dispatchEvent(new Event('galrush:v2-ready')); };
     script.onerror = () => {
       URL.revokeObjectURL(objectUrl);
       console.error('GAL RUSH V2.8.0: не удалось запустить игровой модуль.');
