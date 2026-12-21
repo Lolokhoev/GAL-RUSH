@@ -60,6 +60,11 @@ fixedHtml = fixedHtml.replace(
   "grantMatchCoins(who);updateTurnUI();window.GALRUSH_UI?.showVictory?.(who);if(gameMode!=='local')setTimeout(()=>window.GALRUSH_ADS?.showAdBreak?.(),1700);if(gameMode"
 );
 
+
+replaceRequired("canvas.addEventListener('pointerdown',e=>{pointer={x:e.clientX,y:e.clientY,id:e.pointerId}});canvas.addEventListener('pointermove',e=>{if(pointer&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>10)pointer.moved=true;if(e.pointerType==='mouse'&&mode==='wall'){preview=cellFromPoint(e.clientX,e.clientY);draw()}});canvas.addEventListener('pointerleave',()=>{preview=null;if(mode==='wall')draw()});canvas.addEventListener('pointerup',e=>{if(!pointer)return;const moved=pointer.moved;pointer=null;if(moved)return;clickCell(cellFromPoint(e.clientX,e.clientY))});canvas.addEventListener('contextmenu',e=>e.preventDefault());","canvas.style.touchAction='none';canvas.style.userSelect='none';canvas.addEventListener('pointerdown',e=>{pointer={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};try{canvas.setPointerCapture(e.pointerId)}catch{}});canvas.addEventListener('pointermove',e=>{if(pointer&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>9)pointer.moved=true;if(mode==='wall'&&(e.pointerType==='mouse'||(pointer&&pointer.moved))){preview=cellFromPoint(e.clientX,e.clientY);draw()}});canvas.addEventListener('pointerleave',()=>{if(!pointer){preview=null;if(mode==='wall')draw()}});canvas.addEventListener('pointerup',e=>{if(!pointer)return;const moved=!!pointer.moved,releaseId=pointer.id;pointer=null;try{canvas.releasePointerCapture(releaseId)}catch{}const cell=cellFromPoint(e.clientX,e.clientY);if(moved){if(mode==='wall'&&cell)clickCell(cell);preview=null;draw();return;}preview=null;clickCell(cell)});canvas.addEventListener('pointercancel',()=>{pointer=null;preview=null;draw()});canvas.addEventListener('contextmenu',e=>e.preventDefault());",'mobile pointer input');
+if (!fixedHtml.includes("movePawn(actor,cell,owner);finishPlayerAction('ХОД СДЕЛАН');")) throw new Error('Player movement hook not found.');
+fixedHtml = fixedHtml.replaceAll("movePawn(actor,cell,owner);finishPlayerAction('ХОД СДЕЛАН');", "movePawn(actor,cell,owner);window.GALRUSH_MOBILE?.feedback('move');finishPlayerAction('ХОД СДЕЛАН');");
+replaceRequired("addWall(center,orientation,owner);finishPlayerAction('БАРЬЕР УСТАНОВЛЕН');", "addWall(center,orientation,owner);window.GALRUSH_MOBILE?.feedback('wall');finishPlayerAction('БАРЬЕР УСТАНОВЛЕН');", 'mobile wall haptic');
 const walletMarker = "function saveWallet(){try{localStorage.setItem(WALLET_KEY,JSON.stringify(wallet))}catch{}}";
 const walletBridge = `
 let extensionPaused=false, extensionCpuTurnPending=false, extensionAdMuted=false, extensionSoundBeforeAd=false;
@@ -142,16 +147,13 @@ const mainMenuTag = '<script src="./gal-rush-main-menu.js" defer></script>';
 const stage2Tag = '<script src="./gal-rush-stage2.js" defer></script>';
 const nextStageTag = '<script src="./gal-rush-next-stage.js" defer></script>';
 const navigation21Tag = '<script src="./gal-rush-2.1-navigation.js" defer></script>';
+const mobile23Tag = '<script src="./gal-rush-mobile-2.3.js" defer></script>';
 if (!fixedHtml.includes(expansionTag)) fixedHtml = fixedHtml.replace('</body>', expansionTag + mainMenuTag + stage2Tag + nextStageTag + '</body>');
 else if (!fixedHtml.includes(stage2Tag)) fixedHtml = fixedHtml.replace('</body>', stage2Tag + nextStageTag + '</body>');
 else if (!fixedHtml.includes(nextStageTag)) fixedHtml = fixedHtml.replace('</body>', nextStageTag + '</body>');
 if (!fixedHtml.includes(navigation21Tag)) fixedHtml = fixedHtml.replace('</body>', navigation21Tag + '</body>');
+if (!fixedHtml.includes(mobile23Tag)) fixedHtml = fixedHtml.replace('</body>', mobile23Tag + '</body>');
 
 
-const diagnosticMarkers = ["function cpuTurn", "cpuTurn=", "function playerMoveCell", "function playerWall", "function legalMoves", "function clickCell", "function cellFromPoint", "canvas.addEventListener", "pointerdown", "pointermove", "let pointer", "pointer={", "function updateTurnUI"];
-for (const marker of diagnosticMarkers) {
-  const at = fixedHtml.lastIndexOf(marker);
-  if (at >= 0) console.log("[GAL_RUSH_INSPECT_3] " + marker + " @" + at + "\\n" + fixedHtml.slice(at, Math.min(fixedHtml.length, at + 1700)).replace(/\\s+/g, " "));
-}
 writeFileSync(new URL('../index.html', import.meta.url), fixedHtml, 'utf8');
 console.log(`Restored GAL RUSH index.html (${Buffer.byteLength(fixedHtml)} bytes) from ${sourceParts.length} verified chunks.`);
