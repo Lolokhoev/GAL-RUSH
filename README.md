@@ -1,3 +1,16 @@
+# GAL RUSH 2.8.0
+
+## Release 2.8.0 — Progression, balance and match tools
+- Added four cosmetic presentation themes and fourteen cosmetic items across pieces, barriers, avatars and emote packs.
+- Expanded daily and weekly quests and added achievement milestones.
+- Added a daily match-reward guard: up to five eligible AI matches and 300 GAL COINS per day. Local and endless practice matches do not pay match coins.
+- Added a match action history and a shortest-path tactical hint in the pause interface.
+- Added local save export/import with size and field validation.
+- Rebalanced AI search profiles: Easy samples from a small set, Normal searches one reply, Hard searches two replies, Expert adds a counter-response. The game adapter now normalizes CPU/player identifiers for the search module.
+- Improved touch handling for mobile board interaction and added a versioned cache to prevent stale V2 modules from being reused.
+
+**Limitations:** player progress and the wallet are still stored locally in the browser and are not cheat-proof or synced between devices. Global online matches, cloud accounts, live rewarded-ad payouts, real-money purchases and an ad-free entitlement require a connected backend and approved provider/store credentials. These are not advertised as active features.
+
 # GAL RUSH 2.5.3
 
 ## Hotfix 2.5.3 — Reliable match start
