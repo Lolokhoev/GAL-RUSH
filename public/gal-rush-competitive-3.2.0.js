@@ -163,6 +163,7 @@
   function recordResult(result = {}) {
     const mode = result.mode === 'local' ? 'local' : 'bot';
     const won = result.winner === 'you';
+    const ranked = result.endless !== true;
     const replay = data.active || {
       id:'m-' + Date.now().toString(36), startedAt:Date.now(), actions:[]
     };
@@ -176,30 +177,32 @@
     data.history.unshift(item);
     data.history = data.history.slice(0,30);
     data.active = null;
-    data.matches++;
-    if (won) {
-      data.wins++;
-      data.xp += mode === 'bot' ? 35 : 10;
-      data.rating = Math.min(3000, data.rating + (mode === 'bot' ? 18 : 3));
-      updateDailyProgress('wins');
-      updateWeeklyProgress(true);
-    } else {
-      data.losses++;
-      data.xp += mode === 'bot' ? 15 : 5;
-      data.rating = Math.max(0, data.rating - (mode === 'bot' ? 10 : 2));
-      updateWeeklyProgress(false);
+    if (ranked) {
+      data.matches++;
+      if (won) {
+        data.wins++;
+        data.xp += mode === 'bot' ? 35 : 10;
+        data.rating = Math.min(3000, data.rating + (mode === 'bot' ? 18 : 3));
+        updateDailyProgress('wins');
+        updateWeeklyProgress(true);
+      } else {
+        data.losses++;
+        data.xp += mode === 'bot' ? 15 : 5;
+        data.rating = Math.max(0, data.rating - (mode === 'bot' ? 10 : 2));
+        updateWeeklyProgress(false);
+      }
+      updateDailyProgress('played');
+      const today = todayKey();
+      if (data.lastPlayed !== today) {
+        const previous = data.lastPlayed ? new Date(data.lastPlayed + 'T00:00:00Z') : null;
+        const current = new Date(today + 'T00:00:00Z');
+        const diff = previous ? Math.round((current-previous)/86400000) : 0;
+        data.currentStreak = diff === 1 ? data.currentStreak + 1 : 1;
+        data.bestStreak = Math.max(data.bestStreak,data.currentStreak);
+        data.lastPlayed = today;
+      }
+      updateBadges();
     }
-    updateDailyProgress('played');
-    const today = todayKey();
-    if (data.lastPlayed !== today) {
-      const previous = data.lastPlayed ? new Date(data.lastPlayed + 'T00:00:00Z') : null;
-      const current = new Date(today + 'T00:00:00Z');
-      const diff = previous ? Math.round((current-previous)/86400000) : 0;
-      data.currentStreak = diff === 1 ? data.currentStreak + 1 : 1;
-      data.bestStreak = Math.max(data.bestStreak,data.currentStreak);
-      data.lastPlayed = today;
-    }
-    updateBadges();
     persist();
     return item;
   }
@@ -486,6 +489,7 @@
     }
   }
   async function signUp() {
+    if (!sb) return setMessage('Сервис аккаунтов пока не подключён. Проверь интернет и настройки проекта.','error');
     const email=$('#gr32-email',modal)?.value.trim();
     const password=$('#gr32-password',modal)?.value||'';
     if (!email || password.length<8) return setMessage('Укажи email и пароль минимум из 8 символов.','error');
@@ -497,6 +501,7 @@
     setMessage('Аккаунт создан и подключён. Покупки можно восстановить через вход.','success');
   }
   async function signIn() {
+    if (!sb) return setMessage('Сервис аккаунтов пока не подключён. Проверь интернет и настройки проекта.','error');
     const email=$('#gr32-email',modal)?.value.trim();
     const password=$('#gr32-password',modal)?.value||'';
     if (!email || !password) return setMessage('Укажи email и пароль.','error');
