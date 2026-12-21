@@ -11,7 +11,7 @@ if(checksum!==3429874705) throw new Error('GAL RUSH 2.8.0 bundle checksum mismat
 const runtime=gunzipSync(Buffer.from(encoded,'base64')).toString('utf8');
 new Script(runtime,{filename:'gal-rush-v2.8.0-runtime.js'});
 for(const marker of ["window.GALRUSH_RELEASE={version:'2.8.1'","function prepareRewardDay()","function generateTacticalActions(owner)","function showMoveHistory()","function showTacticalHint()","function exportSave()","async function importSave(file)","matchCoinsToday<300","neo-economy-progress",'data-act="history"',"piece-sapphire","arctic: { name: 'Арктика'"]) if(!runtime.includes(marker)) throw new Error('Missing V2.8 feature: '+marker);
-for(const marker of ["function ensureSeasonPassState()","window.GALRUSH_SEASON_PASS_API =","claimFreeReward(tier)","SEASON_PASS_XP_PER_MATCH = 8"]) if(!runtime.includes(marker)) throw new Error('Missing season pass runtime feature: '+marker);
+for(const marker of ["const ensureSeasonPassState =","window.GALRUSH_SEASON_PASS_API =","claimFreeReward(tier)","SEASON_PASS_XP_PER_MATCH = 8"]) if(!runtime.includes(marker)) throw new Error('Missing season pass runtime feature: '+marker);
 const menuSource=read('public/gal-rush-home-3.0.2.js');
 new Script(menuSource,{filename:'gal-rush-home-3.0.2.js'});
 for(const marker of ['gr29-home','data-tab="rating"','data-tab="profile"','data-gr29-online','Играть онлайн','Игра с другом','НАСТРОЙКИ','ЗАДАНИЯ И ДОСТИЖЕНИЯ','three-tab-navigation','root.dataset.version=\'3.0.2\'']) if(!menuSource.includes(marker)) throw new Error('Missing 2.9 menu feature: '+marker);
