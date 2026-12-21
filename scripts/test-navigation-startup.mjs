@@ -40,3 +40,10 @@ test('the legacy HUD handler cannot hide the game after a failed menu start', ()
   assert.equal(stage2.includes('data-action="start"'), false);
   assert.equal(stage2.includes('data-action="resume"'), false);
 });
+
+const boardArt = read('../public/gal-rush-art-patch.js');
+
+test('board artwork resolves from the page URL without an invalid currentScript base', () => {
+  assert.ok(boardArt.includes("new URL('./gal-rush-board.webp', location.href)"));
+  assert.equal(boardArt.includes('document.currentScript?.src'), false);
+});

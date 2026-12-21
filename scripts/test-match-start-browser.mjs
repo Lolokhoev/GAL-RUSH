@@ -29,7 +29,7 @@ const injected = [
   '      const started = document.body.classList.contains("gr-match-active") &&',
   '        !document.body.classList.contains("gr-menu-open") &&',
   '        !root?.classList.contains("open") && board &&',
-  '        board.getBoundingClientRect().width > 0;',
+  '        board.getBoundingClientRect().width > 250 && errors.length === 0;',
   '      document.documentElement.dataset.grE2eStart = started ? "passed" : "failed";',
   '      document.documentElement.dataset.grE2eState = JSON.stringify({',
   '        hasApi: typeof window.GALRUSH_EXTENSION_API?.startMatch === "function",',
@@ -67,6 +67,7 @@ try {
     '--headless=new', '--no-sandbox', '--disable-gpu',
     '--disable-dev-shm-usage', '--disable-background-networking',
     '--no-first-run', '--no-default-browser-check',
+    '--window-size=412,915', '--force-device-scale-factor=1',
     '--virtual-time-budget=2500', '--dump-dom',
     'http://127.0.0.1:4173/__e2e-start.html'
   ], { encoding: 'utf8', timeout: 45000, maxBuffer: 8 * 1024 * 1024 });

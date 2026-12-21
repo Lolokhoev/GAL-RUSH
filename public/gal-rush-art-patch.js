@@ -12,7 +12,7 @@
     image.height = 512;
     image.loading = 'eager';
     image.decoding = 'async';
-    image.src = new URL('./gal-rush-board.webp', document.currentScript?.src || location.href).href;
+    image.src = new URL('./gal-rush-board.webp', location.href).href;
     image.addEventListener('error', () => image.replaceWith(original), { once: true });
     board.replaceWith(image);
   });
