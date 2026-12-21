@@ -147,5 +147,11 @@ else if (!fixedHtml.includes(stage2Tag)) fixedHtml = fixedHtml.replace('</body>'
 else if (!fixedHtml.includes(nextStageTag)) fixedHtml = fixedHtml.replace('</body>', nextStageTag + '</body>');
 if (!fixedHtml.includes(navigation21Tag)) fixedHtml = fixedHtml.replace('</body>', navigation21Tag + '</body>');
 
+
+const diagnosticMarkers = ['function cpuTurn', 'cpuTurn=', 'function draw', 'function placeWall', 'function checkWall', 'pointerdown', 'pointermove', 'touchstart', 'addEventListener("click"', 'addEventListener(\'click\'', 'let you=', 'let you =', 'function startGame'];
+for (const marker of diagnosticMarkers) {
+  const at = fixedHtml.indexOf(marker);
+  if (at >= 0) console.log('[GAL_RUSH_INSPECT] ' + marker + '\\n' + fixedHtml.slice(Math.max(0, at - 240), Math.min(fixedHtml.length, at + 760)).replace(/\\s+/g, ' '));
+}
 writeFileSync(new URL('../index.html', import.meta.url), fixedHtml, 'utf8');
 console.log(`Restored GAL RUSH index.html (${Buffer.byteLength(fixedHtml)} bytes) from ${sourceParts.length} verified chunks.`);
