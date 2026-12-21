@@ -1,12 +1,13 @@
-# GAL RUSH 2.3.0
+# GAL RUSH 2.4.0
 
-## Release 2.3.0 — Mobile touch controls
-- Improved finger-based wall placement: dragging across the board now shows the wall preview and places it on release.
-- Added pointer capture and cancellation handling so a gesture remains stable when a finger moves toward the edge of the board.
-- Added short optional haptic feedback for successful moves and wall placements; it follows the existing vibration setting.
-- Tuned touch behavior, overscroll and safe-area spacing for Android portrait screens.
-- Android build configuration now explicitly requests portrait orientation.
-- The match HUD stays minimal; no additional permanent controls were added.
+## Release 2.4.0 — Tactical AI
+- Replaced the one-score-heavy CPU choice with a bounded search module, shared by all Android difficulty levels.
+- Easy samples from a wider set of good moves; Normal evaluates one opponent reply; Hard evaluates two; Expert also checks a CPU counter-response after the opponent's strongest replies.
+- Improved position evaluation with route length, immediate finish threats, legal mobility, remaining barriers and route shape.
+- Corrected pawn movement to include Quoridor-style jumps and diagonal escapes when the straight jump is blocked.
+- Added a tactical hint inside the in-match settings gear. It recommends a move or wall without adding permanent HUD buttons.
+- Added automated AI search tests for greedy traps, deeper counterplay, difficulty profiles and empty action sets.
+- Search breadth is deliberately bounded for mobile CPU performance; online matchmaking and global ranking remain separate backend work.
 
 # GAL RUSH 2.1.0
 
