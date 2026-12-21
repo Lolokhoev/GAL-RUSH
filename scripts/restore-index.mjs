@@ -148,10 +148,10 @@ else if (!fixedHtml.includes(nextStageTag)) fixedHtml = fixedHtml.replace('</bod
 if (!fixedHtml.includes(navigation21Tag)) fixedHtml = fixedHtml.replace('</body>', navigation21Tag + '</body>');
 
 
-const diagnosticMarkers = ["function cpuTurn", "const cpuTurn", "cpuTurn=()=>", "function playerMoveCell", "function playerWall", "function legalMoves", "function clickCell", "function cellFromPoint", "pointerdown", "pointermove", "pointerup", "let pointer", "pointer={", "function placeWall", "function wallAllowed", "function updateTurnUI"];
+const diagnosticMarkers = ["function cpuTurn", "cpuTurn=", "function playerMoveCell", "function playerWall", "function legalMoves", "function clickCell", "function cellFromPoint", "canvas.addEventListener", "pointerdown", "pointermove", "let pointer", "pointer={", "function updateTurnUI"];
 for (const marker of diagnosticMarkers) {
-  const at = fixedHtml.indexOf(marker);
-  if (at >= 0) console.log("[GAL_RUSH_INSPECT_2] " + marker + "\\n" + fixedHtml.slice(Math.max(0, at - 900), Math.min(fixedHtml.length, at + 2400)).replace(/\\s+/g, " "));
+  const at = fixedHtml.lastIndexOf(marker);
+  if (at >= 0) console.log("[GAL_RUSH_INSPECT_3] " + marker + " @" + at + "\\n" + fixedHtml.slice(at, Math.min(fixedHtml.length, at + 1700)).replace(/\\s+/g, " "));
 }
 writeFileSync(new URL('../index.html', import.meta.url), fixedHtml, 'utf8');
 console.log(`Restored GAL RUSH index.html (${Buffer.byteLength(fixedHtml)} bytes) from ${sourceParts.length} verified chunks.`);
