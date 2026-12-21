@@ -2,14 +2,20 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const htmlPath = new URL('../index.html', import.meta.url);
 let html = readFileSync(htmlPath, 'utf8');
+
+const obsolete = [
+  '<script src="./gal-rush-home-2.9.js" defer></script>',
+  '<script src="./gal-rush-home-3.0.js" defer></script>',
+  '<script src="./gal-rush-main-menu.js" defer></script>'
+];
+for (const tag of obsolete) html = html.replaceAll(tag, '');
+
 const tags = [
   '<script src="./gal-rush-quoridor-core.js" defer></script>',
   '<script src="./gal-rush-2.js" defer></script>',
   '<script src="./gal-rush-art-patch.js" defer></script>',
-  '<script src="./gal-rush-home-3.0.js" defer></script>'
+  '<script src="./gal-rush-home-3.0.2.js" defer></script>'
 ];
-const obsolete = '<script src="./gal-rush-home-2.9.js" defer></script>';
-html = html.replace(obsolete, '');
 const missing = tags.filter(tag => !html.includes(tag));
 if (missing.length) {
   const closingBody = html.lastIndexOf('</body>');
@@ -17,7 +23,10 @@ if (missing.length) {
   html = html.slice(0, closingBody) + '\n' + missing.join('\n') + '\n' + html.slice(closingBody);
 }
 if (!tags.every(tag => html.includes(tag))) {
-  throw new Error('GAL RUSH runtime or cache-busted 3.0 menu script was not attached to the build.');
+  throw new Error('GAL RUSH runtime or uniquely versioned 3.0.2 menu was not attached.');
+}
+if (html.includes('gal-rush-main-menu.js') || html.includes('gal-rush-home-3.0.js" defer')) {
+  throw new Error('An obsolete GAL RUSH home-menu script remains in index.html.');
 }
 writeFileSync(htmlPath, html, 'utf8');
-console.log('Attached GAL RUSH gameplay modules and cache-busted GAL RUSH 3.0.1 menu.');
+console.log('Attached GAL RUSH gameplay modules and the single 3.0.2 light home menu.');
