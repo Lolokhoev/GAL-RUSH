@@ -9,34 +9,34 @@ const runtime = read('../scripts/restore-index.mjs');
 const stage2 = read('../public/gal-rush-stage2.js');
 
 test('navigation does not install a document-wide MutationObserver', () => {
-  assert.doesNotMatch(navigation, /new\\s+MutationObserver/);
-  assert.doesNotMatch(navigation, /observe\\(document\\.documentElement/);
+  assert.equal(navigation.includes('new MutationObserver'), false);
+  assert.equal(navigation.includes('observe(document.documentElement'), false);
 });
 
 test('streak updates avoid redundant DOM writes', () => {
-  assert.match(navigation, /if\\(streak\\.textContent!==label\\)streak\\.textContent=label/);
-  assert.match(navigation, /if\\(streak\\.title!==title\\)streak\\.title=title/);
+  assert.ok(navigation.includes('if(streak.textContent!==label)streak.textContent=label'));
+  assert.ok(navigation.includes('if(streak.title!==title)streak.title=title'));
 });
 
 test('navigation initializes once after the main menu has loaded', () => {
-  assert.match(navigation, /if\\(document\\.readyState==='loading'\\)document\\.addEventListener\\('DOMContentLoaded',boot,\\{once:true\\}\\)/);
-  assert.match(navigation, /else boot\\(\\);/);
+  assert.ok(navigation.includes("if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true})"));
+  assert.ok(navigation.includes('else boot();'));
 });
 
 test('CPU and local matches start through the game runtime API', () => {
-  assert.match(menu, /GALRUSH_EXTENSION_API\\?\\.startMatch/);
-  assert.match(runtime, /startMatch\\(mode,level,endless=false\\)/);
+  assert.ok(menu.includes('window.GALRUSH_EXTENSION_API?.startMatch'));
+  assert.ok(runtime.includes('startMatch(mode,level,endless=false)'));
   assert.ok(runtime.includes('resetGame();'));
   assert.ok(runtime.includes("modeModal.classList.add('hidden')"));
-  assert.doesNotMatch(menu, /requestAnimationFrame\\(\\(\\)=>\\{\\$\\('modeBtn'\\)/);
+  assert.equal(menu.includes("requestAnimationFrame(()=>{$('modeBtn')?.click()"), false);
 });
 
 test('online mode opens the room flow instead of pretending a match has started', () => {
-  assert.match(menu, /GALRUSH_EXTENSION_API\\?\\.openOnlineSetup/);
+  assert.ok(menu.includes('window.GALRUSH_EXTENSION_API?.openOnlineSetup'));
   assert.ok(runtime.includes("selectMode('online')"));
 });
 
 test('the legacy HUD handler cannot hide the game after a failed menu start', () => {
-  assert.doesNotMatch(stage2, /data-action="start"[\\s\\S]{0,180}setTimeout/);
-  assert.doesNotMatch(stage2, /data-action="resume"[\\s\\S]{0,180}setTimeout/);
+  assert.equal(stage2.includes('data-action="start"'), false);
+  assert.equal(stage2.includes('data-action="resume"'), false);
 });
