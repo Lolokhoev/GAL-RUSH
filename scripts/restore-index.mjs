@@ -61,7 +61,7 @@ fixedHtml = fixedHtml.replaceAll(
 );
 fixedHtml = fixedHtml.replace(
   'grantMatchCoins(who);updateTurnUI();if(gameMode',
-  "grantMatchCoins(who);updateTurnUI();window.GALRUSH_COMPETITIVE?.recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty});window.GALRUSH_UI?.showVictory?.(who);if(gameMode!=='local')setTimeout(()=>window.GALRUSH_ADS?.showAdBreak?.(),1700);if(gameMode"
+  "grantMatchCoins(who);updateTurnUI();window.GALRUSH_COMPETITIVE?.recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty,endless:infiniteWallsMode});window.GALRUSH_UI?.showVictory?.(who);if(gameMode!=='local')setTimeout(()=>window.GALRUSH_ADS?.showAdBreak?.(),1700);if(gameMode"
 );
 
 
