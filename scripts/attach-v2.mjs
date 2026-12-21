@@ -14,7 +14,8 @@ const tags = [
   '<script src="./gal-rush-quoridor-core.js" defer></script>',
   '<script src="./gal-rush-2.js" defer></script>',
   '<script src="./gal-rush-art-patch.js" defer></script>',
-  '<script src="./gal-rush-home-3.0.2.js" defer></script>'
+  '<script src="./gal-rush-home-3.0.2.js" defer></script>',
+  '<script src="./gal-rush-season-pass-3.1.0.js" defer></script>'
 ];
 const missing = tags.filter(tag => !html.includes(tag));
 if (missing.length) {
@@ -29,4 +30,4 @@ if (html.includes('gal-rush-main-menu.js') || html.includes('gal-rush-home-3.0.j
   throw new Error('An obsolete GAL RUSH home-menu script remains in index.html.');
 }
 writeFileSync(htmlPath, html, 'utf8');
-console.log('Attached GAL RUSH gameplay modules and the single 3.0.2 light home menu.');
+console.log('Attached GAL RUSH gameplay modules and the single light home menu and 3.1.0 season pass.');
