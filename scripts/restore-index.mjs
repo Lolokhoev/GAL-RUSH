@@ -31,7 +31,7 @@ if (Buffer.byteLength(html, 'utf8') !== 125686 ||
 }
 
 let fixedHtml = html.replaceAll('./icons/icon-192.png', './icons/icon.svg');
-fixedHtml = fixedHtml.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH — Tactical Strategy · v2.8.0</title>');
+fixedHtml = fixedHtml.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH — Tactical Strategy · v2.9.0</title>');
 fixedHtml = fixedHtml.replace(/<meta name="description"[^>]*>/i, '<meta name="description" content="GAL RUSH — пошаговая тактическая игра против ИИ и вдвоём на одном устройстве." />');
 
 const replaceRequired=(before,after,label)=>{if(!fixedHtml.includes(before))throw new Error('GAL RUSH patch target not found: '+label);fixedHtml=fixedHtml.replace(before,after)};

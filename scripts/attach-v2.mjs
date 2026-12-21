@@ -5,7 +5,8 @@ let html = readFileSync(htmlPath, 'utf8');
 const tags = [
   '<script src="./gal-rush-quoridor-core.js" defer></script>',
   '<script src="./gal-rush-2.js" defer></script>',
-  '<script src="./gal-rush-art-patch.js" defer></script>'
+  '<script src="./gal-rush-art-patch.js" defer></script>',
+  '<script src="./gal-rush-home-2.9.js" defer></script>'
 ];
 const missing = tags.filter(tag => !html.includes(tag));
 if (missing.length) {

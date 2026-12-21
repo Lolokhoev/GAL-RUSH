@@ -36,6 +36,10 @@ jobs:
         run: node scripts/test-match-start-browser.mjs
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+      - name: Test GAL RUSH 2.9 home navigation in Chrome
+        run: node scripts/test-home-menu-browser.mjs
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
       - uses: actions/upload-artifact@v4
         with:
           name: gal-rush-web-dist

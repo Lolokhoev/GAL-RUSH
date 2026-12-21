@@ -1,5 +1,14 @@
-# GAL RUSH 2.8.0
+# GAL RUSH 2.9.0
 
+## Release 2.9.0 — Organized mobile navigation
+- Rebuilt the launch screen around match selection only: quick AI match, same-device two-player mode, practice and rules.
+- Reduced the fixed bottom navigation to Home, Rating and Profile.
+- Moved quests, achievements, inventory and settings into Profile; the store is opened from the profile wallet and only contains purchase/catalog content.
+- Removed duplicate home shortcuts and in-match controls from the out-of-match settings modal.
+- Added the light blue mobile interface, streak and language controls, FAQ and share shortcuts.
+- Public matchmaking and online rooms remain clearly marked as not yet available; no player count is fabricated.
+
+## Release 2.8.0 — Progression, balance and match tools
 ## Release 2.8.0 — Progression, balance and match tools
 - Added four cosmetic presentation themes and fourteen cosmetic items across pieces, barriers, avatars and emote packs.
 - Expanded daily and weekly quests and added achievement milestones.

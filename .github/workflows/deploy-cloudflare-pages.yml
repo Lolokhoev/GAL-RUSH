@@ -45,6 +45,21 @@ jobs:
       - name: Build website
         run: npm run build
 
+      - name: Set up headless Chrome
+        uses: browser-actions/setup-chrome@v1
+        id: setup-chrome
+
+      - name: Test full match launch in Chrome
+        run: node scripts/test-match-start-browser.mjs
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+
+      - name: Test GAL RUSH 2.9 home navigation in Chrome
+        run: node scripts/test-home-menu-browser.mjs
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+
+
       - name: Create Pages project if it does not exist
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
