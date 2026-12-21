@@ -17,7 +17,7 @@ for(const marker of ['gr29-home','data-tab="rating"','data-tab="profile"','data-
 const loader=read('public/gal-rush-2.js'); new Script(loader,{filename:'gal-rush-2.js'});
 for(const marker of ['gal-rush-2.8.0-01.txt','gal-rush-2.8.0-08.txt','44924','172152743',"version:'2.8.0'"]) if(!loader.includes(marker)) throw new Error('Loader marker missing: '+marker);
 const sw=read('public/sw.js');
-if(!sw.includes("const CACHE = 'gal-rush-v2.9.0'")) throw new Error('Service worker cache version missing.');
+if(!sw.includes("const CACHE = 'gal-rush-v3.0.0'")) throw new Error('Service worker cache version missing.');
 if(!sw.includes("'./gal-rush-home-2.9.js'")||sw.includes('gal-rush-home-2.9.txt')) throw new Error('2.9 menu module precache is incorrect.');
 if(!read('scripts/attach-v2.mjs').includes('gal-rush-home-2.9.js')) throw new Error('2.9 menu module is not attached to the build.');
 for(const name of names) if(!sw.includes('./'+name.replace(/^public\//,''))) throw new Error('Chunk not precached: '+name);
