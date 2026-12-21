@@ -19,14 +19,17 @@ const injected = [
   '  };',
   "  document.addEventListener('DOMContentLoaded', () => {",
   '    try {',
-  "      click('#grMainMenu [data-action=\"play\"]');",
-  "      click('#grMainMenu [data-mode-choice=\"cpu\"]');",
-  "      click('#grMainMenu [data-action=\"start\"]');",
+  "const quickMode = document.querySelector('#grMainMenu [data-grw-mode=\"cpu\"]');",
+  "if (quickMode) quickMode.click();",
+  "else { click('#grMainMenu [data-action=\"play\"]'); click('#grMainMenu [data-mode-choice=\"cpu\"]'); }",
+  "click('#grMainMenu [data-action=\"start\"]');",
   '    } catch (error) { errors.push(String(error && error.stack || error)); }',
   '    setTimeout(() => {',
   "      const root = document.getElementById('grMainMenu');",
   "      const board = document.getElementById('boardWrap');",
-  '      const started = document.body.classList.contains("gr-match-active") &&',
+  "      const runtime = window.GALRUSH_EXTENSION_API?.getMatchState?.();",
+  "      const started = runtime?.state === \"playing\" && runtime?.mode === \"cpu\" && runtime?.turn === \"you\" &&",
+  "        document.body.classList.contains(\"gr-match-active\") &&",
   '        !document.body.classList.contains("gr-menu-open") &&',
   '        !root?.classList.contains("open") && board &&',
   '        board.getBoundingClientRect().width > 250 && errors.length === 0;',
@@ -35,7 +38,7 @@ const injected = [
   '        hasApi: typeof window.GALRUSH_EXTENSION_API?.startMatch === "function",',
   '        bodyClasses: document.body.className,',
   '        menuOpen: !!root?.classList.contains("open"),',
-  '        boardWidth: board?.getBoundingClientRect().width || 0, errors',
+  "        boardWidth: board?.getBoundingClientRect().width || 0, runtime, errors",
   '      });',
   '    }, 120);',
   '  }, { once: true });',
@@ -79,7 +82,7 @@ try {
   if (!dom.includes('data-gr-e2e-start="passed"')) {
     throw new Error('CPU match did not launch in headless Chrome. State: ' + state + '\n' + (result.stderr || ''));
   }
-  console.log('Browser smoke test passed: home → CPU selection → start → visible match board.');
+  console.log('Browser smoke test passed: home quick-mode tile → CPU start → active runtime → visible match board.');
   console.log('Runtime state: ' + state);
 } finally {
   preview.kill('SIGTERM');

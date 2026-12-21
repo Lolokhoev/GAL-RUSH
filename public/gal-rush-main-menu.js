@@ -103,30 +103,41 @@ function render(){body.innerHTML=page==='home'?home():page==='play'?play():page=
 function show(next){page=next;render()}
 function openMenu(next){if(hasSession)window.GALRUSH_EXTENSION_API?.pauseGame?.();document.body.classList.remove('gr-match-active');document.body.classList.add('gr-menu-open');root.classList.add('open');show(next||'home')}
 function closeMenu(resume=false){root.classList.remove('open');document.body.classList.remove('gr-menu-open');if(resume&&hasSession){document.body.classList.add('gr-match-active');window.GALRUSH_EXTENSION_API?.resumeGame?.()}}
+function matchIsReady(mode){
+ try{const current=window.GALRUSH_EXTENSION_API?.getMatchState?.();return current?.state==='playing'&&current?.mode===mode&&current?.turn==='you';}catch{return false}
+}
+function startThroughLegacyControls(mode,level,endless){
+ const modeButton=$('modeBtn'),option=document.querySelector('.mode-option[data-mode="'+mode+'"]');
+ if(!modeButton||!option)return false;
+ const difficulty=$('difficulty');
+ if(mode==='cpu'&&difficulty){difficulty.value=level;difficulty.dispatchEvent(new Event('change',{bubbles:true}));}
+ modeButton.click();option.click();
+ if(endless){window.GALRUSH_EXTENSION_API?.setInfiniteWalls?.(true);$('resetBtn')?.click();}
+ return matchIsReady(mode);
+}
+function showStartError(detail){
+ let note=$('grStartError');
+ if(!note){note=document.createElement('p');note.id='grStartError';note.className='note';note.style.cssText='margin-top:12px;padding:12px;border:1px solid #9a5d50;border-radius:12px;background:#30201d;color:#ffd9cf;font-size:12px;line-height:1.5';const button=body.querySelector('[data-action="start"]');if(button)button.insertAdjacentElement('afterend',note);else body.appendChild(note);}
+ note.textContent='Не удалось открыть игровое поле. Нажми ещё раз или обнови страницу. '+(detail?'Код: '+detail:'');
+}
 function launch(){
  const chosen=selectedMode;
  selectedDifficulty=$('grMenuDifficulty')?.value||selectedDifficulty;
  saveSetup();
  if(chosen==='online'){
   const openOnline=window.GALRUSH_EXTENSION_API?.openOnlineSetup;
-  if(typeof openOnline!=='function')return;
-  closeMenu(false);
-  openOnline();
-  hasSession=true;
-  document.body.classList.add('gr-match-active');
-  return;
+  if(typeof openOnline!=='function'){showStartError('ONLINE_SETUP_UNAVAILABLE');return;}
+  closeMenu(false);openOnline();hasSession=true;document.body.classList.add('gr-match-active');return;
  }
  const mode=chosen==='infinite'?'cpu':chosen;
+ let started=false,detail='';
  const start=window.GALRUSH_EXTENSION_API?.startMatch;
- const started=typeof start==='function'&&start(mode,selectedDifficulty,chosen==='infinite');
- if(!started){
-  window.GALRUSH_WALLRUSH_UI?.openModal?.('Не удалось запустить партию','!',
-   '<p class="grw-modal-lead">Игровой модуль не подтвердил запуск. Вернись в меню и попробуй ещё раз.</p>');
-  return;
- }
- hasSession=true;
- closeMenu(false);
- document.body.classList.add('gr-match-active');
+ try{if(typeof start==='function')started=!!start(mode,selectedDifficulty,chosen==='infinite');else detail='GAME_RUNTIME_MISSING';}
+ catch(error){detail=String(error?.message||error||'START_API_ERROR');}
+ if(!started)started=matchIsReady(mode);
+ if(!started){try{started=startThroughLegacyControls(mode,selectedDifficulty,chosen==='infinite');}catch(error){detail=String(error?.message||error||'LEGACY_START_ERROR');}}
+ if(!started){console.error('GAL RUSH could not start a match:',detail||'MATCH_NOT_CONFIRMED');showStartError(detail||'MATCH_NOT_CONFIRMED');return;}
+ $('grStartError')?.remove();hasSession=true;closeMenu(false);document.body.classList.remove('gr-menu-open');document.body.classList.add('gr-match-active');
 }window.GALRUSH_UI=Object.assign(window.GALRUSH_UI||{},{openMenu,closeMenu});
 function openNative(action){
  closeMenu(false);

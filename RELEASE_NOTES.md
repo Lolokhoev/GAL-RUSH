@@ -1,5 +1,13 @@
 # GAL RUSH — Release Notes
 
+## 2.5.5 — Match start fallback and runtime verification
+- Added a fallback launch path through the original in-game mode controls if the menu-to-runtime bridge does not confirm the start.
+- Added a runtime state check before hiding the menu.
+- Displays a visible error instead of silently remaining on the setup screen.
+- Extended the browser smoke test to use the home-screen quick-mode tile and validate the actual runtime state.
+- Bumped the offline cache key to force the new scripts to load.
+
+
 ## 2.5.3 — Reliable match start
 - Added a direct game-runtime bridge for CPU, local two-player and Endless Barriers matches.
 - Applies difficulty before resetting the board and confirms the match has entered the playing state.

@@ -31,6 +31,13 @@ test('CPU and local matches start through the game runtime API', () => {
   assert.equal(menu.includes("requestAnimationFrame(()=>{$('modeBtn')?.click()"), false);
 });
 
+test('failed direct launches fall back to original mode controls and verify runtime state', () => {
+  assert.ok(menu.includes("startThroughLegacyControls(mode,selectedDifficulty,chosen==='infinite')"));
+  assert.ok(menu.includes('getMatchState?.()'));
+  assert.ok(runtime.includes("getMatchState(){ return { state, turn, mode: gameMode, paused: extensionPaused }; }"));
+  assert.ok(menu.includes("showStartError(detail||'MATCH_NOT_CONFIRMED')"));
+});
+
 test('online mode opens the room flow instead of pretending a match has started', () => {
   assert.ok(menu.includes('window.GALRUSH_EXTENSION_API?.openOnlineSetup'));
   assert.ok(runtime.includes("selectMode('online')"));
