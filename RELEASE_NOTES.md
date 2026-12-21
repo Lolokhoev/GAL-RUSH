@@ -1,5 +1,12 @@
 # GAL RUSH — Release Notes
 
+## 2.4.0 — Tactical AI
+- Bounded multi-ply CPU search with Easy, Normal, Hard and Expert profiles.
+- More complete positional evaluation: race distance, immediate finish threats, mobility, wall reserve and route bends.
+- Quoridor-style pawn jumps and diagonal escapes when the straight jump is blocked.
+- Optional in-match tactical hint, accessed from the settings gear.
+- AI search regression tests for greedy traps and deeper counterplay.
+
 ## 2.3.0 — Mobile touch controls
 - Finger-drag wall placement with live preview and placement on release.
 - Pointer capture/cancel handling for steadier touch gestures.
