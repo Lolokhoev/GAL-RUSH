@@ -508,7 +508,10 @@
   }
   async function purchase(productKey) {
     if (window.Capacitor?.isNativePlatform?.()) {
-      setMessage('Для Android требуется Google Play Billing. Покупка в этой сборке выключена.','error'); return;
+      open('payments');setMessage('Для Android требуется отдельная интеграция Google Play Billing. Покупка в этой сборке выключена.','error'); return;
+    }
+    if (window.self !== window.top || !(location.hostname === 'gal-rush.pages.dev' || location.hostname.endsWith('.gal-rush.pages.dev'))) {
+      open('payments');setMessage('Покупки доступны только в самостоятельной веб-версии GAL RUSH на домене gal-rush.pages.dev. Встроенные игровые площадки не используют этот Checkout.','error');return;
     }
     if (!sb) { open('payments');setMessage('Сервис аккаунтов не подключён. Проверь интернет-соединение и настройки проекта.','error');return; }
     if (!session?.user) { open('payments');setMessage('Сначала создай игровой аккаунт или войди. Покупки без аккаунта не сохранятся для восстановления.','error');return; }
