@@ -7,7 +7,7 @@ const indexPath = file('index.html');
 if (!existsSync(indexPath)) throw new Error('GameMonetize package has no root index.html.');
 const html = readFileSync(indexPath,'utf8');
 if (!html.includes('GAL RUSH — Tactical Strategy · v3.0.2')) throw new Error('GameMonetize index title is not 3.0.2.');
-if (!html.includes('gal-rush-home-3.0.2.js')) throw new Error('GameMonetize index does not load the 3.0.2 menu.');
+if (!html.includes('gal-rush-home-3.0.2.js') || !html.includes('gal-rush-season-pass-3.1.0.js')) throw new Error('GameMonetize index does not load the 3.0.2 menu.');
 if (html.includes('gal-rush-main-menu.js') || html.includes('gal-rush-home-3.0.js"')) throw new Error('An obsolete menu module is still referenced.');
 if (!html.includes('galrush-gamemonetize-cache-reset')) throw new Error('Service-worker cleanup is missing.');
 if (html.includes('serviceWorker.register')) throw new Error('GameMonetize build must not register a Service Worker.');
