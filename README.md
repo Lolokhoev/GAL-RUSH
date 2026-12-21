@@ -1,4 +1,11 @@
-# GAL RUSH 2.5.1
+# GAL RUSH 2.5.2
+
+## Hotfix 2.5.2 — Critical menu freeze
+- Removed the document-wide MutationObserver from the streak/navigation module. It was retriggering itself whenever it rewrote the streak label, creating an endless mutation loop that blocked all taps and menu actions.
+- Navigation now initializes once after the main menu is available; streak text and title are only written when their values change.
+- Added a regression test to prevent the global observer from returning.
+
+## GAL RUSH 2.5.1
 
 ## Hotfix 2.5.1 — Mobile performance
 - Removed the document-wide UI MutationObserver so the presentation layer no longer re-initialises on unrelated game DOM updates.

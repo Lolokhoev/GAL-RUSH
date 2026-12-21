@@ -1,6 +1,6 @@
 {
   "name": "gal-rush",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,7 @@
     "android:build": "npm run build && npx cap sync android && cd android && ./gradlew assembleDebug",
     "prevalidate": "npm run restore && node scripts/attach-v2.mjs",
     "validate": "node scripts/validate-project.mjs && node scripts/validate-quoridor.mjs",
-    "test": "node --test scripts/test-quoridor-core.mjs scripts/test-ai-search.mjs",
+    "test": "node --test scripts/test-quoridor-core.mjs scripts/test-ai-search.mjs scripts/test-navigation-startup.mjs",
     "android:open": "npx cap open android"
   },
   "dependencies": {

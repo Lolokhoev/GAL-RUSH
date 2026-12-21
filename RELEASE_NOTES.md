@@ -1,5 +1,10 @@
 # GAL RUSH — Release Notes
 
+## 2.5.2 — Critical menu freeze hotfix
+- Removed the document-wide MutationObserver in the streak/navigation module. Its callback rewrote the streak label, retriggering itself indefinitely and blocking all interface interaction.
+- Navigation initializes once after the main menu is available; streak DOM values are only updated when they actually change.
+- Added a regression test for the menu observer loop.
+
 ## 2.5.1 — Mobile performance hotfix
 - Removed the full-document MutationObserver from the visual layer; the menu retains only its local observer.
 - Reduced multi-ply AI branching and restored a cheaper position evaluator to reduce synchronous work during CPU turns.

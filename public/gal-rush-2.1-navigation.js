@@ -46,9 +46,11 @@ function streakData(){return read(STREAK_KEY,{count:0,lastPlayed:null,claimed:[]
 function refreshStreak(){
  if(!streak)return;
  const s=streakData(),played=s.lastPlayed===day();
- streak.classList.toggle('muted',!played);
- streak.textContent=(played?'🔥 ':'♨ ')+(Number(s.count)||0);
- streak.title=played?'Серия дней: '+s.count:'Сыграй партию сегодня, чтобы поддержать серию';
+ const label=(played?'🔥 ':'♨ ')+(Number(s.count)||0);
+ const title=played?'Серия дней: '+s.count:'Сыграй партию сегодня, чтобы поддержать серию';
+ if(streak.classList.contains('muted')===played)streak.classList.toggle('muted',!played);
+ if(streak.textContent!==label)streak.textContent=label;
+ if(streak.title!==title)streak.title=title;
 }
 function recordPlayedDay(){
  const s=streakData(),today=day();
@@ -85,8 +87,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#grMenuBody [data-action="start"]'))recordPlayedDay();
  if(e.target.closest('#grMenuBody [data-action="resume"]'))recordPlayedDay();
 });
-const observer=new MutationObserver(()=>{if(ensure())refreshStreak()});
-observer.observe(document.documentElement,{childList:true,subtree:true});
-document.addEventListener('DOMContentLoaded',ensure);
-setTimeout(ensure,0);
+const boot=()=>{ensure()};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+else boot();
 })();
