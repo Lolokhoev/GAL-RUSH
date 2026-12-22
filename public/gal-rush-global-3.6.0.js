@@ -419,6 +419,35 @@ id:[
 ]
 };
 
+
+const extraPhrases = [
+  'Выбери режим','Все доступные режимы работают без регистрации.','Сложность ИИ',
+  'Два игрока рядом','Передавайте устройство по очереди · офлайн',
+  'Классическая партия против ИИ · 4 уровня сложности',
+  'Свободная тренировка','Без ограничения количества барьеров · без рейтинга',
+  'Повторы прошлых партий','Подбор случайного соперника и турниры появятся после серверной проверки.',
+  'Маршрут от угла к углу','Захвати центральную клетку'
+];
+const extraPacks = {
+  en:['Choose a mode','All available modes work without registration.','AI difficulty','Two players nearby','Take turns using one device · offline','Classic match vs AI · 4 difficulty levels','Free practice','Unlimited walls · unranked','Previous match replays','Random matchmaking and tournaments will arrive after server-side match validation.','Route from corner to corner','Capture the center cell'],
+  es:['Elige un modo','Todos los modos disponibles funcionan sin registro.','Dificultad de la IA','Dos jugadores cerca','Turnaos para usar un dispositivo · sin conexión','Partida clásica contra IA · 4 niveles de dificultad','Práctica libre','Barreras ilimitadas · sin clasificación','Repeticiones anteriores','El emparejamiento aleatorio y los torneos llegarán tras validar las partidas en el servidor.','Ruta de esquina a esquina','Captura la casilla central'],
+  it:['Scegli una modalità','Tutte le modalità disponibili funzionano senza registrazione.','Difficoltà IA','Due giocatori vicini','Usate il dispositivo a turno · offline','Partita classica contro IA · 4 livelli di difficoltà','Allenamento libero','Barriere illimitate · senza classifica','Replay precedenti','Abbinamento casuale e tornei arriveranno dopo la convalida delle partite sul server.','Percorso da angolo ad angolo','Conquista la casella centrale'],
+  de:['Modus wählen','Alle verfügbaren Modi funktionieren ohne Registrierung.','KI-Schwierigkeit','Zwei Spieler nebeneinander','Gerät abwechselnd nutzen · offline','Klassisches Spiel gegen KI · 4 Schwierigkeitsstufen','Freies Training','Unbegrenzte Mauern · ohne Rangliste','Frühere Spielwiederholungen','Zufällige Gegnersuche und Turniere folgen nach der serverseitigen Spielprüfung.','Weg von Ecke zu Ecke','Erobere das mittlere Feld'],
+  fr:['Choisir un mode','Tous les modes disponibles fonctionnent sans inscription.','Difficulté de l’IA','Deux joueurs côte à côte','Passez-vous le même appareil · hors ligne','Partie classique contre l’IA · 4 niveaux de difficulté','Entraînement libre','Barrières illimitées · sans classement','Replays précédents','Le matchmaking aléatoire et les tournois arriveront après validation des parties côté serveur.','Trajet d’un coin à l’autre','Capture la case centrale'],
+  zh:['选择模式','所有可用模式均无需注册。','AI 难度','本地双人对战','轮流使用同一设备 · 离线','经典 AI 对局 · 4 个难度等级','自由练习','障碍无限 · 不计排名','历史对局回放','服务器验证对局后将推出随机匹配和锦标赛。','从一个角到另一个角','占领中心格'],
+  kk:['Режимді таңда','Барлық қолжетімді режимдер тіркелусіз жұмыс істейді.','ЖИ қиындығы','Қатар ойнайтын екі ойыншы','Құрылғыны кезекпен пайдаланыңдар · офлайн','ЖИ-ге қарсы классикалық матч · 4 қиындық деңгейі','Еркін жаттығу','Шектеусіз бөгет · рейтингсіз','Алдыңғы матчтардың қайталанымы','Кездейсоқ қарсылас іздеу мен турнирлер серверлік тексеруден кейін қосылады.','Бұрыштан бұрышқа бағыт','Орталық ұяшықты басып ал'],
+  pt:['Escolha um modo','Todos os modos disponíveis funcionam sem cadastro.','Dificuldade da IA','Dois jogadores próximos','Revezem o uso de um dispositivo · offline','Partida clássica contra IA · 4 níveis de dificuldade','Treino livre','Barreiras ilimitadas · sem classificação','Replays anteriores','Pareamento aleatório e torneios chegarão após a validação das partidas no servidor.','Rota de canto a canto','Conquiste a célula central'],
+  ja:['モードを選択','利用可能なモードはすべて登録不要です。','AIの難易度','近くの2人プレイ','1台の端末を交代で使用 · オフライン','AIとのクラシック対戦 · 難易度4段階','フリートレーニング','壁の数は無制限 · ランク対象外','過去の対戦リプレイ','サーバーで対局を検証した後、ランダムマッチと大会を追加します。','角から角へのルート','中央のマスを占領'],
+  ko:['모드 선택','사용 가능한 모든 모드는 가입 없이 이용할 수 있습니다.','AI 난이도','가까이서 두 명 플레이','한 기기를 번갈아 사용 · 오프라인','AI 클래식 대전 · 난이도 4단계','자유 연습','장벽 무제한 · 랭킹 제외','이전 경기 리플레이','서버에서 경기 검증 후 무작위 매칭과 토너먼트가 추가됩니다.','모서리에서 모서리로 이동','중앙 칸 점령'],
+  id:['Pilih mode','Semua mode yang tersedia dapat dimainkan tanpa registrasi.','Kesulitan AI','Dua pemain berdampingan','Gunakan satu perangkat secara bergantian · offline','Pertandingan klasik melawan AI · 4 tingkat kesulitan','Latihan bebas','Penghalang tanpa batas · tanpa peringkat','Replay pertandingan sebelumnya','Pencarian lawan acak dan turnamen akan hadir setelah validasi pertandingan di server.','Rute dari sudut ke sudut','Kuasai kotak tengah']
+};
+phrases.push(...extraPhrases);
+for (const [code, list] of Object.entries(extraPacks)) {
+  if (!packs[code] || list.length !== extraPhrases.length) throw new Error('GAL RUSH extra locale mismatch: '+code);
+  packs[code].push(...list);
+}
+
+
 const dictionaries = {};
 for (const [locale, list] of Object.entries(packs)) {
   if (list.length !== phrases.length) throw new Error('GAL RUSH locale length mismatch: '+locale+' '+list.length+'/'+phrases.length);
@@ -432,7 +461,7 @@ try {
 const textCache = new WeakMap();
 const attrCache = new WeakMap();
 let translateFrame = 0;
-const roots = () => document.querySelector('#grV2') || document.body;
+const roots = () => document.body;
 
 function translated(source) {
   const dict = dictionaries[locale];
@@ -619,7 +648,7 @@ const css = [
 '#grV2 .gr29-brand-mark{width:24px!important;height:23px!important;font-size:14px!important}',
 '#grV2 .gr29-brand b{font-size:17px!important}',
 '#grV2 .gr29-brand small{font-size:6px!important;letter-spacing:1px!important}',
-'#grV2 .gr29-status{display:none!important}',
+'#grV2 .gr29-status{padding:3px 6px!important;margin-top:1px!important;font-size:6px!important}',
 '#grV2 .gr29-home{gap:8px!important;padding:1px 0 12px!important}',
 '#grV2 .gr29-live{display:none!important}',
 '#grV2 .gr29-greeting{align-items:center!important;padding:2px 2px 0!important}',
@@ -701,6 +730,7 @@ function boot() {
       translateFrame = 0;
       ensureLocaleSetting();
       ensureHomeReplayLink();
+      ensureHintButton();
       translateTree();
     });
   });
