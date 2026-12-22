@@ -9,10 +9,14 @@ if (!fs.existsSync(manifestPath) || !fs.existsSync(stringsPath)) {
   throw new Error('Android project was not generated. Run npx cap add android first.');
 }
 const releaseBuild = process.env.ANDROID_RELEASE_BUILD === 'true';
+const offlineBuild = process.env.ANDROID_OFFLINE_BUILD === 'true';
 const configuredAdMobId = String(process.env.ADMOB_APP_ID || '').trim();
 const useAdMob = !!configuredAdMobId || !releaseBuild;
 const appId = configuredAdMobId || 'ca-app-pub-3940256099942544~3347511713';
 let manifest = fs.readFileSync(manifestPath, 'utf8');
+if (offlineBuild) {
+  manifest = manifest.replace(/^\\s*<uses-permission\\s+android:name=\"android\\.permission\\.INTERNET\"\\s*\\/>\\s*$/gm, '');
+}
 if (!/android:screenOrientation="portrait"/.test(manifest)) {
   manifest = manifest.replace(/<activity\b/, '<activity android:screenOrientation="portrait"');
 }
@@ -47,4 +51,4 @@ if (!Number.isInteger(versionCode) || versionCode < 1 || !/^[0-9]+\.[0-9]+\.[0-9
 buildGradle = buildGradle.replace(/versionCode\s+\d+/, 'versionCode ' + versionCode);
 buildGradle = buildGradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "' + versionName + '"');
 fs.writeFileSync(buildGradlePath, buildGradle);
-console.log('Android build configured; version ' + versionName + ' (' + versionCode + '); native AdMob ' + (useAdMob ? 'enabled' : 'disabled for release') + '.');
+console.log('Android build configured; version ' + versionName + ' (' + versionCode + '); native AdMob ' + (useAdMob ? 'enabled' : 'disabled for release') + '; internet permission ' + (offlineBuild ? 'removed' : 'unchanged') + '.');
