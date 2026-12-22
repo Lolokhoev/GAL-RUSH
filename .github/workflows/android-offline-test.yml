@@ -11,6 +11,7 @@ jobs:
     env:
       GALRUSH_OFFLINE_BUILD: 'true'
       ANDROID_RELEASE_BUILD: 'true'
+      ANDROID_OFFLINE_BUILD: 'true'
       ANDROID_VERSION_NAME: '3.8.0'
       ANDROID_VERSION_CODE: '380'
     steps:
