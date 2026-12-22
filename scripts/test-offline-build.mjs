@@ -12,8 +12,10 @@ test('RuStore build attaches only the game engine, bounded AI and one simple off
   for(const name of ['gal-rush-home-3.0.2.js','gal-rush-season-pass-3.1.0.js','gal-rush-social-3.3.0.js','gal-rush-competitive-3.2.0.js','gal-rush-global-3.6.0.js','gal-rush-expansion.js','gal-rush-backend-config.js','gal-rush-ads.js']) {
     assert.ok(attach.includes(name),'script removal list or exclusion check is missing '+name);
   }
+  assert.ok(attach.includes('const allowedOfflineScripts = new Set(['));
+  assert.ok(attach.includes('allowedOfflineScripts.has(file) ? tag :'));
   const offline = attach.slice(attach.indexOf('const tags = offlineBuild ? ['),attach.indexOf('] : ['));
-  for(const name of ['gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js']) assert.ok(offline.includes(name));
+  for(const name of ['gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-art-patch.js','gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js']) assert.ok(offline.includes(name));
   for(const name of ['social','competitive','season-pass','global-3.6.0','supabase','expansion','ads.js']) assert.ok(!offline.includes(name));
 });
 
@@ -45,14 +47,27 @@ test('AI engine uses one bounded action generation and never simulates recursive
   assert.match(ai,/candidates: 1/);
 });
 
-test('Android RuStore package has the 3.8.0 release identity and no production ad app id', () => {
+test('Android RuStore package has the 3.8.0 release identity, offline permissions and no production ad app id', () => {
   const debug=read('.github/workflows/android-offline-test.yml');
   const release=read('.github/workflows/android-release.yml');
   for(const source of [debug,release]) {
     assert.match(source,/GALRUSH_OFFLINE_BUILD:\s*'true'/);
+    assert.match(source,/ANDROID_OFFLINE_BUILD:\s*'true'/);
     assert.match(source,/ANDROID_VERSION_NAME:\s*'3\.8\.0'/);
     assert.match(source,/ANDROID_VERSION_CODE:\s*'380'/);
+    assert.ok(source.includes('check-android-offline-manifest.mjs'));
   }
+  const android=read('scripts/configure-android.mjs');
+  assert.ok(android.includes('android.permission.INTERNET'));
+  assert.ok(android.includes('android.permission.ACCESS_NETWORK_STATE'));
+  assert.ok(android.includes('tools:node="remove"'));
   assert.match(debug,/gal-rush-3\.8\.0-russia-offline-test-apk/);
   assert.match(release,/gal-rush-3\.8\.0-russia-offline-android-release/);
+});
+
+test('offline privacy policy accurately describes local-only data and no ads or payments', () => {
+  const policy=read('public/privacy-policy-russia-offline.html');
+  for(const token of ['GAL RUSH Russia Offline','не содержит регистрации','не требует подключения к интернету','нет рекламы и платных покупок','храниться во внутреннем хранилище']) {
+    assert.ok(policy.includes(token),'offline privacy statement missing: '+token);
+  }
 });
