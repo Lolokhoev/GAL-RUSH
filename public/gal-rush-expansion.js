@@ -212,7 +212,7 @@ root.addEventListener('change',e=>{
 });
 $('grxClose').addEventListener('click',close);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('open'))close()});
-window.GALRUSH_EXPANSION=Object.freeze({open,close,getState:()=>({owned:[...data.owned],equipped:{...data.equipped},preferences:{...prefs}})});
+window.GALRUSH_EXPANSION=Object.freeze({open,close,refresh:apply,getState:()=>({owned:[...data.owned],equipped:{...data.equipped},preferences:{...prefs}})});
 document.addEventListener('click',e=>{
  if(!prefs.vibration||!('vibrate'in navigator)||!e.target.closest('button'))return;
  const duration=prefs.hapticLevel==='strong'?22:prefs.hapticLevel==='medium'?14:8;
