@@ -100,17 +100,32 @@ window.GALRUSH_SETTINGS=Object.freeze({get:getPreference,set:setPreference,getAl
 function save(){write(KEY,data)}function savePrefs(){write(PREF,prefs)}
 function card(title,value,desc){return '<article class="card"><b>'+title+'</b><div class="value">'+value+'</div><p>'+desc+'</p></article>'}
 function renderOverview(){
- const p=profile(),s=p.stats||{},w=Number(s.wins)||0,m=Number(s.matches)||0;
- return '<div class="section">ТВОЙ GAL RUSH</div><div class="grid">'+card('Баланс',balance()+' GC','Основной игровой кошелёк')+card('Опыт',Number(p.xp)||0,'XP профиля')+card('Победы',w,'Из '+m+' завершённых матчей')+card('Коллекция',data.owned.length+1,'Дополнительные оформления')+'</div><article class="card" style="margin-top:8px"><b>БЫСТРЫЕ ДЕЙСТВИЯ</b><p>Открывай существующие игровые разделы прямо отсюда.</p><div class="actions"><button class="btn primary" data-action="wallet">Заработать монеты</button><button class="btn" data-action="profile">Профиль и достижения</button><button class="btn" data-action="rules">Правила игры</button></div></article>'
+ const p=profile(),s=p.stats||{},w=Number(s.wins)||0,m=Number(s.matches)||0,owned=catalog.filter(i=>data.owned.includes(i.id)).length;
+ const winRate=m?Math.round(w/m*100):0;
+ return '<section class="club-hero"><div class="club-kicker">GAL RUSH · ТВОЯ БАЗА</div><h2>Клуб игрока</h2><p>Прогресс, задания, коллекция и параметры игры — в одном месте.</p><div class="club-badges"><span>◈ '+balance()+' GC</span><span>✦ '+owned+' предметов</span><span>♜ '+(Number(p.xp)||0)+' XP</span></div></section>'+
+ '<div class="section">ТВОЙ ПРОГРЕСС</div><div class="grid">'+card('Матчи',m,'Завершено партий')+card('Победы',w,'Процент побед · '+winRate+'%')+card('Коллекция',owned,'Косметические предметы')+card('Уровень',Math.max(1,Math.floor((Number(p.xp)||0)/100)+1),'Опыт профиля')+'</div>'+
+ '<div class="section">БЫСТРЫЙ ДОСТУП</div><div class="club-actions">'+
+ '<button class="club-action" data-tab="tasks"><span class="club-action-icon blue">▣</span><span><b>Миссии и награды</b><small>Задания дня · задачи недели</small></span><i>›</i></button>'+
+ '<button class="club-action" data-tab="store"><span class="club-action-icon purple">✦</span><span><b>Магазин и коллекция</b><small>Темы · рамки · поле · эффекты</small></span><i>›</i></button>'+
+ '<button class="club-action" data-tab="stats"><span class="club-action-icon green">◷</span><span><b>Статистика</b><small>Матчи · победы · серии</small></span><i>›</i></button>'+
+ '<button class="club-action" data-tab="settings"><span class="club-action-icon amber">⚙</span><span><b>Настройки игры</b><small>Звук · управление · доступность</small></span><i>›</i></button>'+
+ '</div><div class="club-feature-row"><button class="btn primary" data-action="competition">Открыть центр миссий</button><button class="btn" data-action="season">Сезонный пропуск</button></div>'+
+ '<p class="club-footnote">Игровая валюта и косметика пока хранятся на этом устройстве. Реальные покупки отключены.</p>';
 }
 function renderStore(){
  const cats=Object.keys(groups).map(k=>'<button class="cat '+(k===activeCategory?'active':'')+'" data-category="'+k+'">'+groups[k]+'</button>').join('');
- const items=catalog.filter(i=>i.group===activeCategory).map(i=>{
+ const ownedCount=catalog.filter(i=>data.owned.includes(i.id)).length;
+ const visibleItems=catalog.filter(i=>i.group===activeCategory&&(storeFilter==='all'||data.owned.includes(i.id)));
+ const items=visibleItems.map(i=>{
   const own=data.owned.includes(i.id),equipped=data.equipped[i.group]===i.id;
-  const label=equipped?'ИСПОЛЬЗУЕТСЯ':own?'ИСПОЛЬЗОВАТЬ':'◈ '+i.price+' GC';
-  return '<article class="item"><div class="item-icon">'+i.icon+'</div><div class="item-copy"><b>'+i.name+'</b><p>'+i.desc+'</p><small>'+i.rarity+' · '+(own?'В КОЛЛЕКЦИИ':i.price+' GC')+'</small></div><button class="btn '+(own?'':'primary')+'" data-item="'+i.id+'" '+(equipped?'disabled':'')+'>'+label+'</button></article>'
+  const label=equipped?'ИСПОЛЬЗУЕТСЯ':own?'НАДЕТЬ':'◈ '+i.price+' GC';
+  const rarityClass=i.rarity==='Легендарная'?'legendary':i.rarity==='Эпическая'?'epic':'rare';
+  return '<article class="item"><div class="item-icon">'+i.icon+'</div><div class="item-copy"><b>'+i.name+'</b><p>'+i.desc+'</p><small>'+i.rarity+'</small><span class="item-badge '+rarityClass+'">'+(equipped?'АКТИВНО':own?'В КОЛЛЕКЦИИ':'ДОСТУПНО')+'</span></div><button class="btn '+(own?'':'primary')+'" data-item="'+i.id+'" '+(equipped?'disabled':'')+'>'+label+'</button></article>'
  }).join('');
- return '<div class="section">НОВЫЕ КОСМЕТИЧЕСКИЕ ПРЕДМЕТЫ</div><div class="cats">'+cats+'</div>'+items+'<div class="actions"><button class="btn primary" data-action="mainShop">Открыть основной магазин · 45 предметов</button></div><p style="font-size:8px;color:#91b6a7;line-height:1.5">Покупки списывают GAL COINS из основного кошелька. Новые предметы сохраняются на этом устройстве. Серверная синхронизация пока не подключена.</p><article class="card" style="margin-top:12px"><b>ПОКУПКИ ЗА РЕАЛЬНЫЕ ДЕНЬГИ · СКОРО</b><p>Премиум-пропуск, отключение рекламы и поддержка проекта появятся после подключения российского платёжного оператора и проверки платежей. Сейчас оплата отключена — списания денег нет.</p></article>'
+ return '<section class="club-store-hero"><div><b>СОБЕРИ СВОЙ СТИЛЬ</b><small>Предметы меняют оформление, но не влияют на силу игрока.</small></div><strong>◈ '+balance()+' GC</strong></section>'+
+ '<div class="store-filter"><button class="'+(storeFilter==='all'?'active':'')+'" data-store-filter="all">Все предметы <b>'+catalog.length+'</b></button><button class="'+(storeFilter==='owned'?'active':'')+'" data-store-filter="owned">Моя коллекция <b>'+ownedCount+'</b></button></div>'+
+ '<div class="cats">'+cats+'</div>'+ (items||'<article class="card empty-collection"><b>В этой категории пока пусто</b><p>Сыграй ещё партии, получи GAL COINS и пополни коллекцию.</p><button class="btn primary" data-action="wallet">Как получить GC</button></article>')+
+ '<article class="club-coming-soon"><div class="coming-kicker">В РАЗРАБОТКЕ</div><b>Премиум-предметы и наборы</b><p>Покупки за реальные деньги появятся после подключения российского платёжного сервиса. Сейчас оплата отключена, списаний нет.</p><span>СКОРО</span></article>';
 }
 function renderStats(){
  const p=profile(),s=p.stats||{},m=Number(s.matches)||0,w=Number(s.wins)||0;
