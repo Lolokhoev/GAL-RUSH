@@ -41,7 +41,7 @@ if (!/versionCode\s+\d+/.test(buildGradle) || !/versionName\s+["'][^"']+["']/.te
 }
 const versionCode = Number(process.env.ANDROID_VERSION_CODE || 361);
 const versionName = String(process.env.ANDROID_VERSION_NAME || '3.6.1');
-if (!Number.isInteger(versionCode) || versionCode < 1 || !/^\d+\\.\d+\\.\d+$/.test(versionName)) {
+if (!Number.isInteger(versionCode) || versionCode < 1 || !/^[0-9]+\.[0-9]+\.[0-9]+$/.test(versionName)) {
   throw new Error('Invalid Android version metadata supplied through environment.');
 }
 buildGradle = buildGradle.replace(/versionCode\s+\d+/, 'versionCode ' + versionCode);
