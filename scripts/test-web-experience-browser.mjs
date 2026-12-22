@@ -90,7 +90,7 @@ const injected = `<script>
       const saved = JSON.parse(localStorage.getItem('galrush_web_preferences_v1'));
       if (saved.theme !== 'blue' || saved.sound !== false || saved.animations !== false) throw new Error('Settings were not persisted.');
       const race = await startMode('race','hard','infinite');
-      if (race.players[0].x !== 3 || race.players[0].y !== 8 || race.players[1].x !== 5 || race.players[1].y !== 8) throw new Error('Both race players must start side-by-side at the bottom.');
+      if (race.players[0].x !== 3 || race.players[0].y !== 8 || race.players[1].x !== 4 || race.players[1].y !== 8) throw new Error('Both race players must start side-by-side at the bottom.');
       if (!document.getElementById('gwBoard') || document.getElementById('gwBoard').getBoundingClientRect().width < 200) throw new Error('3D board canvas is missing or too small.');
       tapCell(3,7);
       await wait(350);
