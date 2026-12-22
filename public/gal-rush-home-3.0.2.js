@@ -63,7 +63,7 @@
     return '<section class="gr29-home">'+
       '<article class="gr29-progress"><span class="gr29-check">'+(done?'✓':'○')+'</span><div class="gr29-progress-copy"><b>Выиграй 3 партии</b><div class="gr29-progress-track"><i style="width:'+(progress/3*100)+'%"></i></div><small>'+progress+' из 3 побед · прогресс на этом устройстве</small></div><strong class="gr29-progress-state">'+(done?'Готово':'В процессе')+'</strong></article>'+
       '<button class="gr29-fast" type="button" data-act="new"><span class="gr29-fast-ico">ϟ</span><span class="gr29-fast-copy"><b>Быстрая игра</b><small>Против ИИ · сложность перед стартом</small></span><span class="gr29-arrow">›</span></button>'+
-      '<div class="gr29-tiles"><button class="gr29-tile" type="button" data-gr29-online><span class="gr29-tile-ico">◎</span><span><b>Играть онлайн</b><small>Комнаты по коду · приглашения друзей</small></span></button><button class="gr29-tile" type="button" data-act="local"><span class="gr29-tile-ico">♧</span><span><b>Игра с другом</b><small>На одном устройстве</small></span></button></div>'+
+      '<div class="gr29-tiles"><button class="gr29-tile" type="button" data-gr29-online><span class="gr29-tile-ico">◎</span><span><b>Онлайн с другом</b><small>Бета · по приглашению и коду</small></span></button><button class="gr29-tile" type="button" data-act="local"><span class="gr29-tile-ico">♧</span><span><b>Игра с другом</b><small>На одном устройстве</small></span></button></div>'+
       '<div class="gr29-label">ЕЩЁ МОЖНО СЫГРАТЬ</div><div class="gr29-links">'+
       '<button class="gr29-link" type="button" data-act="new"><span class="gr29-link-ico">♟</span><span class="gr29-link-copy"><b>Против ИИ</b><small>Четыре уровня сложности</small></span><span class="gr29-chevron">›</span></button>'+
       '<button class="gr29-link" type="button" data-act="infinite"><span class="gr29-link-ico">∞</span><span class="gr29-link-copy"><b>Тренировка</b><small>Бесконечные барьеры · без наград за матч</small></span><span class="gr29-chevron">›</span></button>'+
@@ -71,7 +71,7 @@
       '<section class="gr29-social"><div class="gr29-social-title">МЫ В СОЦСЕТЯХ · ПОДЕЛИТЬСЯ ИГРОЙ</div><div class="gr29-social-row"><button type="button" data-act="share">IG</button><button type="button" data-act="share">♪</button><button type="button" data-act="share">TG</button><button type="button" data-act="share">YT</button></div></section>'+
       '<div class="gr29-footer"><button type="button" data-act="how">Правила</button><button type="button" data-gr29-help>Помощь</button><button type="button" data-gr29-terms>Условия</button><a href="./privacy-policy.html" target="_blank" rel="noopener">Конфиденциальность</a></div>'+
       '<section class="gr29-faq"><b>Что такое GalRush?</b><p>Пошаговая тактическая игра на поле 9 × 9. Двигай фигуру, ставь барьеры и первым доберись до противоположного края.</p></section>'+
-      '<section class="gr29-faq"><b>СКОРО В GAL RUSH</b><p>Случайный подбор соперника, глобальный рейтинг, сезоны и турниры. Эти режимы появятся после тестирования комнат с друзьями.</p></section>'+
+      '<section class="gr29-faq"><b>СКОРО В GAL RUSH</b><p>Внизу списка: случайный подбор соперника, глобальный рейтинг, сезоны, турниры и покупки за реальные деньги. Сейчас эти функции отключены — кнопок, которые обещают неработающую оплату, нет.</p></section>'+
       '</section>';
   }
   function updateNav(tab) {
@@ -92,6 +92,11 @@
     if(!screen)return;
     const heading=[...screen.querySelectorAll('.g2-row-head')].find(node=>/ДРУГИЕ РАЗДЕЛЫ/i.test(node.textContent));
     const grid=heading?.nextElementSibling;
+    if(!screen.querySelector('[data-grs-shortcut]')){
+      const account=document.createElement('button');account.className='g2-secondary';account.type='button';account.dataset.grsShortcut='1';
+      account.textContent='АККАУНТ · USERNAME · ДРУЗЬЯ';
+      if(grid)grid.prepend(account);else screen.prepend(account);
+    }
     if(!grid)return;
     const quest=grid.querySelector('[data-tab="quests"]');
     if(quest)quest.textContent='ЗАДАНИЯ И ДОСТИЖЕНИЯ';

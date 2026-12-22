@@ -80,7 +80,7 @@ function renderStore(){
   const label=equipped?'ИСПОЛЬЗУЕТСЯ':own?'ИСПОЛЬЗОВАТЬ':'◈ '+i.price+' GC';
   return '<article class="item"><div class="item-icon">'+i.icon+'</div><div class="item-copy"><b>'+i.name+'</b><p>'+i.desc+'</p><small>'+i.rarity+' · '+(own?'В КОЛЛЕКЦИИ':i.price+' GC')+'</small></div><button class="btn '+(own?'':'primary')+'" data-item="'+i.id+'" '+(equipped?'disabled':'')+'>'+label+'</button></article>'
  }).join('');
- return '<div class="section">НОВЫЕ КОСМЕТИЧЕСКИЕ ПРЕДМЕТЫ</div><div class="cats">'+cats+'</div>'+items+'<div class="actions"><button class="btn primary" data-action="mainShop">Открыть основной магазин · 45 предметов</button></div><p style="font-size:8px;color:#91b6a7;line-height:1.5">Покупки списывают GAL COINS из основного кошелька. Новые предметы сохраняются на этом устройстве. Серверная синхронизация пока не подключена.</p>'
+ return '<div class="section">НОВЫЕ КОСМЕТИЧЕСКИЕ ПРЕДМЕТЫ</div><div class="cats">'+cats+'</div>'+items+'<div class="actions"><button class="btn primary" data-action="mainShop">Открыть основной магазин · 45 предметов</button></div><p style="font-size:8px;color:#91b6a7;line-height:1.5">Покупки списывают GAL COINS из основного кошелька. Новые предметы сохраняются на этом устройстве. Серверная синхронизация пока не подключена.</p><article class="card" style="margin-top:12px"><b>ПОКУПКИ ЗА РЕАЛЬНЫЕ ДЕНЬГИ · СКОРО</b><p>Премиум-пропуск, отключение рекламы и поддержка проекта появятся после подключения российского платёжного оператора и проверки платежей. Сейчас оплата отключена — списания денег нет.</p></article>'
 }
 function renderStats(){
  const p=profile(),s=p.stats||{},m=Number(s.matches)||0,w=Number(s.wins)||0;
