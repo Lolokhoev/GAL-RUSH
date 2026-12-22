@@ -48,6 +48,8 @@ const injected = `<script>
       await wait(100);
       click('#grxClose');
       await wait(100);
+      click('#g2-nav [data-tab="home"]');
+      await wait(80);
       const homeTab = nav.querySelector('[data-tab="home"]');
       if (!homeTab.textContent.includes('Home')) throw new Error('English navigation translation did not apply.');
       localeApi.setLocale('ru');
