@@ -164,8 +164,8 @@ if(b.hasAttribute('data-obstacle-choice')){selection.obstacles=b.dataset.obstacl
 if(b.hasAttribute('data-start-game'))beginGame();
 if(b.hasAttribute('data-pref')){settings[b.dataset.pref]=!settings[b.dataset.pref];saveSettings();setTheme()}
 if(b.hasAttribute('data-theme-choice')){settings.theme=b.dataset.themeChoice;saveSettings();setTheme();if(game)drawBoard()}
-if(b.hasAttribute('data-pause')){paused=true;el('[data-pause-modal]').hidden=false}
-if(b.hasAttribute('data-resume')){paused=false;el('[data-pause-modal]').hidden=true}
+if(b.hasAttribute('data-pause')){paused=true;clearTimeout(botTimer);el('[data-pause-modal]').hidden=false}
+if(b.hasAttribute('data-resume')){paused=false;el('[data-pause-modal]').hidden=true;if(game&&game.turn===1)botTimer=setTimeout(botTurn,settings.animations?220:70)}
 if(b.hasAttribute('data-exit-match'))exitMatch();
 if(b.hasAttribute('data-restart'))beginGame();
 if(b.hasAttribute('data-action-mode'))toggleAction(b.dataset.actionMode);
