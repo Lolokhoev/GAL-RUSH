@@ -139,7 +139,7 @@
     root.dataset.gr29Installed='1';root.dataset.version='3.0.2';
     const style=document.createElement('style');style.id='gr-menu-2-9-style';style.textContent=css;document.head.appendChild(style);
     refreshHeader();
-    nav.innerHTML='<button data-tab="home" class="active"><span>⌂</span>Главная</button><button data-tab="rating"><span>🏆</span>Рейтинг</button><button data-tab="profile"><span>♙</span>Профиль</button>';
+    nav.innerHTML='<button data-tab="home" class="active"><span>⌂</span>Главная</button><button type="button" data-grs-open-friends><span>♧</span>Друзья</button><button data-tab="profile"><span>♙</span>Профиль</button>';
     root.addEventListener('click',onClickCapture,true);
     observer=new MutationObserver(patchScreen);observer.observe(screen,{childList:true});
     const modalObserver=new MutationObserver(()=>{
