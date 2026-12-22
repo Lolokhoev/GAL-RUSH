@@ -21,7 +21,8 @@ const tags = [
   '<script src="./gal-rush-competitive-3.2.0.js" defer></script>',
   '<script src="./gal-rush-social-3.3.0.js" defer></script>',
   '<script src="./gal-rush-overlays-3.4.0.js" defer></script>',
-  '<script src="./gal-rush-ui-3.5.0.js" defer></script>'
+  '<script src="./gal-rush-ui-3.5.0.js" defer></script>',
+  '<script src="./gal-rush-global-3.6.0.js" defer></script>'
 ];
 const missing = tags.filter(tag => !html.includes(tag));
 if (missing.length) {
@@ -36,4 +37,4 @@ if (html.includes('gal-rush-main-menu.js') || html.includes('gal-rush-home-3.0.j
   throw new Error('An obsolete GAL RUSH home-menu script remains in index.html.');
 }
 writeFileSync(htmlPath, html, 'utf8');
-console.log('Attached GAL RUSH 3.3.0 gameplay, social, friends and online-room modules.');
+console.log('Attached GAL RUSH gameplay, social, compact UI, localization and mode picker modules (3.6.0).');

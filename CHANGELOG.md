@@ -2,6 +2,30 @@
 
 All notable changes to GAL RUSH are documented here.
 
+## [3.6.0] - 2026-12-22
+
+### Added
+- Added a compact mode picker for the available modes: AI match, local two-player and free practice.
+- Added a direct home-screen entry to match replay history.
+- Added an in-match tactical hint control that uses the existing legal-action evaluator.
+- Added a language selector with 12 interface locales: Russian, English, Spanish, Italian, German, French, Simplified Chinese, Kazakh, Portuguese, Japanese, Korean and Indonesian.
+- Added a browser regression test for mobile navigation layout, language selection, mode launching, replay access and tactical hints.
+
+### Changed
+- Reduced the height and typography of the home dashboard and cards for mobile screens.
+- Forced the four bottom-navigation items into a single horizontal row with safe-area spacing.
+- Removed the duplicate "ready to play" indicator from the home greeting while keeping the brand status.
+- Moved replay access directly beneath the weekly progress panel.
+- The mode picker clearly separates available modes from upcoming variants.
+
+### Compatibility and scope
+- AI match, local two-player and free practice use existing game-engine APIs.
+- The reference game's Corner and Center modes are displayed as planned features only; their distinct victory conditions are not implemented in this release.
+- Hint feedback points to a recommended legal action; it does not automatically move the player.
+- The localization layer covers common navigation, home dashboard, Club settings, key social labels and the mode picker. Some long-form text and deep dialogs may remain in Russian until their translations are added.
+- Friend-room networking remains beta; public matchmaking, ranked online play and tournaments are not enabled.
+- Real-money in-app purchases remain disabled. Cosmetic items purchased with local GC are unchanged.
+
 ## [3.5.0] - 2026-12-22
 
 ### Added

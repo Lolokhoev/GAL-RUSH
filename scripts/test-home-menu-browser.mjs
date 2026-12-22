@@ -53,8 +53,9 @@ const injected = `<script>
       click('#g2-nav [data-tab="home"]'); await wait(100);
       if (!home.querySelector('.gr29-home')) throw new Error('Home did not return after switching tabs.');
       click('#g2-screen .gr29-fast'); await wait(100);
-      if (!root.querySelector('#g2-modal.open') || !root.querySelector('#g2-modal').textContent.includes('Матч против ИИ')) throw new Error('Quick game did not open match setup.');
-      const state = {passed:errors.length===0,nav,homeCards:home.querySelectorAll('.gr29-link').length,header:root.querySelector('.gr29-brand')?.textContent.trim(),errors};
+      const modePicker=document.getElementById('gr36ModeModal');
+      if(!modePicker||!modePicker.querySelector('[data-gr36-start="ai"]')||!modePicker.querySelector('[data-gr36-start="local"]')||!modePicker.querySelector('[data-gr36-start="practice"]'))throw new Error('Quick game did not open the mode picker with the supported modes.');
+      const state = {passed:errors.length===0,nav,homeCards:home.querySelectorAll('.gr29-link').length,header:root.querySelector('.gr29-brand')?.textContent.trim(),modePicker:true,errors};
       report(state);
     } catch (error) {
       report({passed:false,error:String(error && error.stack || error),errors});
@@ -87,7 +88,7 @@ try {
   const dom=result.stdout||'';
   const state=dom.match(/data-gr-e2e-home-state="([^"]*)"/)?.[1]||'not reported';
   if(!dom.includes('data-gr-e2e-home="passed"'))throw new Error('Home-menu browser test failed. State: '+state+'\n'+(result.stderr||''));
-  console.log('GAL RUSH 3.4.0 home, friends and profile account navigation browser test passed. '+state);
+  console.log('GAL RUSH 3.6.0 home, friends, profile and mode picker browser test passed. '+state);
 } finally {
   preview.kill('SIGTERM');
   try { unlinkSync(e2ePath); } catch {}

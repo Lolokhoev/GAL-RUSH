@@ -609,7 +609,7 @@
       getAiPersonality:()=>aiPersonality,
       setAiPersonality,
       getEntitlements:()=>({...entitlements}),
-      open:()=>open('today')
+      open:(tab='today')=>open(tab)
     };
     window.GALRUSH_PURCHASES={
       has:key=>!!entitlements[key],
