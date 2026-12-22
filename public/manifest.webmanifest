@@ -1,13 +1,13 @@
 {
   "name": "GAL RUSH — Tactical Board Game",
   "short_name": "GAL RUSH",
-  "description": "Пошаговая тактическая игра против ИИ и вдвоём на одном устройстве. Публичный онлайн и облачные аккаунты пока не подключены.",
+  "description": "Пошаговая тактическая игра против ИИ, вдвоём на одном устройстве и в beta-комнатах с друзьями. Публичный подбор соперников и турниры пока в разработке.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f6f8fc",
-  "theme_color": "#1d63ed",
+  "theme_color": "#2869e8",
   "icons": [
     {
       "src": "./icons/icon.svg",
