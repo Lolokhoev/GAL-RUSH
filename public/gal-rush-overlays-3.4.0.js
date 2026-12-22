@@ -26,9 +26,9 @@ function promote(){
  if(active.length){
    root.classList.add('gr-modal-host');
    for(const node of active){
-     if(getComputedStyle(node).position==='static')node.style.setProperty('position','fixed','important');
-     node.style.setProperty('z-index','2147483600','important');
-     node.style.setProperty('isolation','isolate','important');
+     if(getComputedStyle(node).position==='static'&&node.style.getPropertyValue('position')!=='fixed')node.style.setProperty('position','fixed','important');
+     if(node.style.getPropertyValue('z-index')!=='2147483600'||node.style.getPropertyPriority('z-index')!=='important')node.style.setProperty('z-index','2147483600','important');
+     if(node.style.getPropertyValue('isolation')!=='isolate'||node.style.getPropertyPriority('isolation')!=='important')node.style.setProperty('isolation','isolate','important');
    }
    return true;
  }
