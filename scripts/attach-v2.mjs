@@ -100,7 +100,8 @@ const tags = offlineBuild ? [
   '<script src="./gal-rush-overlays-3.4.0.js" defer></script>',
   '<script src="./gal-rush-ui-3.5.0.js" defer></script>',
   '<script src="./gal-rush-global-3.6.0.js" defer></script>',
-  '<script src="./gal-rush-duel-layout.js" defer></script>'
+  '<script src="./gal-rush-duel-layout.js" defer></script>',
+  '<script src="./gal-rush-web-experience.js" defer></script>'
 ];
 
 const missing = tags.filter(tag => !html.includes(tag));
