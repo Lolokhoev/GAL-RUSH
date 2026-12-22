@@ -92,13 +92,14 @@
     if(!screen)return;
     const heading=[...screen.querySelectorAll('.g2-row-head')].find(node=>/ДРУГИЕ РАЗДЕЛЫ/i.test(node.textContent));
     const grid=heading?.nextElementSibling;
+    if(!screen.querySelector('[data-grs-shortcut]')){
+      const account=document.createElement('button');account.className='g2-secondary';account.type='button';account.dataset.grsShortcut='1';
+      account.textContent='АККАУНТ · USERNAME · ДРУЗЬЯ';
+      if(grid)grid.prepend(account);else screen.prepend(account);
+    }
     if(!grid)return;
     const quest=grid.querySelector('[data-tab="quests"]');
     if(quest)quest.textContent='ЗАДАНИЯ И ДОСТИЖЕНИЯ';
-    if(!grid.querySelector('[data-grs-shortcut]')){
-      const account=document.createElement('button');account.className='g2-secondary';account.type='button';account.dataset.grsShortcut='1';
-      account.textContent='АККАУНТ · USERNAME · ДРУЗЬЯ';grid.prepend(account);
-    }
     if(!grid.querySelector('[data-tab="settings"]')){
       const button=document.createElement('button');button.className='g2-secondary';button.dataset.tab='settings';button.textContent='НАСТРОЙКИ';grid.appendChild(button);
     }
