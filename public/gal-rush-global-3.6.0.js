@@ -630,8 +630,10 @@ function openModePicker() {
       if (mode === 'ai') started = !!api?.startMatch?.('cpu',difficulty,false);
       else if (mode === 'local') started = !!api?.startMatch?.('local','normal',false);
       else if (mode === 'practice') started = !!api?.startMatch?.('cpu',difficulty,true);
-      if (started) closeModePicker();
-      else notify('Не удалось запустить режим. Обнови страницу и попробуй снова.');
+      if (started) {
+        document.getElementById('grV2')?.classList.add('match');
+        closeModePicker();
+      } else notify('Не удалось запустить режим. Обнови страницу и попробуй снова.');
       return;
     }
     if (event.target.closest('[data-gr36-replays]')) { closeModePicker(); openReplayHistory(); }
