@@ -13,7 +13,7 @@ const indexPath = fileURLToPath(new URL('../dist-gamemonetize/index.html', impor
 let html = readFileSync(indexPath, 'utf8');
 if (!html.includes('gal-rush-home-3.0.2.js') || !html.includes('gal-rush-season-pass-3.1.0.js') || !html.includes('gal-rush-competitive-3.2.0.js') || !html.includes('gal-rush-social-3.3.0.js') || !html.includes('gal-rush-overlays-3.4.0.js') || !html.includes('gal-rush-ui-3.5.0.js') || !html.includes('gal-rush-global-3.6.0.js') || !html.includes('gal-rush-backend-config.js')) throw new Error('The GameMonetize package is missing the 3.6.0 global UI module.');
 if (html.includes('gal-rush-main-menu.js')) throw new Error('The obsolete dark menu is still referenced by index.html.');
-if (!html.includes('GAL RUSH — Tactical Strategy · v3.6.0')) throw new Error('The GameMonetize package is missing the 3.6.0 release title.');
+if (!html.includes('GAL RUSH — Tactical Strategy · v3.6.1')) throw new Error('The GameMonetize package is missing the 3.6.1 release title.');
 
 const serviceWorkerRegistration = "if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}";
 if (!html.includes(serviceWorkerRegistration)) throw new Error('Expected Service Worker registration hook was not found in the GameMonetize HTML.');
@@ -43,4 +43,4 @@ if (!html.includes('</body>')) throw new Error('The built index.html has no clos
 html = html.replace('</body>', cleanup + '\n</body>');
 writeFileSync(indexPath, html, 'utf8');
 rmSync(fileURLToPath(new URL('../dist-gamemonetize/sw.js', import.meta.url)), { force: true });
-console.log('Prepared GameMonetize-only package: GAL RUSH 3.6.0, compact four-tab navigation, 12-language UI, mode picker, social rooms and competitive hub, 30-tier pass, no old overlay and no service-worker cache.');
+console.log('Prepared GameMonetize-only package: GAL RUSH 3.6.1, compact four-tab navigation, 12-language UI, mode picker, social rooms and competitive hub, 30-tier pass, no old overlay and no service-worker cache.');
