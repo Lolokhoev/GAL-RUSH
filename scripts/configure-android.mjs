@@ -47,6 +47,113 @@ if (useAdMob) {
   strings = strings.replace(/\s*<string name="admob_app_id">[\s\S]*?<\/string>/g, '');
 }
 fs.writeFileSync(stringsPath, strings);
+
+
+const valuesDir = path.join(root, 'res/values');
+fs.mkdirSync(valuesDir, { recursive: true });
+const splashColor = '#071A31';
+const colorsPath = path.join(valuesDir, 'colors.xml');
+let colors = fs.existsSync(colorsPath)
+  ? fs.readFileSync(colorsPath, 'utf8')
+  : '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n';
+const splashColorPattern = /<color\s+name="gal_rush_splash_background">[\s\S]*?<\/color>/;
+const splashColorXml = '<color name="gal_rush_splash_background">' + splashColor + '</color>';
+if (splashColorPattern.test(colors)) {
+  colors = colors.replace(splashColorPattern, splashColorXml);
+} else {
+  colors = colors.replace('</resources>', '    ' + splashColorXml + '\n</resources>');
+}
+if (!colors.includes('</resources>')) {
+  throw new Error('Android colors.xml is malformed; missing </resources>.');
+}
+fs.writeFileSync(colorsPath, colors);
+
+const stylesPath = path.join(valuesDir, 'styles.xml');
+if (!fs.existsSync(stylesPath)) {
+  throw new Error('Android styles.xml was not generated.');
+}
+let styles = fs.readFileSync(stylesPath, 'utf8');
+const setStyleItems = (source, styleName, items) => {
+  const pattern = new RegExp('(<style name="' + styleName + '"[^>]*>)([\\s\\S]*?)(</style>)');
+  const match = source.match(pattern);
+  if (!match) throw new Error('Android theme was not found: ' + styleName);
+  let body = match[2];
+  for (const [name, value] of Object.entries(items)) {
+    const itemPattern = new RegExp('<item name="' + name + '">[\\s\\S]*?</item>');
+    const item = '        <item name="' + name + '">' + value + '</item>';
+    if (itemPattern.test(body)) body = body.replace(itemPattern, item);
+    else body += '\n' + item;
+  }
+  return source.replace(match[0], match[1] + body + '\n    ' + match[3]);
+};
+styles = setStyleItems(styles, 'AppTheme.NoActionBar', {
+  'android:background': '@color/gal_rush_splash_background',
+  'android:windowBackground': '@color/gal_rush_splash_background'
+});
+styles = setStyleItems(styles, 'AppTheme.NoActionBarLaunch', {
+  'android:background': '@color/gal_rush_splash_background',
+  'android:windowBackground': '@color/gal_rush_splash_background',
+  'windowSplashScreenBackground': '@color/gal_rush_splash_background',
+  'windowSplashScreenIconBackgroundColor': '@color/gal_rush_splash_background',
+  'postSplashScreenTheme': '@style/AppTheme.NoActionBar'
+});
+fs.writeFileSync(stylesPath, styles);
+
+const javaRoot = path.join(root, 'java');
+const findMainActivities = directory => {
+  if (!fs.existsSync(directory)) return [];
+  const found = [];
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) found.push(...findMainActivities(fullPath));
+    else if (entry.isFile() && entry.name === 'MainActivity.java') found.push(fullPath);
+  }
+  return found;
+};
+const mainActivities = findMainActivities(javaRoot);
+if (mainActivities.length !== 1) {
+  throw new Error('Expected exactly one Android MainActivity.java, found ' + mainActivities.length + '.');
+}
+const mainActivityPath = mainActivities[0];
+let mainActivity = fs.readFileSync(mainActivityPath, 'utf8');
+if (!mainActivity.includes('import android.graphics.Color;')) {
+  if (mainActivity.includes('import android.os.Bundle;')) {
+    mainActivity = mainActivity.replace(
+      'import android.os.Bundle;',
+      'import android.os.Bundle;\nimport android.graphics.Color;'
+    );
+  } else {
+    mainActivity = mainActivity.replace(
+      /^(package [^\n]+;\s*)/m,
+      '$1\nimport android.graphics.Color;\n'
+    );
+  }
+}
+if (!mainActivity.includes('GAL_RUSH_BOOT_BACKGROUND')) {
+  const startupBackground = [
+    '        // GAL_RUSH_BOOT_BACKGROUND: prevent the default white WebView frame.',
+    '        getWindow().setBackgroundDrawableResource(R.color.gal_rush_splash_background);',
+    '        if (getBridge() != null && getBridge().getWebView() != null) {',
+    '            getBridge().getWebView().setBackgroundColor(Color.rgb(7, 26, 49));',
+    '        }'
+  ].join('\n');
+  if (mainActivity.includes('EdgeToEdge.enable(this);')) {
+    mainActivity = mainActivity.replace(
+      'EdgeToEdge.enable(this);',
+      'EdgeToEdge.enable(this);\n\n' + startupBackground
+    );
+  } else if (mainActivity.includes('super.onCreate(savedInstanceState);')) {
+    mainActivity = mainActivity.replace(
+      'super.onCreate(savedInstanceState);',
+      'super.onCreate(savedInstanceState);\n\n' + startupBackground
+    );
+  } else {
+    throw new Error('Could not find a safe insertion point in MainActivity.onCreate().');
+  }
+}
+fs.writeFileSync(mainActivityPath, mainActivity);
+console.log('Android launch background configured: #071A31 for system splash, activity window and WebView.');
+
 if (!fs.existsSync(buildGradlePath)) {
   throw new Error('Android app/build.gradle was not generated.');
 }
