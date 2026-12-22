@@ -147,6 +147,7 @@ function renderSettings(){
  const snd=window.GALRUSH_EXTENSION_API?.getSoundEnabled?.();
  if(typeof snd==='boolean')prefs.sound=snd;
  return '<section class="club-settings-hero"><b>Настрой GAL RUSH под себя</b><p>Изменения сохраняются на этом устройстве сразу после переключения.</p></section>'+
+ '<div id="galRushLocaleRow" class="setting select-setting"><span class="setting-copy"><b>Язык интерфейса</b><small>Выбери язык интерфейса.</small></span><select id="galRushLocale" class="select" aria-label="Язык интерфейса"></select></div>'+
  '<div class="section">ЗВУК И ОТКЛИК</div>'+
  setting('sound','Звуки игры','Звуки ходов, барьеров и завершения партии.')+
  setting('vibration','Виброотклик','Короткий отклик при нажатии, если устройство поддерживает вибрацию.')+
