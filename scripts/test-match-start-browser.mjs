@@ -26,12 +26,17 @@ const injected = `<script>
       if (!quick) throw new Error('Quick Game button is missing.');
       quick.click();
       await wait(120);
-      const modal = root.querySelector('#g2-modal.open');
-      if (!modal || !modal.textContent.includes('Матч против ИИ')) throw new Error('Quick Game did not open CPU match setup.');
+      const modePicker = document.getElementById('gr36ModeModal');
+      if (!modePicker) throw new Error('Quick Game did not open the GAL RUSH 3.6 mode picker.');
+      const difficultyPicker = document.getElementById('gr36Difficulty');
+      if (!difficultyPicker) throw new Error('AI difficulty selector is missing from the mode picker.');
+      difficultyPicker.value = 'expert';
+      modePicker.querySelector('[data-gr36-start="ai"]')?.click();
+      await wait(180);
       const api = window.GALRUSH_EXTENSION_API;
       if (typeof api?.startMatch !== 'function') throw new Error('Game runtime start API is missing.');
-      const started = api.startMatch('cpu', 'expert') === true;
-      await wait(180);
+      const modeState = api.getMatchState();
+      const started = modeState?.state === 'playing' && modeState?.mode === 'cpu' && modeState?.roundDifficulty === 'expert';
       const runtime = api.getMatchState();
       const board = document.getElementById('boardWrap');
       const social = window.GALRUSH_SOCIAL;
@@ -112,9 +117,9 @@ try {
   const dom = result.stdout || '';
   const state = dom.match(/data-gr-e2e-state="([^"]*)"/)?.[1] || 'not reported';
   if (!dom.includes('data-gr-e2e-start="passed"')) {
-    throw new Error('GAL RUSH 3.4.0 modal/match/result/reaction browser test failed in Chrome. State: ' + state + '\\n' + (result.stderr || ''));
+    throw new Error('GAL RUSH 3.6.0 mode-picker/match/result/reaction browser test failed in Chrome. State: ' + state + '\\n' + (result.stderr || ''));
   }
-  console.log('Browser E2E passed: light menu → Quick Game → expert match → 13 reactions → modal stack → result overlay hide/restore.');
+  console.log('Browser E2E passed: light menu → mode picker → expert match → 13 reactions → modal stack → result overlay hide/restore.');
   console.log('Runtime state: ' + state);
 } finally {
   preview.kill('SIGTERM');
