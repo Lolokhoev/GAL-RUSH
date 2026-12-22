@@ -170,7 +170,7 @@ function render(){
 }
 function open(tab){
  activeTab=['overview','tasks','store','stats','settings'].includes(tab)?tab:'overview';
- root.classList.add('open');render();$('.content',root).scrollTop=0;document.dispatchEvent(new CustomEvent('galrush:club-open',{detail:{tab:activeTab}}));$('grxClose')?.focus();
+ root.classList.add('open');render();$('grxContent').scrollTop=0;document.dispatchEvent(new CustomEvent('galrush:club-open',{detail:{tab:activeTab}}));$('grxClose')?.focus();
 }
 function close(){
  if(!root.classList.contains('open'))return;
