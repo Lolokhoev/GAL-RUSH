@@ -39,6 +39,8 @@ jobs:
         run: npx cap add android
       - name: Configure app ID and version
         run: node scripts/configure-android.mjs
+      - name: Verify native launch screen has no white startup frame
+        run: node scripts/test-android-launch-screen.mjs
       - name: Apply GAL RUSH launcher icon
         run: |
           python3 -m pip install --quiet pillow cairosvg
