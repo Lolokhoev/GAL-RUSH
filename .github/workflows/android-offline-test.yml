@@ -32,6 +32,13 @@ jobs:
         run: npm run validate
       - name: Build offline web assets
         run: npm run build
+      - name: Set up headless Chrome
+        uses: browser-actions/setup-chrome@v1
+        id: setup-chrome
+      - name: Test minimal offline UI and all game modes
+        run: node scripts/test-offline-menu-browser.mjs
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
       - name: Generate Android project
         run: npx cap add android
       - name: Configure offline app version and disable production ad placeholder
