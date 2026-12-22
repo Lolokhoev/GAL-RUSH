@@ -18,13 +18,29 @@ const injected = `<script>
       if (document.getElementById('grMainMenu')) throw new Error('Obsolete dark menu overlay is still attached.');
       if (!root || !root.querySelector('.gr29-home')) throw new Error('GAL RUSH 2.9 home screen was not installed.');
       const nav = [...root.querySelectorAll('#g2-nav button')].map(button => button.textContent.trim());
-      if (nav.length !== 3 || !nav[0].includes('Главная') || !nav[1].includes('Друзья') || !nav[2].includes('Профиль')) throw new Error('Bottom navigation is not reduced to Home/Friends/Profile: '+JSON.stringify(nav));
+      if (nav.length !== 4 || !nav[0].includes('Главная') || !nav[1].includes('Друзья') || !nav[2].includes('Клуб') || !nav[3].includes('Профиль')) throw new Error('Bottom navigation is not Home/Friends/Club/Profile: '+JSON.stringify(nav));
       const home = root.querySelector('#g2-screen');
       if (home.querySelector('[data-tab="quests"], [data-tab="inventory"], [data-tab="shop"], [data-act="settings"]')) throw new Error('Shop, quests, inventory or settings leaked into the home screen.');
       click('#g2-nav [data-grs-open-friends]'); await wait(100);
       const socialModal=document.getElementById('grsModal');
       if (!socialModal?.classList.contains('open') || !socialModal.textContent.includes('АККАУНТ GAL RUSH')) throw new Error('Friends tab did not open the social account panel.');
       socialModal.querySelector('[data-grs-close]')?.click(); await wait(100);
+      click('#g2-nav [data-grx-open-club]'); await wait(120);
+      const club=document.getElementById('grxHub');
+      if(!club?.classList.contains('open')||!club.textContent.includes('Клуб игрока'))throw new Error('Club navigation did not open the Club dashboard.');
+      click('#grxHub [data-tab="settings"]'); await wait(80);
+      for(const key of ['sound','vibration','reducedMotion','highContrast','largeControls','compactUI','showCoordinates','confirmExit']) {
+        if(!club.querySelector('[data-pref="'+key+'"]'))throw new Error('Club settings are missing '+key+'.');
+      }
+      const compact=club.querySelector('[data-pref="compactUI"]');
+      compact.click();await wait(50);
+      if(!document.body.classList.contains('grx-compact-ui'))throw new Error('Compact UI preference did not apply.');
+      compact.click();await wait(50);
+      if(document.body.classList.contains('grx-compact-ui'))throw new Error('Compact UI preference did not restore.');
+      click('#grxHub [data-tab="store"]'); await wait(80);
+      if(!club.querySelector('[data-store-filter="all"]')||!club.querySelector('[data-store-filter="owned"]'))throw new Error('Store collection filters are missing.');
+      click('#grxClose');await wait(100);
+      if(club.classList.contains('open'))throw new Error('Club did not close.');
       click('#g2-nav [data-tab="profile"]'); await wait(100);
       if (!home.textContent.includes('ТВОЙ ИГРОВОЙ ПРОФИЛЬ') || !home.querySelector('[data-tab="settings"]') || !home.querySelector('[data-tab="shop"]') || !home.querySelector('[data-tab="inventory"]') || !home.querySelector('[data-tab="quests"]')) throw new Error('Profile section is missing its store, settings, inventory or achievements links.');
       const accountEntry=home.querySelector('[data-grs-shortcut]');
