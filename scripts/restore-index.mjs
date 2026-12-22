@@ -63,7 +63,7 @@ const matchResultHook = 'grantMatchCoins(who);updateTurnUI();if(gameMode';
 if (!fixedHtml.includes(matchResultHook)) throw new Error('Match result recording hook was not found.');
 fixedHtml = fixedHtml.replace(
   matchResultHook,
-  "grantMatchCoins(who);updateTurnUI();window.GALRUSH_COMPETITIVE?.recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty,endless:infiniteWallsMode});window.GALRUSH_SOCIAL?.finishMatch?.(who);window.GALRUSH_UI?.showVictory?.(who);if(gameMode!=='local')setTimeout(()=>window.GALRUSH_ADS?.showAdBreak?.(),1700);if(gameMode"
+  "grantMatchCoins(who);updateTurnUI();window.GALRUSH_COMPETITIVE?.recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty,endless:infiniteWallsMode});window.GALRUSH_SOCIAL?.finishMatch?.(who);window.GALRUSH_UI?.showVictory?.(who);window.GALRUSH_SOCIAL?.fixResultLayer?.();if(gameMode!=='local')setTimeout(()=>window.GALRUSH_ADS?.showAdBreak?.(),1700);if(gameMode"
 );
 
 
