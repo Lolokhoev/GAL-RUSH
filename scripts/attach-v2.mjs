@@ -56,8 +56,8 @@ if (offlineBuild) {
     'gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-art-patch.js',
     'gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js'
   ]);
-  html = html.replace(/<script\\b[^>]*src=["']([^"']+)["'][^>]*><\\/script>/gi, (tag, src) => {
   html = html.replace(/<script\b[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi, (tag, src) => {
+    const file = String(src).split('/').pop().split('?')[0];
     return allowedOfflineScripts.has(file) ? tag : '';
   });
   // Keep the entire main game-runtime inline script intact.
