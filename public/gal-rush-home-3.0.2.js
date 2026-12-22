@@ -145,7 +145,7 @@
     root=$('#grV2');if(!root)return false;
     screen=$('#g2-screen',root);nav=$('#g2-nav',root);if(!screen||!nav)return false;
     if(root.dataset.gr29Installed)return true;
-    root.dataset.gr29Installed='1';root.dataset.version='3.0.2';
+    root.dataset.gr29Installed='1';root.dataset.version='3.5.0';
     const style=document.createElement('style');style.id='gr-menu-2-9-style';style.textContent=css;document.head.appendChild(style);
     refreshHeader();
     nav.innerHTML='<button data-tab="home" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Главная</span></button><button data-tab="friends" type="button" data-grs-open-friends><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.2 2.4-5 6-5s5.5 1.8 6 5"/><path d="M16 5.3a3 3 0 0 1 0 5.8M18 15c1.8.6 2.8 2.1 3 4"/></svg><span>Друзья</span></button><button data-tab="club" type="button" data-grx-open-club><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 12h5M8 15h7"/></svg><span>Клуб</span></button><button data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6"/></svg><span>Профиль</span></button>';
