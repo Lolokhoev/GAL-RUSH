@@ -28,7 +28,8 @@ test('the light home menu attaches to the V2 game shell only', () => {
   assert.ok(menu.includes("root=$('#grV2')"));
   assert.ok(menu.includes("root.dataset.version='3.0.2'"));
   assert.ok(menu.includes("nav.innerHTML='<button data-tab=\"home\""));
-  assert.ok(menu.includes("data-tab=\"rating\""));
+  assert.ok(menu.includes("data-grs-open-friends"));
+  assert.equal(menu.includes('data-tab="rating"'), false);
   assert.ok(menu.includes("data-tab=\"profile\""));
   assert.ok(menu.includes('new MutationObserver(patchScreen)'));
   assert.equal(menu.includes('grMainMenu'), false);
@@ -39,8 +40,10 @@ test('the home screen exposes quick game, local play and explicit online status'
   assert.ok(menu.includes('data-act="local"'));
   assert.ok(menu.includes('data-act="infinite"'));
   assert.ok(menu.includes('data-act="how"'));
-  assert.ok(menu.includes('Онлайн-режим ещё не подключён'));
-  assert.ok(menu.includes('Публичный поиск соперников и комнаты по коду пока не работают.'));
+  assert.ok(menu.includes('Комнаты по коду · приглашения друзей'));
+  assert.ok(menu.includes("window.GALRUSH_SOCIAL?.open?.('rooms')"));
+  assert.ok(menu.includes('СКОРО В GAL RUSH'));
+  assert.ok(menu.includes('Случайный подбор соперника, глобальный рейтинг, сезоны и турниры'));
 });
 
 test('the runtime bridge starts supported CPU and local matches and resets the board', () => {
