@@ -21,7 +21,7 @@ test('the setup wizard presents the three requested playable modes in sequence',
   assert.ok(app.includes('НАСТРОЙКА ПАРТИИ · ШАГ '));
   assert.ok(app.includes('data-next'));
   assert.ok(app.includes('data-start-game'));
-  assert.ok(app.includes("player:{x:3,y:8},bot:{x:5,y:8}"));
+  assert.ok(app.includes("player:{x:3,y:8},bot:{x:4,y:8}"));
   assert.ok(app.includes("player:{x:4,y:8},bot:{x:4,y:0}"));
   assert.ok(app.includes("if(game.mode==='center')return p.x===4&&p.y===4"));
   assert.ok(app.includes("if(game.mode==='race')return p.y===0"));
