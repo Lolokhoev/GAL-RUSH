@@ -15,6 +15,13 @@ const useAdMob = !!configuredAdMobId || !releaseBuild;
 const appId = configuredAdMobId || 'ca-app-pub-3940256099942544~3347511713';
 let manifest = fs.readFileSync(manifestPath, 'utf8');
 if (offlineBuild) {
+  // Remove declarations inherited from the template before adding manifest-merger
+  // removal markers for transitive Android libraries.
+  for (const permission of ['android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE']) {
+    const escaped = permission.replace(/[.*+?^${}()|[\]\\]/g, '\\if (offlineBuild) {
+  // Remove internet/network permissions even if a transitive Android SDK declares them.');
+    manifest = manifest.replace(new RegExp('<uses-permission\\\\b(?=[^>]*android:name=["\\\\']' + escaped + '["\\\\'])[^>]*/?>\\\\s*', 'g'), '');
+  }
   // Remove internet/network permissions even if a transitive Android SDK declares them.
   if (!manifest.includes('xmlns:tools=')) {
     manifest = manifest.replace(/<manifest\b/, '<manifest xmlns:tools="http://schemas.android.com/tools"');
