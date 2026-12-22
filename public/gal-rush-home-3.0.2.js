@@ -97,6 +97,10 @@
     const grid=heading?.nextElementSibling;
     if(heading)heading.remove();
     if(grid)grid.remove();
+    for(const node of [...screen.querySelectorAll('button,a,[data-tab]')]){
+      const label=(node.textContent||'').trim().toUpperCase();
+      if(node.matches('[data-tab="shop"],[data-tab="quests"],[data-tab="inventory"],[data-tab="settings"]')||label==='ОТКРЫТЬ МАГАЗИН'||label==='МАГАЗИН')node.remove();
+    }
     if(!screen.querySelector('[data-grs-shortcut]')){
       const account=document.createElement('button');
       account.className='gr29-account-shortcut';account.type='button';account.dataset.grsShortcut='1';
