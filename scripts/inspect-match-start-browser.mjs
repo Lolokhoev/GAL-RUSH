@@ -18,6 +18,27 @@ const injected = `<script>
       await wait(300);
       const v2 = window.GALRUSH_V2_API;
       const ext = window.GALRUSH_EXTENSION_API;
+      const ancestry = selector => {
+        let node=document.querySelector(selector),items=[];
+        while(node&&items.length<8){const r=node.getBoundingClientRect(),s=getComputedStyle(node);items.push({
+          tag:node.tagName.toLowerCase(),id:node.id,cls:String(node.className&&(node.className.baseVal||node.className)||'').slice(0,100),
+          x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),
+          display:s.display,position:s.position,overflow:s.overflow,flex:s.flex
+        });node=node.parentElement;}
+        return items;
+      };
+      const ancestryReport={board:ancestry('#g2-board'),boardArea:ancestry('.g2-board-area'),boardWrap:ancestry('#boardWrap'),controls:ancestry('.g2-controls'),screen:ancestry('#g2-screen')};
+
+      const screen=root&&root.querySelector('#g2-screen');
+      const metric=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{
+        tag:el.tagName.toLowerCase(),id:el.id,cls:String(el.className&&(el.className.baseVal||el.className)||'').slice(0,100),
+        x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),bottom:Math.round(r.bottom),
+        display:s.display,position:s.position,top:s.top,bottomCss:s.bottom,margin:s.margin,padding:s.padding,
+        gap:s.gap,flex:s.flex,overflow:s.overflow,text:(el.innerText||el.textContent||'').trim().slice(0,90)
+      }};
+      const screenChildren=screen?[...screen.children].map(metric):[];
+      const visibleNodes=screen?[...screen.querySelectorAll('*')].filter(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&(el.id||el.children.length===0)}).slice(0,100).map(metric):[];
+      const layoutBoxes=['html','body','#grV2','#grV2 .g2-app','#g2-screen','#g2-board','#boardWrap','#g2-hint','#g2-modal'].map(sel=>{const el=document.querySelector(sel);return el?{selector:sel,...metric(el)}:null;}).filter(Boolean);
       const summarize = selector => Array.from(document.querySelectorAll(selector)).slice(0,30).map(el=>({
         id:el.id, cls:String(el.className && (el.className.baseVal || el.className) || '').slice(0,100),
         display:getComputedStyle(el).display, visibility:getComputedStyle(el).visibility,
@@ -25,6 +46,8 @@ const injected = `<script>
         text:(el.innerText||el.textContent||'').trim().slice(0,90)
       }));
       report({
+        viewport:{innerWidth,innerHeight,clientWidth:document.documentElement.clientWidth,clientHeight:document.documentElement.clientHeight},
+        layoutBoxes,screenChildren,visibleNodes,ancestryReport,
         v2Keys:v2?Object.keys(v2):null,
         v2State:typeof (v2 && v2.getState)==='function'?v2.getState():null,
         v2MatchState:typeof (v2 && v2.getMatchState)==='function'?v2.getMatchState():null,

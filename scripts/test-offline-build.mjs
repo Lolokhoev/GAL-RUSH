@@ -13,6 +13,15 @@ test('RuStore build attaches only the game engine, bounded AI and one simple off
     assert.ok(attach.includes(name),'script removal list or exclusion check is missing '+name);
   }
   assert.ok(attach.includes('const allowedOfflineScripts = new Set(['));
+  assert.ok(attach.includes('gal-rush-duel-layout.js'),'offline build must attach safe-area-aware match layout');
+  assert.ok(attach.includes('viewport-fit=cover'),'web and Android builds must opt into full safe-area viewport');
+  const capacitor=read('capacitor.config.ts');
+  assert.match(capacitor,/SystemBars:\s*\{/);
+  assert.match(capacitor,/insetsHandling:\s*'css'/);
+  assert.match(capacitor,/initialViewportFitValueHint:\s*'cover'/);
+  const layout=read('public/gal-rush-duel-layout.js');
+  assert.ok(layout.includes('var(--safe-area-inset-top,0px)'),'Android SystemBars top inset fallback is missing');
+  assert.ok(layout.includes('var(--safe-area-inset-bottom,0px)'),'Android SystemBars bottom inset fallback is missing');
   assert.ok(attach.includes('allowedOfflineScripts.has(file) ? tag :'));
   const offline = attach.slice(attach.indexOf('const tags = offlineBuild ? ['),attach.indexOf('] : ['));
   for(const name of ['gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-art-patch.js','gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js']) assert.ok(offline.includes(name));
