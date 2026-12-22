@@ -27,6 +27,11 @@ const injected = `<script>
       socialModal.querySelector('[data-grs-close]')?.click(); await wait(100);
       click('#g2-nav [data-tab="profile"]'); await wait(100);
       if (!home.textContent.includes('ТВОЙ ИГРОВОЙ ПРОФИЛЬ') || !home.querySelector('[data-tab="settings"]') || !home.querySelector('[data-tab="shop"]') || !home.querySelector('[data-tab="inventory"]') || !home.querySelector('[data-tab="quests"]')) throw new Error('Profile section is missing its store, settings, inventory or achievements links.');
+      const accountEntry=home.querySelector('[data-grs-shortcut]');
+      if(!accountEntry)throw new Error('Profile screen is missing its GAL RUSH account and username shortcut.');
+      accountEntry.click();await wait(100);
+      if(!socialModal?.classList.contains('open'))throw new Error('Account shortcut from profile did not open the social account panel.');
+      socialModal.querySelector('[data-grs-close]')?.click();await wait(100);
       click('#g2-screen [data-tab="settings"]'); await wait(100);
       if (!home.textContent.includes('ПЕРСОНАЛИЗАЦИЯ') || !home.querySelector('[data-pref="sound"]') || !home.querySelector('[data-pref="vibration"]')) throw new Error('Settings destination does not show only game settings.');
       click('#g2-nav [data-tab="profile"]'); await wait(100);
@@ -69,7 +74,7 @@ try {
   const dom=result.stdout||'';
   const state=dom.match(/data-gr-e2e-home-state="([^"]*)"/)?.[1]||'not reported';
   if(!dom.includes('data-gr-e2e-home="passed"'))throw new Error('Home-menu browser test failed. State: '+state+'\n'+(result.stderr||''));
-  console.log('GAL RUSH 3.3.0 social navigation browser test passed. '+state);
+  console.log('GAL RUSH 3.4.0 home, friends and profile account navigation browser test passed. '+state);
 } finally {
   preview.kill('SIGTERM');
   try { unlinkSync(e2ePath); } catch {}
