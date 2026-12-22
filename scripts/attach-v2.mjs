@@ -52,6 +52,14 @@ if (offlineBuild) {
   html = html.replace(/@import\s+(?:url\()?["']?https?:\/\/[^;)]*["']?\)?\s*;/gi, '');
   html = html.replace(/url\(\s*["']?https?:\/\/[^)]+\)/gi, 'none');
   html = html.replace(/<meta[^>]+http-equiv=["']?refresh[^>]*>/gi, '');
+  const allowedOfflineScripts = new Set([
+    'gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-art-patch.js',
+    'gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js'
+  ]);
+  html = html.replace(/<script\\b[^>]*src=["']([^"']+)["'][^>]*><\\/script>/gi, (tag, src) => {
+    const file = String(src).split('/').pop().split('?')[0];
+    return allowedOfflineScripts.has(file) ? tag : '';
+  });
   // Keep the entire main game-runtime inline script intact.
   html = html.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH 3.8.0</title>');
   html = html.replace(/<span id="buildText">[^<]*<\/span>/, '<span id="buildText">3.8.0</span>');
