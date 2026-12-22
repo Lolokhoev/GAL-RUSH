@@ -46,6 +46,8 @@ test('the four themes, sound and animation settings are persisted locally', () =
 
 test('the board uses dimensional sphere and obstacle rendering with touch input', () => {
   assert.ok(app.includes('function drawSphere('));
+  assert.ok(app.includes('function animateMove('));
+  assert.ok(app.includes('requestAnimationFrame(drawBoard)'));
   assert.ok(app.includes('function drawWall('));
   assert.ok(app.includes('createRadialGradient'));
   assert.ok(app.includes('createLinearGradient'));
