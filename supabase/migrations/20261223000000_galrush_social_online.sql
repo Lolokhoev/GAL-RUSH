@@ -145,7 +145,7 @@ begin
     end if;
   end if;
   for i in 1..5 loop
-    v_code:=upper(substr(encode(gen_random_bytes(5),'hex'),1,6));
+    v_code:=upper(substr(replace(gen_random_uuid()::text,'-',''),1,6));
     begin
       insert into public.online_rooms(invite_code,host_user_id,guest_user_id,status,game_state,turn_user_id,expires_at)
       values(v_code,v_uid,v_guest,'waiting','{"actions":[]}'::jsonb,null,now()+interval '2 hours')
