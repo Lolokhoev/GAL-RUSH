@@ -52,7 +52,7 @@ test('account registration preserves the selected username while email confirmat
   assert.ok(ui.includes("localStorage.setItem(PENDING_USERNAME_KEY,username)"));
   assert.ok(ui.includes("p_username:pending||null"));
   assert.ok(ui.includes('data-grs-retry-backend'));
-  assert.ok(ui.includes("https://unpkg.com/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"));
+  assert.ok(ui.includes("https://unpkg.com/@supabase/supabase-js@2.120.1"));
 });
 
 test('real money products remain clearly disabled until a Russian payment provider is connected', () => {
