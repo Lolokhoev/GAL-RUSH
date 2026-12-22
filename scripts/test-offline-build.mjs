@@ -61,7 +61,7 @@ test('AI engine uses one bounded action generation and never simulates recursive
   assert.match(ai,/candidates: 1/);
 });
 
-test('Android RuStore package has the 3.8.2 release identity, offline permissions and no production ad app id', () => {
+test('Android RuStore package has the 3.8.3 release identity, offline permissions and no production ad app id', () => {
   const debug=read('.github/workflows/android-offline-test.yml');
   const release=read('.github/workflows/android-release.yml');
   for(const source of [debug,release]) {
@@ -71,8 +71,8 @@ test('Android RuStore package has the 3.8.2 release identity, offline permission
   }
   assert.match(debug,/ANDROID_VERSION_NAME:\s*'3\.8\.0'/);
   assert.match(debug,/ANDROID_VERSION_CODE:\s*'380'/);
-  assert.match(release,/ANDROID_VERSION_NAME:\s*'3\.8\.2'/);
-  assert.match(release,/ANDROID_VERSION_CODE:\s*'382'/);
+  assert.match(release,/ANDROID_VERSION_NAME:\s*'3\.8\.3'/);
+  assert.match(release,/ANDROID_VERSION_CODE:\s*'383'/);
   const iconScript=read('scripts/apply-android-icon.py');
   assert.ok(iconScript.includes('gal_rush_launcher.png') && iconScript.includes('gal_rush_launcher_round.png'));
   assert.ok(release.includes('python3 scripts/apply-android-icon.py'));
@@ -80,8 +80,15 @@ test('Android RuStore package has the 3.8.2 release identity, offline permission
   assert.ok(android.includes('android.permission.INTERNET'));
   assert.ok(android.includes('android.permission.ACCESS_NETWORK_STATE'));
   assert.ok(android.includes('tools:node="remove"'));
+
+  assert.ok(android.includes('gal_rush_splash_background'));
+  assert.ok(android.includes('windowSplashScreenBackground'));
+  assert.ok(android.includes('GAL_RUSH_BOOT_BACKGROUND'));
+  const browserTest=read('scripts/test-offline-menu-browser.mjs');
+  assert.ok(browserTest.includes('Pressing PLAY after returning from a match did not reopen the mode menu.'));
+
   assert.match(debug,/gal-rush-3\.8\.0-russia-offline-test-apk/);
-  assert.match(release,/gal-rush-3\.8\.2-russia-offline-android-release/);
+  assert.match(release,/gal-rush-3\.8\.3-russia-offline-android-release/);
 });
 
 test('offline privacy policy accurately describes local-only data and no ads or payments', () => {
