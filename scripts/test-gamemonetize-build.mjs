@@ -12,7 +12,7 @@ if (html.includes('gal-rush-main-menu.js') || html.includes('gal-rush-home-3.0.j
 if (!html.includes('galrush-gamemonetize-cache-reset')) throw new Error('Service-worker cleanup is missing.');
 if (html.includes('serviceWorker.register')) throw new Error('GameMonetize build must not register a Service Worker.');
 if (existsSync(file('sw.js'))) throw new Error('GameMonetize package must not include a service worker.');
-for (const required of ['gal-rush-home-3.0.2.js','gal-rush-season-pass-3.1.0.js','gal-rush-competitive-3.2.0.js','gal-rush-social-3.3.0.js','gal-rush-overlays-3.4.0.js','gal-rush-ui-3.5.0.js','gal-rush-global-3.6.0.js','gal-rush-backend-config.js','gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-ads-config.js','gal-rush-ads.js','gal-rush-board.webp']) {
+for (const required of ['gal-rush-home-3.0.2.js','gal-rush-season-pass-3.1.0.js','gal-rush-competitive-3.2.0.js','gal-rush-social-3.3.0.js','gal-rush-overlays-3.4.0.js','gal-rush-ui-3.5.0.js','gal-rush-global-3.6.0.js','gal-rush-backend-config.js','privacy-policy.html','delete-account.html','gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-ads-config.js','gal-rush-ads.js','gal-rush-board.webp']) {
   if (!existsSync(file(required))) throw new Error('Missing GameMonetize asset: '+required);
 }
 const localRefs = [...html.matchAll(/(?:src|href)=["']\.\/([^"'#?]+)["']/g)].map(match=>match[1]);
