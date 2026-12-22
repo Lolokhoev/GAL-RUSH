@@ -223,7 +223,11 @@ begin
   if v_uid is null then raise exception 'Authentication required'; end if;
   select * into v_room from public.online_rooms where id=p_room_id for update;
   if not found or v_room.status<>'playing' then raise exception 'Партия не активна'; end if;
-  if v_uid not in (v_room.host_user_id,v_room.guest_user_id) or p_winner_user_id<>v_uid then raise exception 'Недопустимый результат партии'; end if;
+  if v_uid is null or p_winner_user_id is null
+     or (v_uid <> v_room.host_user_id and (v_room.guest_user_id is null or v_uid <> v_room.guest_user_id))
+     or p_winner_user_id <> v_uid then
+    raise exception 'Недопустимый результат партии';
+  end if;
   update public.online_rooms set status='completed',winner_user_id=p_winner_user_id,version=version+1,updated_at=now()
     where id=p_room_id returning * into v_room;
   return to_jsonb(v_room);
