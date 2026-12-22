@@ -7,6 +7,7 @@ const expansionPath = new URL('../public/gal-rush-expansion.js', import.meta.url
 const menuPath = new URL('../public/gal-rush-home-3.0.2.js', import.meta.url);
 const socialPath = new URL('../public/gal-rush-social-3.3.0.js', import.meta.url);
 const overlayPath = new URL('../public/gal-rush-overlays-3.4.0.js', import.meta.url);
+const uiPath = new URL('../public/gal-rush-ui-3.5.0.js', import.meta.url);
 const stage2Path = new URL('../public/gal-rush-stage2.js', import.meta.url);
 const restorePath = new URL('./restore-index.mjs', import.meta.url);
 const adsConfigPath = new URL('../public/gal-rush-ads-config.js', import.meta.url);
@@ -21,7 +22,8 @@ if (!existsSync(htmlPath)) throw new Error('index.html is missing; run npm run r
 if (!existsSync(expansionPath)) throw new Error('GAL RUSH Club expansion script is missing.');
 if (!existsSync(menuPath)) throw new Error('GAL RUSH light home menu script is missing.');
 if (!existsSync(socialPath)) throw new Error('GAL RUSH social/online module is missing.');
-if (!existsSync(overlayPath)) throw new Error('GAL RUSH 3.4.0 modal overlay manager is missing.');
+if (!existsSync(overlayPath)) throw new Error('GAL RUSH modal overlay manager is missing.');
+if (!existsSync(uiPath)) throw new Error('GAL RUSH 3.5.0 unified UI module is missing.');
 if (!existsSync(stage2Path)) throw new Error('GAL RUSH stage 2 UI script is missing.');
 if (!existsSync(adsConfigPath)) throw new Error('GameMonetize configuration file is missing.');
 if (!existsSync(adsAdapterPath)) throw new Error('GameMonetize adapter script is missing.');
@@ -50,7 +52,7 @@ const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 if (duplicates.length) throw new Error('Duplicate HTML ids: ' + [...new Set(duplicates)].join(', '));
 
-for (const required of ['GAL RUSH', 'GAL COINS', 'Профи', 'магазин', 'rewarded', 'gal-rush-expansion.js', 'gal-rush-home-3.0.2.js', 'gal-rush-social-3.3.0.js', 'gal-rush-overlays-3.4.0.js', 'gal-rush-stage2.js', 'GALRUSH_EXTENSION_API', 'gal-rush-ads-config.js', 'gal-rush-ads.js', 'gal-rush-next-stage.js', 'gal-rush-2.1-navigation.js', 'gal-rush-ai-2.4.js', 'window.GALRUSH_AI_SEARCH', 'gal-rush-wallrush-ui-2.5.js', 'Коснись соседней клетки']) {
+for (const required of ['GAL RUSH', 'GAL COINS', 'Профи', 'магазин', 'rewarded', 'gal-rush-expansion.js', 'gal-rush-home-3.0.2.js', 'gal-rush-social-3.3.0.js', 'gal-rush-overlays-3.4.0.js', 'gal-rush-ui-3.5.0.js', 'gal-rush-stage2.js', 'GALRUSH_EXTENSION_API', 'gal-rush-ads-config.js', 'gal-rush-ads.js', 'gal-rush-next-stage.js', 'gal-rush-2.1-navigation.js', 'gal-rush-ai-2.4.js', 'window.GALRUSH_AI_SEARCH', 'gal-rush-wallrush-ui-2.5.js', 'Коснись соседней клетки']) {
   if (!html.toLowerCase().includes(required.toLowerCase())) throw new Error('Missing expected game feature marker: ' + required);
 }
 
@@ -58,6 +60,7 @@ execFileSync(process.execPath, ['--check', expansionPath.pathname], { stdio: 'in
 execFileSync(process.execPath, ['--check', menuPath.pathname], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--check', socialPath.pathname], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--check', overlayPath.pathname], { stdio: 'inherit' });
+execFileSync(process.execPath, ['--check', uiPath.pathname], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--check', stage2Path.pathname], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--check', adsConfigPath.pathname], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--check', adsAdapterPath.pathname], { stdio: 'inherit' });
@@ -73,4 +76,4 @@ execFileSync(process.execPath, ['--check', wallrushUiPath.pathname], { stdio: 'i
 execFileSync(process.execPath, ['--check', restorePath.pathname], { stdio: 'inherit' });
 
 
-console.log(`Validated GAL RUSH 3.4.0: ${ids.length} HTML ids, no duplicate ids, expansion and restore scripts parse successfully.`);
+console.log(`Validated GAL RUSH 3.5.0: ${ids.length} HTML ids, no duplicate ids, expansion and restore scripts parse successfully.`);
