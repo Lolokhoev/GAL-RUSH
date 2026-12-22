@@ -26,7 +26,7 @@ test('Russia offline UI exposes only AI, local two-player and practice modes wit
     "screen?.querySelector('[data-act=\"' + action + '\"]')",
     "modal.querySelector('[data-start=\"' + engineMode + '\"]')",
     "difficulty.value = selectedDifficulty",
-    "state?.status === 'playing'");
+    "state?.status === 'playing'",
     "GALRUSH_OFFLINE_MENU","GALRUSH_OFFLINE_BUILD"]) {
     assert.ok(ui.includes(token),'missing offline mode or difficulty: '+token);
   }
