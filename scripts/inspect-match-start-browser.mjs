@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 
 const preview = spawn(process.execPath, ['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4181','--strictPort'], {stdio:'ignore'});
-const injected = \`<script>
+const injected = `<script>
 (() => {
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const report = data => { document.documentElement.dataset.galrushInspect = JSON.stringify(data); };
@@ -39,7 +39,7 @@ const injected = \`<script>
     } catch(e) { report({error:String(e && (e.stack||e))}); }
   },{once:true});
 })();
-</script>\`;
+</script>`;
 const index = new URL('../dist/index.html',import.meta.url);
 const test = new URL('../dist/__inspect-match.html',import.meta.url);
 const html = readFileSync(index,'utf8');
