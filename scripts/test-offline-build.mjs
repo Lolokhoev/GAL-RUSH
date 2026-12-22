@@ -43,7 +43,9 @@ test('Russia offline UI exposes only AI, local two-player and practice modes wit
     assert.ok(!ui.includes(forbidden),'unexpected non-game feature in minimal menu: '+forbidden);
   }
   assert.match(ui,/#grV2:not\(\.match\) #g2-screen>:not\(#grOfflineHome\)/);
-  assert.match(ui,/MutationObserver\(\(\) => \{\s*const inMatch/);
+  assert.match(ui,/const syncHome = \(\) => \{\s*const inMatch/);
+  assert.ok(ui.includes("root.classList.add('gr-modal-host')"),'offline modal host stacking layer is missing');
+  assert.match(ui,/#grV2 #g2-modal\{position:fixed!important;z-index:2147483647!important/);
 });
 
 test('AI engine uses one bounded action generation and never simulates recursive replies', () => {
