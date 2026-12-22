@@ -95,19 +95,13 @@
     if(!screen)return;
     const heading=[...screen.querySelectorAll('.g2-row-head')].find(node=>/ДРУГИЕ РАЗДЕЛЫ/i.test(node.textContent));
     const grid=heading?.nextElementSibling;
+    if(heading)heading.remove();
+    if(grid)grid.remove();
     if(!screen.querySelector('[data-grs-shortcut]')){
-      const account=document.createElement('button');account.className='g2-secondary';account.type='button';account.dataset.grsShortcut='1';
-      account.textContent='АККАУНТ · USERNAME · ДРУЗЬЯ';
-      if(grid)grid.prepend(account);else screen.prepend(account);
-    }
-    if(!grid)return;
-    const quest=grid.querySelector('[data-tab="quests"]');
-    if(quest)quest.textContent='ЗАДАНИЯ И ДОСТИЖЕНИЯ';
-    if(!grid.querySelector('[data-tab="settings"]')){
-      const button=document.createElement('button');button.className='g2-secondary';button.dataset.tab='settings';button.textContent='НАСТРОЙКИ';grid.appendChild(button);
-    }
-    if(!grid.querySelector('[data-tab="inventory"]')){
-      const button=document.createElement('button');button.className='g2-secondary';button.dataset.tab='inventory';button.textContent='ИНВЕНТАРЬ';grid.appendChild(button);
+      const account=document.createElement('button');
+      account.className='gr29-account-shortcut';account.type='button';account.dataset.grsShortcut='1';
+      account.innerHTML='<span class="gr29-account-icon">♙</span><span class="gr29-account-copy"><b>Аккаунт и друзья</b><small>Username · заявки · приглашения в онлайн-комнаты</small></span><span class="gr29-account-arrow">›</span>';
+      screen.appendChild(account);
     }
   }
   function patchScreen() {
