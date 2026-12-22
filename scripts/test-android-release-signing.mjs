@@ -58,7 +58,7 @@ manifest = readFileSync(path.join(mainDir, 'AndroidManifest.xml'), 'utf8');
 strings = readFileSync(path.join(valuesDir, 'strings.xml'), 'utf8');
 assert.doesNotMatch(manifest, /com\.google\.android\.gms\.ads\.APPLICATION_ID/);
 assert.doesNotMatch(strings, /admob_app_id|ca-app-pub-3940256099942544/);
-assert.match(manifest, /tools:node="remove"/);
+assert.equal((manifest.match(/tools:node="remove"/g)||[]).length, 2);
 
 // Release signing reads secrets from environment variables, never from committed text.
 run(configureSigning, {
