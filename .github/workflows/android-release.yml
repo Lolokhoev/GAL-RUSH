@@ -25,6 +25,8 @@ jobs:
         run: npm run restore
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Remove unused native advertising plugin from this offline build
+        run: npm uninstall --no-save @capacitor-community/admob
       - name: Validate source
         run: npm run validate
       - name: Build Russia offline web assets
