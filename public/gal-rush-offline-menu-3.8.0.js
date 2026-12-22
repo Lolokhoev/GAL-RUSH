@@ -83,7 +83,7 @@
     '@keyframes grSplashLoad{from{transform:translateX(-130%)}to{transform:translateX(260%)}}',
     '@keyframes grOrbit{to{transform:rotate(360deg)}}',
     '@media(prefers-reduced-motion:reduce){#grOfflineLanding *,#grOfflineLanding:before,#grOfflineLanding:after,#grOfflineSplash *{animation:none!important;transition:none!important}}'
-  ].join('\\n');
+  ].join('\n');
   document.head.appendChild(style);
 
   function markup() {
