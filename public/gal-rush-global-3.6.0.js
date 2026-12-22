@@ -586,9 +586,9 @@ function ensureHintButton() {
   button.type = 'button';
   button.innerHTML = '<span aria-hidden="true">✦</span><span>Подсказка</span>';
   button.addEventListener('click',()=>{
-    const hint = window.GALRUSH_EXTENSION_API?.getTacticalHint?.();
-    if (!hint) { notify('Сейчас подсказка недоступна.'); return; }
-    notify(hint.label || (hint.type === 'move' ? 'Лучший шаг: '+String(hint.to?.x) : 'Лучший барьер: '+String(hint.center?.x)));
+    const hint = window.GALRUSH_V2_API?.getHint?.();
+    if (!hint) { notify('Подсказка пока недоступна. Сделай ход, когда она появится.'); return; }
+    notify('Лучший шаг: '+String(hint.coordinate || (hint.x+1)+', '+(hint.y+1)));
   });
   document.body.appendChild(button);
   const visibility = new MutationObserver(()=>{
@@ -596,6 +596,45 @@ function ensureHintButton() {
   });
   visibility.observe(root,{attributes:true,attributeFilter:['class']});
   button.classList.toggle('visible',root.classList.contains('match'));
+}
+function startQuoridorMode(mode,difficulty) {
+  const root = document.getElementById('grV2');
+  const screen = root && root.querySelector('#g2-screen');
+  const modal = root && root.querySelector('#g2-modal');
+  const v2 = window.GALRUSH_V2_API;
+  if (!root || !screen || !modal || !v2) {
+    console.error('GAL RUSH 3.6.1: Quoridor V2 runtime is not ready.');
+    return false;
+  }
+  const action = mode === 'ai' ? 'new' : mode === 'local' ? 'local' : mode === 'practice' ? 'infinite' : null;
+  const engineMode = mode === 'ai' ? 'cpu' : mode === 'local' ? 'local' : 'infinite';
+  if (!action) return false;
+  const launcher = screen.querySelector('[data-act="'+action+'"]');
+  if (!launcher) {
+    console.error('GAL RUSH 3.6.1: mode launcher not found:',action);
+    return false;
+  }
+  launcher.click();
+  const setup = modal.querySelector('[data-start="'+engineMode+'"]');
+  if (!modal.classList.contains('open') || !setup) {
+    console.error('GAL RUSH 3.6.1: Quoridor setup dialog did not open.');
+    return false;
+  }
+  const difficultySelect = modal.querySelector('#g2-difficulty');
+  if (difficultySelect && (mode === 'ai' || mode === 'practice')) {
+    difficultySelect.value = ['easy','normal','hard','expert'].includes(difficulty) ? difficulty : 'normal';
+  }
+  setup.click();
+  const state = v2.getState();
+  const started = state?.status === 'playing' &&
+    (mode === 'local' ? state.mode === 'local' : state.mode === 'cpu') &&
+    (mode !== 'practice' || state.infiniteWalls === true);
+  if (!started) {
+    console.error('GAL RUSH 3.6.1: match did not enter the Quoridor V2 playing state.',state);
+    return false;
+  }
+  root.classList.add('match');
+  return true;
 }
 function closeModePicker() {
   const modal = document.getElementById('gr36ModeModal');
@@ -625,15 +664,9 @@ function openModePicker() {
     if (card) {
       const mode = card.dataset.gr36Start;
       const difficulty = document.getElementById('gr36Difficulty')?.value || 'normal';
-      const api = window.GALRUSH_EXTENSION_API;
-      let started = false;
-      if (mode === 'ai') started = !!api?.startMatch?.('cpu',difficulty,false);
-      else if (mode === 'local') started = !!api?.startMatch?.('local','normal',false);
-      else if (mode === 'practice') started = !!api?.startMatch?.('cpu',difficulty,true);
-      if (started) {
-        document.getElementById('grV2')?.classList.add('match');
-        closeModePicker();
-      } else notify('Не удалось запустить режим. Обнови страницу и попробуй снова.');
+      const started = startQuoridorMode(mode,difficulty);
+      if (started) closeModePicker();
+      else notify('Не удалось запустить партию. Перезагрузи игру и попробуй ещё раз.');
       return;
     }
     if (event.target.closest('[data-gr36-replays]')) { closeModePicker(); openReplayHistory(); }
@@ -774,8 +807,8 @@ function boot() {
     refresh:()=>{ensureLocaleSetting();ensureHomeReplayLink();translateTree();}
   };
   window.GALRUSH_RELEASE = Object.assign({},window.GALRUSH_RELEASE||{},{
-    version:'3.6.0',
-    features:[...(window.GALRUSH_RELEASE?.features||[]),'compact-mobile-navigation','12-interface-locales','mode-picker','four-level-ai-selector','tactical-hints','replay-shortcut']
+    version:'3.6.1',
+    features:[...(window.GALRUSH_RELEASE?.features||[]),'compact-mobile-navigation','12-interface-locales','mode-picker','four-level-ai-selector','quoridor-v2-match-launch','v2-tactical-hints','replay-shortcut']
   });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
