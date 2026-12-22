@@ -31,9 +31,21 @@ const injected = `<script>
       const api = window.GALRUSH_EXTENSION_API;
       if (typeof api?.startMatch !== 'function') throw new Error('Game runtime start API is missing.');
       const started = api.startMatch('cpu', 'expert') === true;
-      await wait(120);
+      await wait(180);
       const runtime = api.getMatchState();
       const board = document.getElementById('boardWrap');
+      const social = window.GALRUSH_SOCIAL;
+      const reactionButtons = document.querySelectorAll('#grsReactions .emoji').length;
+      const fixture = document.createElement('div');
+      fixture.style.cssText='position:fixed;inset:20px;z-index:100;background:#fff;padding:24px';
+      fixture.innerHTML='<div><h2>ПАРТИЯ ЗАВЕРШЕНА</h2><button>РЕВАНШ</button></div>';
+      root.appendChild(fixture);
+      social?.fixResultLayer?.();
+      const resultLayerRaised = fixture.style.zIndex === '15000';
+      const boardHiddenForResult = board?.style.visibility === 'hidden';
+      fixture.remove();
+      social?.fixResultLayer?.();
+      const boardRestored = board?.style.visibility !== 'hidden';
       const passed = started &&
         runtime?.state === 'playing' && runtime?.mode === 'cpu' &&
         runtime?.turn === 'you' && runtime?.roundDifficulty === 'expert' &&
@@ -41,9 +53,11 @@ const injected = `<script>
         board.getBoundingClientRect().width > 250 &&
         root.getBoundingClientRect().width > 250 &&
         getComputedStyle(root).display !== 'none' &&
+        !!social && reactionButtons === 13 &&
+        resultLayerRaised && boardHiddenForResult && boardRestored &&
         errors.length === 0;
       report({passed,menuVersion:root.dataset.version,hasLegacyOverlay:!!document.getElementById('grMainMenu'),setupModalStillOpen:!!root.querySelector('#g2-modal.open'),
-        boardWidth:board?.getBoundingClientRect().width||0,runtime,errors});
+        boardWidth:board?.getBoundingClientRect().width||0,reactionButtons,resultLayerRaised,boardHiddenForResult,boardRestored,runtime,errors});
     } catch (error) {
       report({passed:false,error:String(error && error.stack || error),errors});
     }
@@ -85,9 +99,9 @@ try {
   const dom = result.stdout || '';
   const state = dom.match(/data-gr-e2e-state="([^"]*)"/)?.[1] || 'not reported';
   if (!dom.includes('data-gr-e2e-start="passed"')) {
-    throw new Error('GAL RUSH 3.0.2 match launch failed in Chrome. State: ' + state + '\\n' + (result.stderr || ''));
+    throw new Error('GAL RUSH 3.3.0 match/result/reaction browser test failed in Chrome. State: ' + state + '\\n' + (result.stderr || ''));
   }
-  console.log('Browser E2E passed: light home menu → Quick Game → CPU setup → expert match.');
+  console.log('Browser E2E passed: light menu → Quick Game → expert match → 13 reactions → result overlay hide/restore.');
   console.log('Runtime state: ' + state);
 } finally {
   preview.kill('SIGTERM');
