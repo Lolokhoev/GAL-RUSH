@@ -39,22 +39,22 @@ if (offlineBuild) {
   html = html.replace(/<script\b[^>]*src=[^>]*><\/script>/gi, tag =>
     excluded.some(name => tag.includes(name)) || tag.includes('gamemonetize.com/sdk.js') ? '' : tag
   );
-  html = html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, tag => {
-    const body = tag.replace(/^<script\\b[^>]*>/i, '').replace(/<\\/script>$/i, '');
+  html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, tag => {
+    const body = tag.replace(/^<script\b[^>]*>/i, '').replace(/<\/script>$/i, '');
     if (body.length < 3000 && (body.includes('window.SDK_OPTIONS') || body.includes('gamemonetize-sdk'))) return '';
     if (body.length < 3000 && body.includes('navigator.serviceWorker.register')) return '';
     return tag;
   });
   html = html.replace(/<link[^>]+(?:manifest|apple-touch-icon)[^>]*>/gi, '');
   // The RuStore APK is completely offline; remove remote resources as well.
-  html = html.replace(/<script\\b[^>]*src=["']https?:\\/\\/[^"']+["'][^>]*><\\/script>/gi, '');
-  html = html.replace(/<link\\b[^>]*href=["']https?:\\/\\/[^"']+["'][^>]*>/gi, '');
-  html = html.replace(/@import\\s+(?:url\\()?["']?https?:\\/\\/[^;)]*["']?\\)?\\s*;/gi, '');
-  html = html.replace(/url\\(\\s*["']?https?:\\/\\/[^)]+\\)/gi, 'none');
+  html = html.replace(/<script\b[^>]*src=["']https?:\/\/[^"']+["'][^>]*><\/script>/gi, '');
+  html = html.replace(/<link\b[^>]*href=["']https?:\/\/[^"']+["'][^>]*>/gi, '');
+  html = html.replace(/@import\s+(?:url\()?["']?https?:\/\/[^;)]*["']?\)?\s*;/gi, '');
+  html = html.replace(/url\(\s*["']?https?:\/\/[^)]+\)/gi, 'none');
   html = html.replace(/<meta[^>]+http-equiv=["']?refresh[^>]*>/gi, '');
   // Keep the entire main game-runtime inline script intact.
-  html = html.replace(/<title>[^<]*<\\/title>/i, '<title>GAL RUSH 3.8.0</title>');
-  html = html.replace(/(<span id="buildText">)[^<]*(<\\/span>)/, '$13.8.0$2');
+  html = html.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH 3.8.0</title>');
+  html = html.replace(/(<span id="buildText">)[^<]*(<\/span>)/, '$13.8.0$2');
 
 }
 
