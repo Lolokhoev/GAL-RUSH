@@ -4,6 +4,14 @@
 
 GAL RUSH is a mobile-first Quoridor-inspired strategy game. The 3.6.1 release fixes the broken Quick Match path by launching the visible Quoridor V2 board rather than the legacy hidden runtime.
 
+## Russia offline edition 3.7.0
+
+A separate RuStore release is built with `GALRUSH_OFFLINE_BUILD=true`. The offline build does not attach the Supabase backend configuration, Supabase SDK or social client. Its navigation removes friends, online rooms, account registration and sign-in entry points. It keeps the local game profile, AI matches, same-device two-player mode, practice, local progress, local store and replay history.
+
+The normal Cloudflare and GameMonetize web builds remain the full web edition and are not changed by this Android-only build flag.
+
+To build the signed RuStore package, run **Build signed GAL RUSH Russia offline release** manually. It produces versionName `3.7.0`, versionCode `370`, and requires the four upload-keystore GitHub Secrets documented in `docs/RELEASE_CHECKLIST_RU.md`.
+
 ### Playable now
 - AI matches with Easy, Normal, Hard and Expert difficulty.
 - Local two-player matches on one device.
