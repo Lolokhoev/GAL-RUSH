@@ -186,9 +186,7 @@
     landing.addEventListener('click', event => {
       if (event.target.closest('[data-offline-play]')) {
         landingOpen = false;
-        landing.style.display = 'none';
-        home.style.display = 'flex';
-        home.removeAttribute('aria-hidden');
+        syncHome();
         return;
       }
       if (event.target.closest('[data-offline-rules]')) {
