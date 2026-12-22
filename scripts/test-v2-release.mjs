@@ -28,7 +28,7 @@ if(!read('public/gal-rush-ads-config.js').includes('b6yxm69vp3lwf4nqp81zoa7dhi0m
 const deletionPage=read('public/delete-account.html');
 for(const marker of ['delete-account','signInWithPassword','Удалить аккаунт','functions.invoke']) if(!deletionPage.includes(marker)) throw new Error('Account deletion page missing: '+marker);
 const socialSource=read('public/gal-rush-social-3.3.0.js');
-for(const marker of ['data-grs-delete-account','delete-account','Удалить аккаунт и данные']) if(!socialSource.includes(marker)) throw new Error('In-app account deletion missing: '+marker);
+for(const marker of ['data-grs-delete-account','delete-account','УДАЛИТЬ АККАУНТ И ДАННЫЕ']) if(!socialSource.includes(marker)) throw new Error('In-app account deletion missing: '+marker);
 const deletionFunction=read('supabase/functions/delete-account/index.ts');
 for(const marker of ['auth/v1/user','auth/v1/admin/users/','method: "DELETE"','SUPABASE_SECRET_KEYS']) if(!deletionFunction.includes(marker)) throw new Error('Secure account deletion function missing: '+marker);
 const privacy=read('public/privacy-policy.html');
