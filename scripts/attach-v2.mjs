@@ -39,13 +39,12 @@ if (offlineBuild) {
   html = html.replace(/<script\b[^>]*src=[^>]*><\/script>/gi, tag =>
     excluded.some(name => tag.includes(name)) || tag.includes('gamemonetize.com/sdk.js') ? '' : tag
   );
-  html = html.replace(/<script\b[^>]*>[\s\S]*?(?:window\.SDK_OPTIONS|gamemonetize-sdk|window\.GALRUSH_ADS)[\s\S]*?<\/script>/gi, '');
-  html = html.replace(/<script\b[^>]*>[\s\S]*?navigator\.serviceWorker\.register[\s\S]*?<\/script>/gi, '');
-  html = html.replaceAll("window.GALRUSH_COMPETITIVE?.recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty,endless:infiniteWallsMode});", '');
-  html = html.replaceAll("window.GALRUSH_SOCIAL?.finishMatch?.(who);", '');
-  html = html.replaceAll("window.GALRUSH_UI?.showVictory?.(who);", '');
-  html = html.replaceAll("window.GALRUSH_SOCIAL?.fixResultLayer?.();", '');
-  html = html.replaceAll("if(gameMode!=='local')setTimeout(()=>window.GALRUSH_ADS?.showAdBreak?.(),1700);", '');
+  html = html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, tag => {
+    const body = tag.replace(/^<script\\b[^>]*>/i, '').replace(/<\\/script>$/i, '');
+    if (body.length < 3000 && (body.includes('window.SDK_OPTIONS') || body.includes('gamemonetize-sdk'))) return '';
+    if (body.length < 3000 && body.includes('navigator.serviceWorker.register')) return '';
+    return tag;
+  });
   html = html.replace(/<link[^>]+(?:manifest|apple-touch-icon)[^>]*>/gi, '');
 }
 
