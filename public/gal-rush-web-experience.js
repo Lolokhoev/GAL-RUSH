@@ -146,8 +146,9 @@ function drawBoard(){if(!ctx||!metrics||!game)return;const theme=THEMES[settings
 function boardClick(e){if(!game||game.status!=='playing'||game.turn!==0||paused)return;const r=canvas.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top},m=metrics?.board;if(!m)return;const col=Math.floor((p.x-m.x)/m.cell),row=Math.floor((p.y-m.y)/m.cell);if(col<0||row<0||col>8||row>8)return;if(game.action==='wall')playerWall(Math.min(7,col),Math.min(7,row));else playerMove(col,row)}
 function startWizard(){step=1;renderWizard();showScreen('wizard')}
 function renderWizard(){el('#gwWizardContent').innerHTML=wizardMarkup()}
-function openSettings(){el('[data-settings-modal]').hidden=false;setTheme()}
-function closeSettings(){el('[data-settings-modal]').hidden=true}
+let settingsWasPaused=false,resumeAfterSettings=false;
+function openSettings(){settingsWasPaused=!el('[data-pause-modal]').hidden;resumeAfterSettings=!!game&&app.dataset.screen==='match'&&!settingsWasPaused;if(settingsWasPaused)el('[data-pause-modal]').hidden=true;if(resumeAfterSettings){paused=true;clearTimeout(botTimer)}el('[data-settings-modal]').hidden=false;setTheme()}
+function closeSettings(){el('[data-settings-modal]').hidden=true;if(settingsWasPaused)el('[data-pause-modal]').hidden=false;else if(resumeAfterSettings){paused=false;if(game&&game.turn===1)botTimer=setTimeout(botTurn,settings.animations?220:70)}settingsWasPaused=false;resumeAfterSettings=false}
 function exitMatch(){clearTimeout(botTimer);game=null;paused=false;el('[data-pause-modal]').hidden=true;el('[data-result-modal]').hidden=true;showScreen('home')}
 function toggleAction(action){if(!game||game.turn!==0||game.status!=='playing')return;game.action=action;el('[data-action-mode="move"]').classList.toggle('active',action==='move');el('[data-action-mode="wall"]').classList.toggle('active',action==='wall');el('.gw-wall-tools').hidden=action!=='wall';setStatus(action==='move'?'Выбери подсвеченную клетку для хода.':'Выбери место на поле для препятствия.');drawBoard()}
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
