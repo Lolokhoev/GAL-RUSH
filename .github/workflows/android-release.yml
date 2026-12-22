@@ -8,6 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+      ANDROID_RELEASE_BUILD: 'true'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
