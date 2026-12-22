@@ -61,50 +61,51 @@
   function homeMarkup() {
     const p=readProfile(),wins=Math.max(0,Number(p.practiceWins)||0),progress=Math.min(3,wins),done=progress>=3;
     return '<section class="gr29-home">'+
-      '<article class="gr29-progress"><span class="gr29-check">'+(done?'✓':'○')+'</span><div class="gr29-progress-copy"><b>Выиграй 3 партии</b><div class="gr29-progress-track"><i style="width:'+(progress/3*100)+'%"></i></div><small>'+progress+' из 3 побед · прогресс на этом устройстве</small></div><strong class="gr29-progress-state">'+(done?'Готово':'В процессе')+'</strong></article>'+
-      '<button class="gr29-fast" type="button" data-act="new"><span class="gr29-fast-ico">ϟ</span><span class="gr29-fast-copy"><b>Быстрая игра</b><small>Против ИИ · сложность перед стартом</small></span><span class="gr29-arrow">›</span></button>'+
-      '<div class="gr29-tiles"><button class="gr29-tile" type="button" data-gr29-online><span class="gr29-tile-ico">◎</span><span><b>Онлайн с другом</b><small>Бета · по приглашению и коду</small></span></button><button class="gr29-tile" type="button" data-act="local"><span class="gr29-tile-ico">♧</span><span><b>Игра с другом</b><small>На одном устройстве</small></span></button></div>'+
-      '<div class="gr29-label">ЕЩЁ МОЖНО СЫГРАТЬ</div><div class="gr29-links">'+
-      '<button class="gr29-link" type="button" data-act="new"><span class="gr29-link-ico">♟</span><span class="gr29-link-copy"><b>Против ИИ</b><small>Четыре уровня сложности</small></span><span class="gr29-chevron">›</span></button>'+
-      '<button class="gr29-link" type="button" data-act="infinite"><span class="gr29-link-ico">∞</span><span class="gr29-link-copy"><b>Тренировка</b><small>Бесконечные барьеры · без наград за матч</small></span><span class="gr29-chevron">›</span></button>'+
-      '<button class="gr29-link" type="button" data-act="how"><span class="gr29-link-ico">▤</span><span class="gr29-link-copy"><b>Как играть</b><small>Правила, ходы и установка барьеров</small></span><span class="gr29-chevron">›</span></button></div>'+
-      '<section class="gr29-social"><div class="gr29-social-title">МЫ В СОЦСЕТЯХ · ПОДЕЛИТЬСЯ ИГРОЙ</div><div class="gr29-social-row"><button type="button" data-act="share">IG</button><button type="button" data-act="share">♪</button><button type="button" data-act="share">TG</button><button type="button" data-act="share">YT</button></div></section>'+
-      '<div class="gr29-footer"><button type="button" data-act="how">Правила</button><button type="button" data-gr29-help>Помощь</button><button type="button" data-gr29-terms>Условия</button><a href="./privacy-policy.html" target="_blank" rel="noopener">Конфиденциальность</a></div>'+
-      '<section class="gr29-faq"><b>Что такое GalRush?</b><p>Пошаговая тактическая игра на поле 9 × 9. Двигай фигуру, ставь барьеры и первым доберись до противоположного края.</p></section>'+
-      '<section class="gr29-faq"><b>СКОРО В GAL RUSH</b><p>Внизу списка: случайный подбор соперника, глобальный рейтинг, сезоны, турниры и покупки за реальные деньги. Сейчас эти функции отключены — кнопок, которые обещают неработающую оплату, нет.</p></section>'+
+      '<header class="gr29-greeting"><div><small>GAL RUSH · ТАКТИЧЕСКАЯ АРЕНА</small><h2>Пора сделать ход</h2><p>Продумай путь. Перехвати инициативу.</p></div><span class="gr29-live"><i></i> ГОТОВ К ИГРЕ</span></header>'+
+      '<article class="gr29-progress"><span class="gr29-check">'+(done?'✓':'✦')+'</span><div class="gr29-progress-copy"><b>Недельная цель · 3 победы</b><div class="gr29-progress-track"><i style="width:'+(progress/3*100)+'%"></i></div><small>'+progress+' из 3 побед · прогресс на этом устройстве</small></div><strong class="gr29-progress-state">'+(done?'Выполнено':'В процессе')+'</strong></article>'+
+      '<button class="gr29-fast" type="button" data-act="new"><span class="gr29-fast-ico">♟</span><span class="gr29-fast-copy"><b>Быстрая партия</b><small>Сразись с ИИ · выбери сложность перед стартом</small></span><span class="gr29-arrow">›</span></button>'+
+      '<div class="gr29-label">ВЫБЕРИ СОПЕРНИКА</div><div class="gr29-tiles"><button class="gr29-tile" type="button" data-act="local"><span class="gr29-tile-ico">♧</span><span><b>Друг рядом</b><small>Два игрока на одном устройстве</small></span><span class="gr29-tile-foot">ЛОКАЛЬНАЯ ИГРА</span></button><button class="gr29-tile" type="button" data-gr29-online><span class="gr29-tile-ico">◎</span><span><b>Онлайн с другом</b><small>Комната по приглашению или коду</small></span><span class="gr29-tile-foot">БЕТА · ДРУЗЬЯ</span></button></div>'+
+      '<div class="gr29-label">ТРЕНИРОВКА И ОБУЧЕНИЕ</div><div class="gr29-links">'+
+      '<button class="gr29-link" type="button" data-act="infinite"><span class="gr29-link-ico">∞</span><span class="gr29-link-copy"><b>Свободная тренировка</b><small>Отрабатывай тактику без награды за матч</small></span><span class="gr29-chevron">›</span></button>'+
+      '<button class="gr29-link" type="button" data-act="how"><span class="gr29-link-ico">▤</span><span class="gr29-link-copy"><b>Правила и обучение</b><small>Ходы, прыжки, барьеры и стратегия</small></span><span class="gr29-chevron">›</span></button></div>'+
+      '<section class="gr29-faq"><b>ТВОЯ ТАКТИКА — ТВОЁ ПРЕИМУЩЕСТВО</b><p>Перекрывай сопернику путь, сохраняй собственный маршрут и первым доберись до противоположного края поля 9 × 9.</p></section>'+
+      '<section class="gr29-coming"><div class="gr29-coming-head"><span>СКОРО В GAL RUSH</span><i>В РАЗРАБОТКЕ</i></div><div class="gr29-coming-list"><span>Случайный подбор соперника</span><span>Публичный рейтинг и турниры</span><span>Сезонные таблицы</span><span>Покупки за реальные деньги</span></div></section>'+
+      '<div class="gr29-footer"><button type="button" data-gr29-help>Помощь</button><button type="button" data-gr29-terms>Условия</button><a href="./privacy-policy.html" target="_blank" rel="noopener">Конфиденциальность</a></div>'+
       '</section>';
   }
   function updateNav(tab) {
     if(!nav)return;
-    const active=['quests','inventory','shop','settings'].includes(tab)?'profile':tab;
+    const active=['quests','inventory','shop','settings'].includes(tab)?'club':tab;
     nav.querySelectorAll('button[data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab===active));
   }
   function refreshHeader() {
     const top=$('.g2-top',root);if(!top)return;
     const p=readProfile();
-    if(top.dataset.gr29Ready){const streak=$('.gr29-streak',top);if(streak)streak.textContent='🔥 '+Math.max(0,Number(p.streak)||0);return;}
+    if(top.dataset.gr29Ready){
+      const streak=$('.gr29-streak',top);if(streak)streak.textContent='🔥 '+Math.max(0,Number(p.streak)||0);
+      const wallet=$('.gr29-wallet',top),coin=$('#coinBalance');if(wallet)wallet.textContent='◈ '+(coin?.textContent?.trim()||'GC');
+      return;
+    }
     top.innerHTML='<button class="gr29-pill gr29-streak" type="button" data-gr29-profile>🔥 '+Math.max(0,Number(p.streak)||0)+'</button>'+
       '<div class="gr29-brand"><span class="gr29-brand-mark">▥</span><b>GalRush</b><small>ПЕРЕКРОЙ ЕМУ ПУТЬ</small><span class="gr29-status"><i></i> ГОТОВ К ИГРЕ</span></div>'+
-      '<button class="gr29-pill gr29-language" type="button" data-gr29-language>🇷🇺 RU</button>';
+      '<button class="gr29-pill gr29-wallet" type="button" data-gr29-wallet>◈ '+($('#coinBalance')?.textContent?.trim()||'GC')+'</button>';
     top.dataset.gr29Ready='1';
   }
   function enhanceProfile() {
     if(!screen)return;
     const heading=[...screen.querySelectorAll('.g2-row-head')].find(node=>/ДРУГИЕ РАЗДЕЛЫ/i.test(node.textContent));
     const grid=heading?.nextElementSibling;
+    if(heading)heading.remove();
+    if(grid)grid.remove();
+    for(const node of [...screen.querySelectorAll('button,a,[data-tab]')]){
+      const label=(node.textContent||'').trim().toUpperCase();
+      if(node.matches('[data-tab="shop"],[data-tab="quests"],[data-tab="inventory"],[data-tab="settings"]')||label==='ОТКРЫТЬ МАГАЗИН'||label==='МАГАЗИН')node.remove();
+    }
     if(!screen.querySelector('[data-grs-shortcut]')){
-      const account=document.createElement('button');account.className='g2-secondary';account.type='button';account.dataset.grsShortcut='1';
-      account.textContent='АККАУНТ · USERNAME · ДРУЗЬЯ';
-      if(grid)grid.prepend(account);else screen.prepend(account);
-    }
-    if(!grid)return;
-    const quest=grid.querySelector('[data-tab="quests"]');
-    if(quest)quest.textContent='ЗАДАНИЯ И ДОСТИЖЕНИЯ';
-    if(!grid.querySelector('[data-tab="settings"]')){
-      const button=document.createElement('button');button.className='g2-secondary';button.dataset.tab='settings';button.textContent='НАСТРОЙКИ';grid.appendChild(button);
-    }
-    if(!grid.querySelector('[data-tab="inventory"]')){
-      const button=document.createElement('button');button.className='g2-secondary';button.dataset.tab='inventory';button.textContent='ИНВЕНТАРЬ';grid.appendChild(button);
+      const account=document.createElement('button');
+      account.className='gr29-account-shortcut';account.type='button';account.dataset.grsShortcut='1';
+      account.innerHTML='<span class="gr29-account-icon">♙</span><span class="gr29-account-copy"><b>Аккаунт и друзья</b><small>Username · заявки · приглашения в онлайн-комнаты</small></span><span class="gr29-account-arrow">›</span>';
+      screen.appendChild(account);
     }
   }
   function patchScreen() {
@@ -122,7 +123,7 @@
     const tab=event.target.closest('[data-tab]');
     if(tab&&root.contains(tab)) {
       activeView=tab.dataset.tab;
-      if(['home','rating','profile','quests','inventory','shop'].includes(activeView)) {
+      if(['home','friends','club','rating','profile','quests','inventory','shop'].includes(activeView)) {
         setTimeout(()=>updateNav(activeView),0);
       }
     }
@@ -133,7 +134,8 @@
     }
     if(event.target.closest('[data-gr29-profile]')){nav?.querySelector('[data-tab="profile"]')?.click();}
     if(event.target.closest('[data-gr29-online]')){event.preventDefault();window.GALRUSH_SOCIAL?.open?.('rooms');}
-    if(event.target.closest('[data-gr29-language]')){event.preventDefault();notice('Язык интерфейса','Сейчас доступен русский язык. Другие переводы добавим после подготовки всех игровых экранов.');}
+    if(event.target.closest('[data-grx-open-club]')){event.preventDefault();window.GALRUSH_EXPANSION?.open?.('overview');updateNav('club');}
+    if(event.target.closest('[data-gr29-wallet]')){event.preventDefault();window.GALRUSH_EXPANSION?.open?.('store');updateNav('club');}
     if(event.target.closest('[data-gr29-help]'))notice('Помощь','Открой раздел «Как играть», чтобы посмотреть правила и управление.');
     if(event.target.closest('[data-gr29-terms]'))notice('Условия использования','GAL RUSH пока работает с локальным профилем. Монеты не являются деньгами и не выводятся. Глобальный рейтинг и публичные онлайн-комнаты пока недоступны.');
   }
@@ -141,10 +143,10 @@
     root=$('#grV2');if(!root)return false;
     screen=$('#g2-screen',root);nav=$('#g2-nav',root);if(!screen||!nav)return false;
     if(root.dataset.gr29Installed)return true;
-    root.dataset.gr29Installed='1';root.dataset.version='3.0.2';
+    root.dataset.gr29Installed='1';root.dataset.version='3.5.0';
     const style=document.createElement('style');style.id='gr-menu-2-9-style';style.textContent=css;document.head.appendChild(style);
     refreshHeader();
-    nav.innerHTML='<button data-tab="home" class="active"><span>⌂</span>Главная</button><button type="button" data-grs-open-friends><span>♧</span>Друзья</button><button data-tab="profile"><span>♙</span>Профиль</button>';
+    nav.innerHTML='<button data-tab="home" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Главная</span></button><button data-tab="friends" type="button" data-grs-open-friends><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.2 2.4-5 6-5s5.5 1.8 6 5"/><path d="M16 5.3a3 3 0 0 1 0 5.8M18 15c1.8.6 2.8 2.1 3 4"/></svg><span>Друзья</span></button><button data-tab="club" type="button" data-grx-open-club><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 12h5M8 15h7"/></svg><span>Клуб</span></button><button data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6"/></svg><span>Профиль</span></button>';
     root.addEventListener('click',onClickCapture,true);
     observer=new MutationObserver(patchScreen);observer.observe(screen,{childList:true});
     const modalObserver=new MutationObserver(()=>{
@@ -154,7 +156,9 @@
     });
     const modal=$('#g2-modal',root);if(modal)modalObserver.observe(modal,{childList:true,subtree:true,attributes:true});
     patchScreen();
-    window.GALRUSH_RELEASE=Object.assign({},window.GALRUSH_RELEASE||{},{version:'3.0.2',features:[...(window.GALRUSH_RELEASE?.features||[]),'organized-home','three-tab-navigation','separate-shop-settings']});
+    document.addEventListener('galrush:club-close',()=>{if(activeView==='club'){activeView='home';updateNav('home')}});
+    document.addEventListener('galrush:social-close',()=>{if(activeView==='friends'){activeView='home';updateNav('home')}});
+    window.GALRUSH_RELEASE=Object.assign({},window.GALRUSH_RELEASE||{},{version:'3.5.0',features:[...(window.GALRUSH_RELEASE?.features||[]),'four-tab-navigation','club-hub','modern-home-dashboard']});
     return true;
   }
   if(!attach()) {

@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??f}catch{return f}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const base={owned:[],equipped:{theme:'classic',frame:'none',board:'classic',effect:'none'}};
-const prefBase={sound:null,reducedMotion:false,vibration:true,highContrast:false,largeControls:false};
+const prefBase={sound:null,reducedMotion:false,vibration:true,highContrast:false,largeControls:false,compactUI:false,showCoordinates:false,confirmExit:true,hapticLevel:'light'};
 let data=read(KEY,base),prefs={...prefBase,...read(PREF,{})};
 data={...base,...data,owned:Array.isArray(data.owned)?[...new Set(data.owned)]:[],equipped:{...base.equipped,...(data.equipped||{})}};
 const catalog=[
@@ -59,58 +59,136 @@ const style=document.createElement('style');style.textContent=css;document.head.
 const root=document.createElement('div');root.id='grxHub';
 root.innerHTML='<section class="shell" role="dialog" aria-modal="true" aria-label="GAL RUSH Club"><header class="head"><div class="mark">G</div><div class="title"><b>GAL RUSH CLUB</b><small>Коллекция · развитие · настройки</small></div><div class="balance" id="grxBalance">◈ 120 GC</div><button class="close" id="grxClose" type="button" aria-label="Закрыть">×</button></header><nav class="tabs"><button class="tab active" data-tab="overview">ОБЗОР</button><button class="tab" data-tab="tasks">ЗАДАНИЯ</button><button class="tab" data-tab="store">МАГАЗИН</button><button class="tab" data-tab="stats">СТАТИСТИКА</button><button class="tab" data-tab="settings">НАСТРОЙКИ</button></nav><main class="content" id="grxContent"></main><footer class="foot">Косметика не влияет на честность партии · GAL RUSH</footer></section>';
 document.body.appendChild(root);
-let activeTab='overview',activeCategory='theme';
+let activeTab='overview',activeCategory='theme',storeFilter='all',toastTimer=0;
 function wallet(){try{return window.GALRUSH_EXTENSION_API?.getWallet?.()||{coins:Number($('coinBalance')?.textContent||0)}}catch{return{coins:0}}}
 function profile(){try{return window.GALRUSH_EXTENSION_API?.getProfile?.()||{}}catch{return{}}}
 function balance(){const n=Math.max(0,Math.floor(Number(wallet().coins)||0));if($('grxBalance'))$('grxBalance').textContent='◈ '+n+' GC';return n}
-function apply(){
- document.body.dataset.grTheme=data.equipped.theme||'classic';document.body.dataset.grFrame=data.equipped.frame||'none';document.body.dataset.grBoard=data.equipped.board||'classic';document.body.dataset.grEffect=data.equipped.effect||'none';document.body.classList.toggle('grx-reduced-motion',!!prefs.reducedMotion);document.body.classList.toggle('grx-high-contrast',!!prefs.highContrast);document.body.classList.toggle('grx-large-controls',!!prefs.largeControls);
- const snd=$('soundBtn');if(snd&&prefs.sound!==null&&snd.dataset.grInit!=='1'){snd.dataset.grInit='1';if(snd.textContent.includes('♫')!==!!prefs.sound)snd.click()}
+function updateCoordinatesOverlay(){
+ const board=$('boardWrap');if(!board)return;
+ let layer=$('grxCoordinateOverlay');
+ if(!prefs.showCoordinates){
+  layer?.remove();
+  if(board.dataset.grxCoordPosition!==undefined){board.style.position=board.dataset.grxCoordPosition;delete board.dataset.grxCoordPosition}
+  return;
+ }
+ if(!layer){
+  if(getComputedStyle(board).position==='static'){board.dataset.grxCoordPosition=board.style.position||'';board.style.position='relative'}
+  layer=document.createElement('div');layer.id='grxCoordinateOverlay';layer.className='grx-coordinate-overlay';layer.setAttribute('aria-hidden','true');
+  layer.innerHTML='<div class="grx-coordinate-top">'+Array.from('ABCDEFGHI',x=>'<span>'+x+'</span>').join('')+'</div><div class="grx-coordinate-side">'+Array.from({length:9},(_,i)=>'<span>'+(9-i)+'</span>').join('')+'</div>';
+  board.appendChild(layer);
+ }
 }
+function apply(){
+ document.body.dataset.grTheme=data.equipped.theme||'classic';document.body.dataset.grFrame=data.equipped.frame||'none';document.body.dataset.grBoard=data.equipped.board||'classic';document.body.dataset.grEffect=data.equipped.effect||'none';
+ for(const [key,cls] of Object.entries({reducedMotion:'grx-reduced-motion',highContrast:'grx-high-contrast',largeControls:'grx-large-controls',compactUI:'grx-compact-ui'}))document.body.classList.toggle(cls,!!prefs[key]);
+ const snd=$('soundBtn'),api=window.GALRUSH_EXTENSION_API;
+ if(prefs.sound===null&&api?.getSoundEnabled)prefs.sound=!!api.getSoundEnabled();
+ if(snd&&prefs.sound!==null&&snd.dataset.grInit!=='1'){snd.dataset.grInit='1';if(snd.textContent.includes('♫')!==!!prefs.sound)snd.click()}
+ updateCoordinatesOverlay();
+}
+function notify(message){
+ let el=$('grxToast');if(!el){el=document.createElement('div');el.id='grxToast';document.body.appendChild(el)}
+ el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2400);
+}
+function getPreference(key){return Object.prototype.hasOwnProperty.call(prefBase,key)?prefs[key]:undefined}
+function setPreference(key,value){
+ if(!Object.prototype.hasOwnProperty.call(prefBase,key))return false;
+ if(key==='hapticLevel'&&!['off','light','medium','strong'].includes(value))return false;
+ prefs[key]=value;apply();savePrefs();if(root?.classList.contains('open'))render();return true;
+}
+window.GALRUSH_SETTINGS=Object.freeze({get:getPreference,set:setPreference,getAll:()=>({...prefs})});
 function save(){write(KEY,data)}function savePrefs(){write(PREF,prefs)}
 function card(title,value,desc){return '<article class="card"><b>'+title+'</b><div class="value">'+value+'</div><p>'+desc+'</p></article>'}
 function renderOverview(){
- const p=profile(),s=p.stats||{},w=Number(s.wins)||0,m=Number(s.matches)||0;
- return '<div class="section">ТВОЙ GAL RUSH</div><div class="grid">'+card('Баланс',balance()+' GC','Основной игровой кошелёк')+card('Опыт',Number(p.xp)||0,'XP профиля')+card('Победы',w,'Из '+m+' завершённых матчей')+card('Коллекция',data.owned.length+1,'Дополнительные оформления')+'</div><article class="card" style="margin-top:8px"><b>БЫСТРЫЕ ДЕЙСТВИЯ</b><p>Открывай существующие игровые разделы прямо отсюда.</p><div class="actions"><button class="btn primary" data-action="wallet">Заработать монеты</button><button class="btn" data-action="profile">Профиль и достижения</button><button class="btn" data-action="rules">Правила игры</button></div></article>'
+ const p=profile(),s=p.stats||{},w=Number(s.wins)||0,m=Number(s.matches)||0,owned=catalog.filter(i=>data.owned.includes(i.id)).length;
+ const winRate=m?Math.round(w/m*100):0;
+ return '<section class="club-hero"><div class="club-kicker">GAL RUSH · ТВОЯ БАЗА</div><h2>Клуб игрока</h2><p>Прогресс, задания, коллекция и параметры игры — в одном месте.</p><div class="club-badges"><span>◈ '+balance()+' GC</span><span>✦ '+owned+' предметов</span><span>♜ '+(Number(p.xp)||0)+' XP</span></div></section>'+
+ '<div class="section">ТВОЙ ПРОГРЕСС</div><div class="grid">'+card('Матчи',m,'Завершено партий')+card('Победы',w,'Процент побед · '+winRate+'%')+card('Коллекция',owned,'Косметические предметы')+card('Уровень',Math.max(1,Math.floor((Number(p.xp)||0)/100)+1),'Опыт профиля')+'</div>'+
+ '<div class="section">БЫСТРЫЙ ДОСТУП</div><div class="club-actions">'+
+ '<button class="club-action" data-tab="tasks"><span class="club-action-icon blue">▣</span><span><b>Миссии и награды</b><small>Задания дня · задачи недели</small></span><i>›</i></button>'+
+ '<button class="club-action" data-tab="store"><span class="club-action-icon purple">✦</span><span><b>Магазин и коллекция</b><small>Темы · рамки · поле · эффекты</small></span><i>›</i></button>'+
+ '<button class="club-action" data-tab="stats"><span class="club-action-icon green">◷</span><span><b>Статистика</b><small>Матчи · победы · серии</small></span><i>›</i></button>'+
+ '<button class="club-action" data-tab="settings"><span class="club-action-icon amber">⚙</span><span><b>Настройки игры</b><small>Звук · управление · доступность</small></span><i>›</i></button>'+
+ '</div><div class="club-feature-row"><button class="btn primary" data-action="competition">Открыть центр миссий</button><button class="btn" data-action="season">Сезонный пропуск</button></div>'+
+ '<p class="club-footnote">Игровая валюта и косметика пока хранятся на этом устройстве. Реальные покупки отключены.</p>';
 }
 function renderStore(){
  const cats=Object.keys(groups).map(k=>'<button class="cat '+(k===activeCategory?'active':'')+'" data-category="'+k+'">'+groups[k]+'</button>').join('');
- const items=catalog.filter(i=>i.group===activeCategory).map(i=>{
+ const ownedCount=catalog.filter(i=>data.owned.includes(i.id)).length;
+ const visibleItems=catalog.filter(i=>i.group===activeCategory&&(storeFilter==='all'||data.owned.includes(i.id)));
+ const items=visibleItems.map(i=>{
   const own=data.owned.includes(i.id),equipped=data.equipped[i.group]===i.id;
-  const label=equipped?'ИСПОЛЬЗУЕТСЯ':own?'ИСПОЛЬЗОВАТЬ':'◈ '+i.price+' GC';
-  return '<article class="item"><div class="item-icon">'+i.icon+'</div><div class="item-copy"><b>'+i.name+'</b><p>'+i.desc+'</p><small>'+i.rarity+' · '+(own?'В КОЛЛЕКЦИИ':i.price+' GC')+'</small></div><button class="btn '+(own?'':'primary')+'" data-item="'+i.id+'" '+(equipped?'disabled':'')+'>'+label+'</button></article>'
+  const label=equipped?'ИСПОЛЬЗУЕТСЯ':own?'НАДЕТЬ':'◈ '+i.price+' GC';
+  const rarityClass=i.rarity==='Легендарная'?'legendary':i.rarity==='Эпическая'?'epic':'rare';
+  return '<article class="item"><div class="item-icon">'+i.icon+'</div><div class="item-copy"><b>'+i.name+'</b><p>'+i.desc+'</p><small>'+i.rarity+'</small><span class="item-badge '+rarityClass+'">'+(equipped?'АКТИВНО':own?'В КОЛЛЕКЦИИ':'ДОСТУПНО')+'</span></div><button class="btn '+(own?'':'primary')+'" data-item="'+i.id+'" '+(equipped?'disabled':'')+'>'+label+'</button></article>'
  }).join('');
- return '<div class="section">НОВЫЕ КОСМЕТИЧЕСКИЕ ПРЕДМЕТЫ</div><div class="cats">'+cats+'</div>'+items+'<div class="actions"><button class="btn primary" data-action="mainShop">Открыть основной магазин · 45 предметов</button></div><p style="font-size:8px;color:#91b6a7;line-height:1.5">Покупки списывают GAL COINS из основного кошелька. Новые предметы сохраняются на этом устройстве. Серверная синхронизация пока не подключена.</p><article class="card" style="margin-top:12px"><b>ПОКУПКИ ЗА РЕАЛЬНЫЕ ДЕНЬГИ · СКОРО</b><p>Премиум-пропуск, отключение рекламы и поддержка проекта появятся после подключения российского платёжного оператора и проверки платежей. Сейчас оплата отключена — списания денег нет.</p></article>'
+ return '<section class="club-store-hero"><div><b>СОБЕРИ СВОЙ СТИЛЬ</b><small>Предметы меняют оформление, но не влияют на силу игрока.</small></div><strong>◈ '+balance()+' GC</strong></section>'+
+ '<div class="store-filter"><button class="'+(storeFilter==='all'?'active':'')+'" data-store-filter="all">Все предметы <b>'+catalog.length+'</b></button><button class="'+(storeFilter==='owned'?'active':'')+'" data-store-filter="owned">Моя коллекция <b>'+ownedCount+'</b></button></div>'+
+ '<div class="cats">'+cats+'</div>'+ (items||'<article class="card empty-collection"><b>В этой категории пока пусто</b><p>Сыграй ещё партии, получи GAL COINS и пополни коллекцию.</p><button class="btn primary" data-action="wallet">Как получить GC</button></article>')+
+ '<article class="club-coming-soon"><div class="coming-kicker">В РАЗРАБОТКЕ</div><b>Премиум-предметы и наборы</b><p>Покупки за реальные деньги появятся после подключения российского платёжного сервиса. Сейчас оплата отключена, списаний нет.</p><span>СКОРО</span></article>';
 }
 function renderStats(){
  const p=profile(),s=p.stats||{},m=Number(s.matches)||0,w=Number(s.wins)||0;
  return '<div class="section">ТАКТИЧЕСКАЯ СТАТИСТИКА</div><div class="grid">'+card('Матчи',m,'Завершённые партии')+card('Победы',w,'Успешные финиши')+card('Поражения',Number(s.losses)||0,'Партии без победы')+card('Процент побед',(m?Math.round(w/m*100):0)+'%','От общего числа матчей')+card('Барьеры',Number(s.barriersPlaced)||0,'Установлено препятствий')+card('Ходы',Number(s.moves)||0,'Перемещения')+card('Лучшая серия',Number(s.bestStreak)||0,'Победы подряд')+card('Рейтинг',Number(p.rating)||500,'Локальный рейтинг')+'</div><div class="actions"><button class="btn" data-action="profile">Полный профиль и история</button></div>'
 }
-function setting(key,title,desc){return '<label class="setting"><span class="setting-copy"><b>'+title+'</b><small>'+desc+'</small></span><input class="switch" type="checkbox" data-pref="'+key+'" '+(prefs[key]?'checked':'')+'></label>'}
+function setting(key,title,desc){
+ return '<label class="setting"><span class="setting-copy"><b>'+title+'</b><small>'+desc+'</small></span><input class="switch" type="checkbox" data-pref="'+key+'" '+(prefs[key]?'checked':'')+'></label>';
+}
+function prefSelect(key,title,desc,options){
+ return '<div class="setting select-setting"><span class="setting-copy"><b>'+title+'</b><small>'+desc+'</small></span><select class="select" data-pref-select="'+key+'">'+options.map(o=>'<option value="'+o.value+'" '+(prefs[key]===o.value?'selected':'')+'>'+o.label+'</option>').join('')+'</select></div>';
+}
 function renderTasks(){
- return '<div class="section">ЗАДАНИЯ И ДОСТИЖЕНИЯ</div><article class="card"><b>ЕЖЕДНЕВНЫЕ И НЕДЕЛЬНЫЕ ЗАДАНИЯ</b><p>В игре уже есть задания с наградами GAL COINS и XP. Открой профиль, чтобы посмотреть прогресс и забрать доступные награды.</p><div class="actions"><button class="btn primary" data-action="quests">Открыть задания</button><button class="btn" data-action="profile">Достижения и история</button></div></article><article class="card" style="margin-top:8px"><b>НАГРАДЫ ЗА МАТЧИ</b><p>Награды зависят от сложности. Рекламная награда доступна только при подключённом настоящем Android SDK и подтверждении просмотра.</p><div class="actions"><button class="btn" data-action="wallet">Открыть кошелёк</button></div></article>'
+ return '<section class="club-feature-row"><button class="btn primary" data-action="competition">Открыть центр миссий</button><button class="btn" data-action="season">Сезонный пропуск · 30 уровней</button></section>'+
+ '<div class="section">ЕЖЕДНЕВНЫЙ ПРОГРЕСС</div><article class="card"><b>Тактическая задача дня</b><p>Решай короткие игровые задачи, получай XP и развивай профиль. Задания и награды открываются в центре соревнований.</p><div class="actions"><button class="btn primary" data-action="competition">Перейти к задачам</button></div></article>'+
+ '<article class="card"><b>Недельный вызов</b><p>Играй матчи против ИИ и выполняй цели недели. Соревновательный рейтинг пока локальный, публичных турниров нет.</p><div class="actions"><button class="btn" data-action="stats">Моя статистика</button></div></article>'+
+ '<article class="club-coming-soon"><div class="coming-kicker">СКОРО</div><b>Сезонные таблицы и турниры</b><p>Публичные рейтинги и турниры появятся после серверной проверки правил матчей.</p></article>';
 }
 function renderSettings(){
- const snd=$('soundBtn')?.textContent.includes('♫')||false;prefs.sound=snd;
- return '<div class="section">УПРАВЛЕНИЕ И ОТОБРАЖЕНИЕ</div>'+setting('sound','Звуковые сигналы','Включает или выключает звуки ходов.')+setting('vibration','Виброотклик','Короткая вибрация при нажатии, если устройство поддерживает её.')+setting('reducedMotion','Уменьшить анимации','Снижает движение и вспышки интерфейса.')+setting('highContrast','Высокий контраст','Добавляет контуры ключевым областям.')+setting('largeControls','Крупные кнопки','Увеличивает основные кнопки для удобного касания.')+'<div class="section" style="margin-top:12px">ДАННЫЕ И ПРОФИЛЬ</div><article class="card"><b>РЕЗЕРВНАЯ КОПИЯ</b><p>Сохрани или восстанови профиль через встроенные функции игры.</p><div class="actions"><button class="btn primary" data-action="export">Экспорт профиля</button><button class="btn" data-action="import">Импорт профиля</button></div></article><article class="card" style="margin-top:8px"><b>СБРОС ОФОРМЛЕНИЯ</b><p>Удалятся только покупки и настройки GAL RUSH Club. Основной кошелёк и профиль останутся без изменений.</p><div class="actions"><button class="btn" data-action="reset">Сбросить оформление</button></div></article><p style="font-size:8px;color:#91b6a7;line-height:1.5">Баланс и профиль пока хранятся локально. Перед очисткой браузера экспортируй профиль.</p>'
+ const snd=window.GALRUSH_EXTENSION_API?.getSoundEnabled?.();
+ if(typeof snd==='boolean')prefs.sound=snd;
+ return '<section class="club-settings-hero"><b>Настрой GAL RUSH под себя</b><p>Изменения сохраняются на этом устройстве сразу после переключения.</p></section>'+
+ '<div class="section">ЗВУК И ОТКЛИК</div>'+
+ setting('sound','Звуки игры','Звуки ходов, барьеров и завершения партии.')+
+ setting('vibration','Виброотклик','Короткий отклик при нажатии, если устройство поддерживает вибрацию.')+
+ prefSelect('hapticLevel','Сила вибрации','Выбери длительность отклика.',[{value:'light',label:'Лёгкая'},{value:'medium',label:'Средняя'},{value:'strong',label:'Сильная'},{value:'off',label:'Отключена'}])+
+ '<div class="section">ВНЕШНИЙ ВИД</div>'+
+ setting('reducedMotion','Меньше анимаций','Отключает лишнее движение и вспышки интерфейса.')+
+ setting('highContrast','Высокий контраст','Усиливает контуры карточек и интерактивных элементов.')+
+ setting('largeControls','Крупные кнопки','Увеличивает зоны касания и основные действия.')+
+ setting('compactUI','Компактный интерфейс','Уменьшает отступы в Клубе и настройках.')+
+ setting('showCoordinates','Координаты поля','Показывает буквы и номера по краям игрового поля.')+
+ '<div class="section">ПАРТИЯ И ДАННЫЕ</div>'+
+ setting('confirmExit','Подтверждать выход из онлайн-комнаты','Предупреждение перед закрытием комнаты с другом.')+
+ '<article class="card"><b>РЕЗЕРВНАЯ КОПИЯ</b><p>Экспортируй профиль перед очисткой браузера или переносом на другое устройство.</p><div class="actions"><button class="btn primary" data-action="export">Экспорт профиля</button><button class="btn" data-action="import">Импорт профиля</button></div></article>'+
+ '<article class="card"><b>СБРОС ОФОРМЛЕНИЯ</b><p>Вернёт стандартную тему, рамку, поле и эффект. Баланс и игровой профиль не сбрасываются.</p><div class="actions"><button class="btn" data-action="reset">Сбросить оформление</button></div></article>'+
+ '<p class="club-footnote">Игровой прогресс и косметика пока хранятся локально. Онлайн-синхронизация профиля и перенос GC ещё не включены.</p>';
 }
 function render(){
  const c=$('grxContent');if(!c)return;
  c.innerHTML=activeTab==='overview'?renderOverview():activeTab==='store'?renderStore():activeTab==='stats'?renderStats():activeTab==='tasks'?renderTasks():renderSettings();
  root.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===activeTab));balance()
 }
-function open(tab){root.classList.add('open');activeTab=tab||'overview';render();$('grxClose').focus()}
-function close(){root.classList.remove('open');$('grxOpen')?.focus()}
+function open(tab){
+ activeTab=['overview','tasks','store','stats','settings'].includes(tab)?tab:'overview';
+ root.classList.add('open');render();$('grxContent').scrollTop=0;document.dispatchEvent(new CustomEvent('galrush:club-open',{detail:{tab:activeTab}}));$('grxClose')?.focus();
+}
+function close(){
+ if(!root.classList.contains('open'))return;
+ root.classList.remove('open');document.dispatchEvent(new CustomEvent('galrush:club-close'));document.querySelector('[data-grx-open-club]')?.focus();
+}
 function native(action){
  close();
  if(action==='wallet')$('walletButton')?.click();
+ if(action==='competition'){window.GALRUSH_COMPETITIVE?.open?.();return}
+ if(action==='season'){document.querySelector('[data-gr31-open]')?.click();return}
+ if(action==='stats'){open('stats');return}
  if(action==='mainShop'){$('walletButton')?.click();setTimeout(()=>$('shopTab')?.click(),100)}
  if(action==='profile')$('profileButton')?.click();
  if(action==='rules')$('helpBtn')?.click();
  if(action==='quests'){$('profileButton')?.click();setTimeout(()=>$('profileQuests')?.scrollIntoView({behavior:prefs.reducedMotion?'auto':'smooth',block:'start'}),100)}
  if(action==='export'){$('profileButton')?.click();setTimeout(()=>$('exportProfileBtn')?.click(),100)}
  if(action==='import'){$('profileButton')?.click();setTimeout(()=>$('importProfileBtn')?.click(),100)}
- if(action==='reset'&&confirm('Сбросить настройки и снять активное оформление? Купленные предметы, баланс и профиль сохранятся.')){data={...data,equipped:{...base.equipped}};const soundOn=$('soundBtn')?.textContent.includes('♫')||false;prefs={...prefBase,sound:soundOn};save();savePrefs();apply();render()}
+ if(action==='reset'&&confirm('Вернуть стандартное оформление? Баланс, профиль и коллекция останутся без изменений.')){data={...data,equipped:{...base.equipped}};save();apply();render();notify('Стандартное оформление восстановлено.')}
 }
 function buy(id){
  const i=catalog.find(x=>x.id===id);if(!i)return;
@@ -118,27 +196,31 @@ function buy(id){
   if(!window.GALRUSH_EXTENSION_API?.spendCoins?.(i.price)){alert('Недостаточно GAL COINS. Сыграй ещё партии или забери доступный ежедневный бонус.');return}
   data.owned.push(id)
  }
- data.equipped[i.group]=id;save();apply();render()
+ data.equipped[i.group]=id;save();apply();render();notify('Предмет применён: '+i.name)
 }
 root.addEventListener('click',e=>{
- const t=e.target.closest('[data-tab]'),c=e.target.closest('[data-category]'),i=e.target.closest('[data-item]'),a=e.target.closest('[data-action]');
- if(t){activeTab=t.dataset.tab;render()}if(c){activeCategory=c.dataset.category;render()}if(i)buy(i.dataset.item);if(a)native(a.dataset.action);if(e.target===root)close()
+ const t=e.target.closest('[data-tab]'),c=e.target.closest('[data-category]'),i=e.target.closest('[data-item]'),a=e.target.closest('[data-action]'),filter=e.target.closest('[data-store-filter]');
+ if(t){activeTab=t.dataset.tab;render()}if(c){activeCategory=c.dataset.category;render()}if(filter){storeFilter=filter.dataset.storeFilter;render()}if(i)buy(i.dataset.item);if(a)native(a.dataset.action);if(e.target===root)close()
 });
 root.addEventListener('change',e=>{
- const el=e.target.closest('[data-pref]');if(!el)return;
- const key=el.dataset.pref;prefs[key]=!!el.checked;
- if(key==='sound'){const b=$('soundBtn');if(b&&b.textContent.includes('♫')!==prefs.sound)b.click()}
- apply();savePrefs()
+ const check=e.target.closest('[data-pref]'),select=e.target.closest('[data-pref-select]');
+ if(check){const key=check.dataset.pref;prefs[key]=!!check.checked}
+ else if(select){prefs[select.dataset.prefSelect]=select.value}
+ else return;
+ apply();savePrefs();
+ notify('Настройка сохранена.');
 });
 $('grxClose').addEventListener('click',close);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('open'))close()});
-const openBtn=document.createElement('button');openBtn.id='grxOpen';openBtn.type='button';openBtn.title='Дополнительные функции';openBtn.setAttribute('aria-label','Открыть GAL RUSH Club');openBtn.textContent='✦';
-const header=$('soundBtn')?.parentElement;if(header)header.appendChild(openBtn);else document.body.appendChild(openBtn);
-openBtn.addEventListener('click',()=>open('overview'));
-document.addEventListener('click',e=>{if(prefs.vibration&&'vibrate'in navigator&&e.target.closest('button'))navigator.vibrate(10)},{passive:true});
+window.GALRUSH_EXPANSION=Object.freeze({open,close,refresh:apply,getState:()=>({owned:[...data.owned],equipped:{...data.equipped},preferences:{...prefs}})});
+document.addEventListener('click',e=>{
+ if(!prefs.vibration||!('vibrate'in navigator)||!e.target.closest('button'))return;
+ const duration=prefs.hapticLevel==='strong'?22:prefs.hapticLevel==='medium'?14:8;
+ if(prefs.hapticLevel!=='off')navigator.vibrate(duration);
+},{passive:true});
 const toast=$('toast');if(toast&&typeof MutationObserver!=='undefined')new MutationObserver(()=>{
  if(data.equipped.effect!=='effect_stars'&&data.equipped.effect!=='effect_pulse')return;
- const msg=(toast.textContent||'').toLowerCase();if(msg.includes('побед')||msg.includes('выиграл')||msg.includes('финиш')){$('boardWrap')?.classList.add('grx-celebrate');setTimeout(()=>$('boardWrap')?.classList.remove('grx-celebrate'),1500)}
+ const msg=(toast.textContent||'').toLowerCase();if(!prefs.reducedMotion&&(msg.includes('побед')||msg.includes('выиграл')||msg.includes('финиш'))){$('boardWrap')?.classList.add('grx-celebrate');setTimeout(()=>$('boardWrap')?.classList.remove('grx-celebrate'),1500)}
 }).observe(toast,{childList:true,subtree:true,characterData:true,attributes:true});
 apply();
 })();
