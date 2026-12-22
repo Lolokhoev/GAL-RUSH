@@ -33,6 +33,8 @@ test('bot difficulty and limited/infinite obstacle rules affect game logic', () 
   assert.ok(app.includes("if(!game.infinite&&actor.walls<=0)"));
   assert.ok(app.includes("if(!game.infinite)actor.walls--"));
   assert.ok(app.includes('function botTurn()'));
+  assert.ok(app.includes('function pathToGoal('));
+  assert.ok(app.includes('pathToGoal(game.players[rivalIndex]'));
   assert.ok(app.includes('function validWall(w)'));
 });
 
