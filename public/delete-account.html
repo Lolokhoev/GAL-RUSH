@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Удаление аккаунта — GAL RUSH</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;padding:24px 14px;min-height:100vh;background:#f4f7fc;color:#1b2e47;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    main{width:min(100%,520px);margin:7vh auto;padding:24px;border:1px solid #e0e8f3;border-radius:20px;background:#fff;box-shadow:0 16px 44px #18345612}
+    .brand{font-size:11px;font-weight:950;letter-spacing:1.5px;color:#2b69d9}
+    h1{margin:9px 0 5px;font-size:26px;line-height:1.15;letter-spacing:-.6px}
+    p{margin:9px 0;color:#64758c;font-size:13px}
+    label{display:block;margin:14px 0 6px;color:#718198;font-size:10px;font-weight:900;letter-spacing:.8px}
+    input{width:100%;height:44px;padding:0 12px;border:1px solid #dce5f1;border-radius:11px;background:#fbfcfe;color:#1b2e47;font:inherit;font-size:14px}
+    button{min-height:42px;padding:0 14px;border:1px solid #dce5f1;border-radius:11px;background:#f4f7fc;color:#435b78;font:inherit;font-size:12px;font-weight:900;cursor:pointer}
+    button.primary{border-color:#2869e8;background:#2869e8;color:white}
+    button.danger{border-color:#b83f46;background:#b83f46;color:#fff}
+    button:disabled{opacity:.55;cursor:wait}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .status{margin-top:14px;padding:11px 12px;border:1px solid #dce7f5;border-radius:11px;background:#f3f7fd;color:#526984;font-size:12px}
+    .status.error{border-color:#f0d7d7;background:#fff6f6;color:#a33c43}
+    .status.success{border-color:#caebdc;background:#f1fbf6;color:#17764f}
+    .warning{margin-top:17px;padding:12px;border:1px solid #f0dfc9;border-radius:12px;background:#fffaf3;color:#85623a;font-size:12px}
+    .small{margin-top:20px;font-size:11px}
+    a{color:#2869d9}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand">GAL RUSH</div>
+  <h1>Удаление аккаунта</h1>
+  <p>На этой странице можно запросить удаление аккаунта GAL RUSH и связанных с ним серверных данных.</p>
+
+  <section id="loginPanel">
+    <p>Войди с email и паролем, которые использовал при создании аккаунта. Пароль обрабатывается Supabase Auth и не отправляется разработчику GAL RUSH.</p>
+    <form id="loginForm">
+      <label for="email">EMAIL</label>
+      <input id="email" type="email" autocomplete="username" required maxlength="254" placeholder="name@example.com">
+      <label for="password">ПАРОЛЬ</label>
+      <input id="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128">
+      <div class="actions"><button class="primary" id="loginButton" type="submit">ВОЙТИ И ПРОДОЛЖИТЬ</button></div>
+    </form>
+  </section>
+
+  <section id="accountPanel" hidden>
+    <p>Выполнен вход в аккаунт <strong id="accountEmail"></strong>.</p>
+    <div class="warning"><strong>Это действие необратимо.</strong> Будут удалены учётная запись, username, профиль, список друзей и заявки, приглашения и комнаты, реакции и связанные с аккаунтом серверные записи. Локальные настройки и сохранения на других устройствах могут потребовать отдельной очистки данных приложения.</div>
+    <div class="actions">
+      <button class="danger" id="deleteButton" type="button">УДАЛИТЬ АККАУНТ И ДАННЫЕ</button>
+      <button id="signoutButton" type="button">ВЫЙТИ</button>
+    </div>
+  </section>
+
+  <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+  <p class="small"><a href="./privacy-policy.html">Политика конфиденциальности</a> · <a href="./">Вернуться в GAL RUSH</a></p>
+</main>
+<script src="./gal-rush-backend-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const loginPanel = $('loginPanel');
+  const accountPanel = $('accountPanel');
+  const statusBox = $('status');
+  let client = null;
+  let session = null;
+  let busy = false;
+
+  function status(message, kind='') {
+    statusBox.hidden = false;
+    statusBox.className = 'status' + (kind ? ' ' + kind : '');
+    statusBox.textContent = message;
+  }
+  function showSession(next) {
+    session = next || null;
+    loginPanel.hidden = !!session;
+    accountPanel.hidden = !session;
+    $('accountEmail').textContent = session?.user?.email || '';
+    if (session) status('Аккаунт подтверждён. Можно удалить его вместе с серверными данными.');
+  }
+  async function init() {
+    const config = window.GALRUSH_BACKEND_CONFIG || {};
+    const createClient = window.supabase?.createClient;
+    if (!config.url || !config.publishableKey || typeof createClient !== 'function') {
+      status('Не удалось подключиться к сервису аккаунтов. Проверь интернет и обнови страницу.', 'error');
+      return;
+    }
+    client = createClient(config.url, config.publishableKey, {
+      auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
+    });
+    const { data, error } = await client.auth.getSession();
+    if (error) { status('Не удалось проверить сессию: ' + error.message, 'error'); return; }
+    showSession(data.session);
+    client.auth.onAuthStateChange((_event,next) => showSession(next));
+  }
+
+  $('loginForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy || !client) return;
+    const email = $('email').value.trim();
+    const password = $('password').value;
+    if (!email || !password) return status('Укажи email и пароль.', 'error');
+    busy = true;
+    $('loginButton').disabled = true;
+    status('Проверяем данные входа…');
+    try {
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      showSession(data.session);
+    } catch (error) {
+      status(error?.message || 'Не удалось войти. Проверь email и пароль.', 'error');
+    } finally {
+      busy = false;
+      $('loginButton').disabled = false;
+    }
+  });
+
+  $('deleteButton').addEventListener('click', async () => {
+    if (busy || !client || !session?.user) return;
+    const confirmed = window.confirm('Удалить аккаунт GAL RUSH и связанные серверные данные без возможности восстановления?');
+    if (!confirmed) return;
+    busy = true;
+    $('deleteButton').disabled = true;
+    $('signoutButton').disabled = true;
+    status('Удаляем аккаунт и связанные серверные данные…');
+    try {
+      const { data, error } = await client.functions.invoke('delete-account');
+      if (error || data?.deleted !== true) throw new Error(error?.message || data?.error || 'Сервис не подтвердил удаление.');
+      try { await client.auth.signOut({ scope:'global' }); } catch {}
+      showSession(null);
+      $('loginForm').reset();
+      loginPanel.hidden = true;
+      accountPanel.hidden = true;
+      status('Аккаунт удалён. Связанные серверные данные удалены.', 'success');
+    } catch (error) {
+      status(error?.message || 'Не удалось удалить аккаунт. Повтори попытку позже.', 'error');
+    } finally {
+      busy = false;
+      $('deleteButton').disabled = false;
+      $('signoutButton').disabled = false;
+    }
+  });
+
+  $('signoutButton').addEventListener('click', async () => {
+    if (!client) return;
+    await client.auth.signOut();
+    showSession(null);
+    status('Ты вышел из аккаунта.');
+  });
+
+  init().catch(error => status(error?.message || 'Ошибка инициализации.', 'error'));
+})();
+</script>
+</body>
+</html>
