@@ -10,6 +10,36 @@ const mainDir = path.join(projectRoot, 'android/app/src/main');
 const valuesDir = path.join(mainDir, 'res/values');
 const appDir = path.join(projectRoot, 'android/app');
 mkdirSync(valuesDir, { recursive: true });
+const javaDir = path.join(mainDir, 'java/com/getcapacitor/myapp');
+mkdirSync(javaDir, { recursive: true });
+
+writeFileSync(path.join(valuesDir, 'styles.xml'), `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <item name="windowActionBar">false</item>
+    <item name="windowNoTitle">true</item>
+    <item name="android:background">@null</item>
+  </style>
+  <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+    <item name="android:background">@drawable/splash</item>
+  </style>
+</resources>`);
+
+writeFileSync(path.join(javaDir, 'MainActivity.java'), `package com.getcapacitor.myapp;
+
+import android.os.Bundle;
+import androidx.activity.EdgeToEdge;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+    }
+}
+`);
+
 
 writeFileSync(path.join(mainDir, 'AndroidManifest.xml'),
   '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name=".MainActivity"/></application></manifest>');
@@ -59,6 +89,14 @@ strings = readFileSync(path.join(valuesDir, 'strings.xml'), 'utf8');
 assert.doesNotMatch(manifest, /com\.google\.android\.gms\.ads\.APPLICATION_ID/);
 assert.doesNotMatch(strings, /admob_app_id|ca-app-pub-3940256099942544/);
 assert.equal((manifest.match(/tools:node="remove"/g)||[]).length, 2);
+const styles = readFileSync(path.join(valuesDir, 'styles.xml'), 'utf8');
+const colors = readFileSync(path.join(valuesDir, 'colors.xml'), 'utf8');
+const mainActivity = readFileSync(path.join(javaDir, 'MainActivity.java'), 'utf8');
+assert.match(colors, /<color name="gal_rush_splash_background">#071A31<\/color>/);
+assert.match(styles, /windowSplashScreenBackground/);
+assert.match(styles, /postSplashScreenTheme/);
+assert.match(mainActivity, /GAL_RUSH_BOOT_BACKGROUND/);
+assert.match(mainActivity, /setBackgroundColor\(Color\.rgb\(7, 26, 49\)\)/);
 
 // Release signing reads secrets from environment variables, never from committed text.
 run(configureSigning, {
@@ -74,4 +112,4 @@ assert.match(gradle, /signingConfig signingConfigs\.release/);
 assert.doesNotMatch(gradle, /mock-store-password|mock-key-password/);
 
 rmSync(projectRoot, { recursive: true, force: true });
-console.log('Android 3.8.0 version metadata, test-vs-production AdMob identifiers, and environment-only release signing passed.');
+console.log('Android version metadata, splash-screen background, test-vs-production AdMob identifiers, and environment-only release signing passed.');
