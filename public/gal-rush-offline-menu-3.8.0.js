@@ -176,11 +176,11 @@
     landing = document.createElement('main');
     landing.id = 'grOfflineLanding';
     landing.setAttribute('aria-label','GAL RUSH — главное меню');
-    landing.innerHTML = '<img class="gr-start-icon" src="./icons/gal-rush-icon.webp" alt="GAL RUSH"><div class="gr-start-title">GAL RUSH</div><div class="gr-start-sub">TACTICAL STRATEGY</div><p class="gr-start-desc">Продумывай ходы, ставь препятствия и опереди соперника. Твоя стратегия — твоя победа.</p><button class="gr-start-play" type="button" data-offline-play>ИГРАТЬ</button><button class="gr-start-secondary" type="button" data-offline-rules>КАК ИГРАТЬ</button><div class="gr-start-foot">ОФЛАЙН · БЕЗ РЕГИСТРАЦИИ</div>';
+    landing.innerHTML = '<img class="gr-start-icon" src="./icons/icons/icon.svg" alt="GAL RUSH"><div class="gr-start-title">GAL RUSH</div><div class="gr-start-sub">TACTICAL STRATEGY</div><p class="gr-start-desc">Продумывай ходы, ставь препятствия и опереди соперника. Твоя стратегия — твоя победа.</p><button class="gr-start-play" type="button" data-offline-play>ИГРАТЬ</button><button class="gr-start-secondary" type="button" data-offline-rules>КАК ИГРАТЬ</button><div class="gr-start-foot">ОФЛАЙН · БЕЗ РЕГИСТРАЦИИ</div>';
     document.body.appendChild(landing);
     splash = document.createElement('div');
     splash.id = 'grOfflineSplash';
-    splash.innerHTML = '<div class="gr-splash-core"><img src="./icons/gal-rush-icon.webp" alt=""><b>GAL RUSH</b><small>TACTICAL STRATEGY</small><span class="gr-splash-line"><i></i></span></div>';
+    splash.innerHTML = '<div class="gr-splash-core"><img src="./icons/icons/icon.svg" alt=""><b>GAL RUSH</b><small>TACTICAL STRATEGY</small><span class="gr-splash-line"><i></i></span></div>';
     document.body.appendChild(splash);
     setTimeout(() => { splash?.classList.add('hide'); setTimeout(() => splash?.remove(), 650); }, 1750);
     landing.addEventListener('click', event => {
