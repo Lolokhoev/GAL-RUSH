@@ -13,7 +13,7 @@ test('web-only experience is attached to the web build, not the offline APK', ()
   const webTags = attach.slice(attach.indexOf('] : [', attach.indexOf('const tags = offlineBuild ? [')));
   assert.ok(webTags.includes('gal-rush-web-experience.js'));
   assert.equal(offline.includes('gal-rush-web-experience.js'), false);
-  assert.equal(attach.includes("'gal-rush-web-experience.js'"), true);
+  assert.equal(attach.includes("./gal-rush-web-experience.js"), true);
 });
 
 test('the setup wizard presents the three requested playable modes in sequence', () => {
