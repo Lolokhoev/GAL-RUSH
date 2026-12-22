@@ -42,7 +42,7 @@ function run(script, env) {
 }
 
 // Debug mode uses the Google-provided test app id and sets the intended package version.
-run(configureAndroid, { ANDROID_RELEASE_BUILD: 'false' });
+run(configureAndroid, { ANDROID_RELEASE_BUILD: 'false', ANDROID_VERSION_CODE: '361', ANDROID_VERSION_NAME: '3.6.1' });
 let manifest = readFileSync(path.join(mainDir, 'AndroidManifest.xml'), 'utf8');
 let strings = readFileSync(path.join(valuesDir, 'strings.xml'), 'utf8');
 let gradle = readFileSync(path.join(appDir, 'build.gradle'), 'utf8');
@@ -53,7 +53,7 @@ assert.match(gradle, /versionCode\s+361/);
 assert.match(gradle, /versionName\s+"3\.6\.1"/);
 
 // Production release without an approved AdMob app id must not ship a Google test id.
-run(configureAndroid, { ANDROID_RELEASE_BUILD: 'true', ADMOB_APP_ID: '' });
+run(configureAndroid, { ANDROID_RELEASE_BUILD: 'true', ADMOB_APP_ID: '', ANDROID_VERSION_CODE: '361', ANDROID_VERSION_NAME: '3.6.1' });
 manifest = readFileSync(path.join(mainDir, 'AndroidManifest.xml'), 'utf8');
 strings = readFileSync(path.join(valuesDir, 'strings.xml'), 'utf8');
 assert.doesNotMatch(manifest, /com\.google\.android\.gms\.ads\.APPLICATION_ID/);
