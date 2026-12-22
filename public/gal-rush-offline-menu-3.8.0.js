@@ -3,7 +3,7 @@
   if (!window.GALRUSH_OFFLINE_BUILD || window.GALRUSH_OFFLINE_MENU) return;
 
   const difficultyNames = {easy:'Лёгкая',normal:'Средняя',hard:'Сложная',expert:'Эксперт'};
-  let root = null, screen = null, home = null, selectedDifficulty = 'normal', busy = false, rootObserver = null;
+  let root = null, screen = null, home = null, landing = null, splash = null, landingOpen = true, selectedDifficulty = 'normal', busy = false, rootObserver = null;
 
   const style = document.createElement('style');
   style.id = 'galrush-offline-menu-380-style';
@@ -54,6 +54,36 @@
     '@media(max-width:360px){#grV2 #grOfflineHome{padding-left:13px;padding-right:13px;gap:17px}#grV2 #grOfflineHome .gr38-level{font-size:10px;min-height:45px}#grV2 #grOfflineHome .gr38-mode{min-height:76px;padding:11px;gap:10px}#grV2 #grOfflineHome .gr38-icon{width:42px;height:42px;font-size:21px}#grV2 #grOfflineHome .gr38-modecopy strong{font-size:14px}#grV2 #grOfflineHome .gr38-modecopy small{font-size:11px}}',
     '@media(prefers-reduced-motion:reduce){#grV2 #grOfflineHome *{transition:none!important;animation:none!important}}'
   ].join('\n');
+  style.textContent += [
+    '#grOfflineLanding{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-sizing:border-box;width:100vw;height:100vh;height:100dvh;overflow:auto;padding:calc(26px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 16%,#174b9b 0%,#0c2b61 42%,#071a3b 100%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;text-align:center}',
+    '#grOfflineLanding:before,#grOfflineLanding:after{content:"";position:absolute;border:1px solid #78b9ff22;border-radius:50%;width:min(88vw,420px);aspect-ratio:1;pointer-events:none;animation:grOrbit 12s linear infinite}',
+    '#grOfflineLanding:after{width:min(108vw,520px);animation-duration:18s;animation-direction:reverse}',
+    '#grOfflineLanding .gr-start-icon{width:min(54vw,230px);aspect-ratio:1;object-fit:cover;border-radius:28%;box-shadow:0 22px 65px #0008,0 0 0 1px #ffffff38;animation:grLogoIn .85s cubic-bezier(.16,1,.3,1) both}',
+    '#grOfflineLanding .gr-start-title{position:relative;margin:25px 0 7px;font-size:clamp(34px,10vw,52px);font-weight:1000;letter-spacing:-1.8px;line-height:1;text-shadow:0 5px 22px #0007}',
+    '#grOfflineLanding .gr-start-sub{position:relative;margin:0;color:#c5dcff;font-size:11px;font-weight:850;letter-spacing:3px}',
+    '#grOfflineLanding .gr-start-desc{position:relative;max-width:310px;margin:17px auto 26px;color:#d0e2ff;font-size:14px;line-height:1.55}',
+    '#grOfflineLanding .gr-start-play{position:relative;width:min(100%,360px);min-height:60px;border:1px solid #b9e3ff;border-radius:18px;background:linear-gradient(110deg,#fff,#d7edff);color:#123d78;font-size:15px;font-weight:1000;letter-spacing:1.1px;box-shadow:0 12px 30px #001c4e77;transition:transform .18s,filter .18s}',
+    '#grOfflineLanding .gr-start-play:active{transform:scale(.97);filter:brightness(.96)}',
+    '#grOfflineLanding .gr-start-secondary{position:relative;margin-top:12px;padding:12px 18px;border:1px solid #b8d7ff55;border-radius:13px;background:#ffffff0d;color:#e5f1ff;font-size:11px;font-weight:850;letter-spacing:.8px}',
+    '#grOfflineLanding .gr-start-foot{position:relative;margin-top:30px;color:#a8c9f4;font-size:10px;letter-spacing:1.3px}',
+    '#grOfflineLanding .gr-start-rules{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:22px;background:#061b3bd9;backdrop-filter:blur(12px)}',
+    '#grOfflineLanding .gr-start-rules-card{width:min(100%,360px);padding:22px;border:1px solid #ffffff2a;border-radius:22px;background:linear-gradient(145deg,#153f78,#0d2a55);text-align:left;box-shadow:0 24px 70px #0008}',
+    '#grOfflineLanding .gr-start-rules-card h2{margin:0 0 12px;font-size:21px}#grOfflineLanding .gr-start-rules-card p{color:#d0e2ff;font-size:12px;line-height:1.6}#grOfflineLanding .gr-start-rules-card button{width:100%;min-height:44px;margin-top:10px;border:0;border-radius:12px;background:#e6f3ff;color:#123d78;font-weight:950}',
+    '#grOfflineSplash{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#1764c8 0%,#0b2b65 54%,#061632 100%);transition:opacity .55s ease,visibility .55s ease}',
+    '#grOfflineSplash.hide{opacity:0;visibility:hidden;pointer-events:none}',
+    '#grOfflineSplash .gr-splash-core{display:flex;flex-direction:column;align-items:center;gap:19px;animation:grSplashEnter .8s cubic-bezier(.16,1,.3,1) both}',
+    '#grOfflineSplash img{width:min(42vw,170px);aspect-ratio:1;border-radius:27%;box-shadow:0 18px 55px #0008,0 0 0 1px #ffffff4d;animation:grSplashPulse 1.5s ease-in-out infinite}',
+    '#grOfflineSplash b{font-size:20px;letter-spacing:4px;color:#fff;font-weight:1000}',
+    '#grOfflineSplash small{font-size:9px;letter-spacing:2px;color:#b8d8ff}',
+    '#grOfflineSplash .gr-splash-line{width:120px;height:3px;overflow:hidden;border-radius:9px;background:#ffffff30}',
+    '#grOfflineSplash .gr-splash-line i{display:block;width:45%;height:100%;border-radius:9px;background:#fff;animation:grSplashLoad 1.2s ease-in-out infinite}',
+    '@keyframes grLogoIn{from{opacity:0;transform:translateY(25px) scale(.86)}to{opacity:1;transform:none}}',
+    '@keyframes grSplashEnter{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}',
+    '@keyframes grSplashPulse{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.035)}}',
+    '@keyframes grSplashLoad{from{transform:translateX(-130%)}to{transform:translateX(260%)}}',
+    '@keyframes grOrbit{to{transform:rotate(360deg)}}',
+    '@media(prefers-reduced-motion:reduce){#grOfflineLanding *,#grOfflineLanding:before,#grOfflineLanding:after,#grOfflineSplash *{animation:none!important;transition:none!important}}'
+  ].join('\\n');
   document.head.appendChild(style);
 
   function markup() {
@@ -143,6 +173,34 @@
     home.setAttribute('aria-label', 'GAL RUSH — выбор режима');
     home.innerHTML = markup();
     screen.appendChild(home);
+    landing = document.createElement('main');
+    landing.id = 'grOfflineLanding';
+    landing.setAttribute('aria-label','GAL RUSH — главное меню');
+    landing.innerHTML = '<img class="gr-start-icon" src="./icons/gal-rush-icon.webp" alt="GAL RUSH"><div class="gr-start-title">GAL RUSH</div><div class="gr-start-sub">TACTICAL STRATEGY</div><p class="gr-start-desc">Продумывай ходы, ставь препятствия и опереди соперника. Твоя стратегия — твоя победа.</p><button class="gr-start-play" type="button" data-offline-play>ИГРАТЬ</button><button class="gr-start-secondary" type="button" data-offline-rules>КАК ИГРАТЬ</button><div class="gr-start-foot">ОФЛАЙН · БЕЗ РЕГИСТРАЦИИ</div>';
+    document.body.appendChild(landing);
+    splash = document.createElement('div');
+    splash.id = 'grOfflineSplash';
+    splash.innerHTML = '<div class="gr-splash-core"><img src="./icons/gal-rush-icon.webp" alt=""><b>GAL RUSH</b><small>TACTICAL STRATEGY</small><span class="gr-splash-line"><i></i></span></div>';
+    document.body.appendChild(splash);
+    setTimeout(() => { splash?.classList.add('hide'); setTimeout(() => splash?.remove(), 650); }, 1750);
+    landing.addEventListener('click', event => {
+      if (event.target.closest('[data-offline-play]')) {
+        landingOpen = false;
+        landing.style.display = 'none';
+        home.style.display = 'flex';
+        home.removeAttribute('aria-hidden');
+        return;
+      }
+      if (event.target.closest('[data-offline-rules]')) {
+        const panel = document.createElement('div');
+        panel.className = 'gr-start-rules';
+        panel.innerHTML = '<div class="gr-start-rules-card"><h2>Как играть</h2><p>Передвигай свою фигуру по клеткам к противоположному краю поля. Ставь препятствия, чтобы замедлить соперника, но не перекрывай путь полностью. Побеждает тот, кто первым доберётся до финиша.</p><button type="button" data-rules-close>ПОНЯТНО</button></div>';
+        panel.addEventListener('click', e => { if(e.target===panel||e.target.closest('[data-rules-close]')) panel.remove(); });
+        landing.appendChild(panel);
+      }
+    });
+    home.style.display = 'none';
+    home.setAttribute('aria-hidden','true');
     home.addEventListener('click', event => {
       const level = event.target.closest('[data-level]');
       if (level && !busy) {
@@ -157,6 +215,8 @@
     const syncHome = () => {
       const inMatch = root.classList.contains('match');
       if (inMatch) {
+        landingOpen = false;
+        if (landing) landing.style.display = 'none';
         home?.setAttribute('aria-hidden', 'true');
         home?.style.removeProperty('display');
         home?.style.removeProperty('visibility');
@@ -169,25 +229,36 @@
       root.style.setProperty('opacity', '1', 'important');
       screen.style.setProperty('display', 'flex', 'important');
       screen.style.setProperty('visibility', 'visible', 'important');
-      home?.removeAttribute('aria-hidden');
-      home?.style.setProperty('display', 'flex', 'important');
-      home?.style.setProperty('visibility', 'visible', 'important');
+      if (landingOpen) {
+        home?.setAttribute('aria-hidden','true');
+        home?.style.setProperty('display','none','important');
+        landing?.style.setProperty('display','flex','important');
+        landing?.style.setProperty('visibility','visible','important');
+      } else {
+        landing?.style.setProperty('display','none','important');
+        home?.removeAttribute('aria-hidden');
+        home?.style.setProperty('display', 'flex', 'important');
+        home?.style.setProperty('visibility', 'visible', 'important');
+      }
     };
     rootObserver = new MutationObserver(syncHome);
     rootObserver.observe(root, { attributes: true, attributeFilter: ['class', 'hidden'] });
     document.addEventListener('click', event => {
       const homeButton = event.target?.closest?.('#grV2 #g2-modal [data-act="home"]');
-      if (homeButton) setTimeout(syncHome, 0);
+      if (homeButton) {
+        landingOpen = true;
+        setTimeout(syncHome, 0);
+      }
     }, true);
     syncHome();
     window.GALRUSH_OFFLINE_MENU = Object.freeze({
-      version: '3.8.0',
+      version: '3.8.2',
       start,
       getDifficulty: () => selectedDifficulty,
       getModes: () => ['ai', 'local', 'practice']
     });
     window.GALRUSH_RELEASE = Object.assign({}, window.GALRUSH_RELEASE || {}, {
-      version: '3.8.0',
+      version: '3.8.2',
       edition: 'russia-offline',
       features: ['ai-match', 'local-two-player', 'free-practice', 'four-ai-difficulties']
     });
