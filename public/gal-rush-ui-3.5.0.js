@@ -97,6 +97,14 @@ body.grx-large-controls #grxHub .btn,body.grx-large-controls #grxHub .tab{min-he
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 body.grx-reduced-motion *,body.grx-reduced-motion *:before,body.grx-reduced-motion *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 
+#grV2 .gr29-account-shortcut{display:flex;align-items:center;gap:11px;width:100%;margin-top:12px;padding:13px;border:1px solid #e1e9f4;border-radius:17px;background:#fff;color:#203650;text-align:left;box-shadow:0 7px 20px #1c3d6810;transition:transform .18s ease,border-color .18s ease}
+#grV2 .gr29-account-shortcut:active{transform:scale(.99)}
+#grV2 .gr29-account-icon{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:13px;background:#edf3ff;color:#2869e8;font-size:18px}
+#grV2 .gr29-account-copy{flex:1;min-width:0}
+#grV2 .gr29-account-copy b{display:block;color:#203650;font-size:12px}
+#grV2 .gr29-account-copy small{display:block;margin-top:3px;color:#8594a8;font-size:9px}
+#grV2 .gr29-account-arrow{color:#97a6b9;font-size:20px}
+
 #grV2 .gr29-greeting{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 2px 1px;animation:grRise .32s both}
 #grV2 .gr29-greeting small{display:block;color:#6d83a0;font-size:8px;font-weight:950;letter-spacing:1.35px}
 #grV2 .gr29-greeting h2{margin:5px 0 0;color:#1b304a;font-size:23px;line-height:1.08;letter-spacing:-.7px;font-weight:1000}
