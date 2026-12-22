@@ -1,6 +1,6 @@
 const CACHE = 'gal-rush-v3.6.1';
 const FILES = [
-  './','./index.html','./manifest.webmanifest','./privacy-policy.html','./icons/icon.svg',
+  './','./index.html','./manifest.webmanifest','./privacy-policy.html','./delete-account.html','./icons/icon.svg',
   './gal-rush-expansion.js','./gal-rush-stage2.js',
   './gal-rush-ads-config.js','./gal-rush-ads.js','./gal-rush-next-stage.js','./gal-rush-2.1-navigation.js',
   './gal-rush-mobile-2.3.js','./gal-rush-ai-2.4.js','./gal-rush-wallrush-ui-2.5.js',
