@@ -120,7 +120,7 @@ style.textContent=`
 @media(prefers-reduced-motion:reduce){#galRushWebApp *,#galRushWebApp *:before,#galRushWebApp *:after{animation:none!important;transition:none!important}}
 `;
 document.head.appendChild(style);document.body.appendChild(app);
-const canvas=el('#gwBoard');const ctx=canvas.getContext('2d');setTheme();
+canvas=el('#gwBoard');ctx=canvas.getContext('2d');setTheme();
 
 function sound(kind){if(!settings.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audio||=new Audio();if(audio.state==='suspended')audio.resume();const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=kind==='wall'?220:kind==='win'?660:420;gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.08,audio.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.16);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.17)}catch{}}
 function setStatus(message){el('[data-game-status]').textContent=message}
