@@ -50,16 +50,12 @@ const injected = `<script>
   const tapCell = (col, row) => {
     const canvas = document.getElementById('gwBoard');
     const rect = canvas.getBoundingClientRect();
-    const boardSize = Math.min(rect.width, rect.height) - 16;
-    const cell = boardSize / 9;
-    const ox = (rect.width - boardSize) / 2;
-    const oy = (rect.height - boardSize) / 2;
-    canvas.dispatchEvent(new PointerEvent('pointerup', {
-      bubbles: true,
-      clientX: rect.left + ox + (col + .5) * cell,
-      clientY: rect.top + oy + (row + .5) * cell,
-      pointerType: 'touch'
-    }));
+    const board = window.GALRUSH_WEB_EXPERIENCE.getState()?.board;
+    if (!board) throw new Error('Board geometry was not initialized before input.');
+    const clientX = rect.left + board.x + (col + .5) * board.cell;
+    const clientY = rect.top + board.y + (row + .5) * board.cell;
+    canvas.dispatchEvent(new PointerEvent('pointerup', {bubbles:true,clientX,clientY,pointerType:'touch'}));
+    canvas.dispatchEvent(new MouseEvent('click', {bubbles:true,clientX,clientY}));
   };
   const waitForTurn = async (turn, timeout=6000) => {
     const started=Date.now();

@@ -54,6 +54,8 @@ test('the board uses dimensional sphere and obstacle rendering with touch input'
   assert.ok(app.includes('createRadialGradient'));
   assert.ok(app.includes('createLinearGradient'));
   assert.ok(app.includes("canvas.addEventListener('pointerup',boardClick)"));
+  assert.ok(app.includes("canvas.addEventListener('click',boardClick)"));
+  assert.ok(app.includes('board:metrics?.board?{...metrics.board}:null'));
   assert.ok(app.includes('touch-action:manipulation'));
 });
 
