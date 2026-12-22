@@ -4,6 +4,18 @@ const htmlPath = new URL('../index.html', import.meta.url);
 let html = readFileSync(htmlPath, 'utf8');
 const offlineBuild = process.env.GALRUSH_OFFLINE_BUILD === 'true';
 
+if (offlineBuild) {
+  // Hide the original game UI before the first WebView paint. The offline
+  // launcher reveals it only after the menu controller has attached.
+  const bootGuard = '<style id="gal-rush-offline-boot-guard">html,body{background-color:#071A31!important}#grV2{visibility:hidden!important}</style>';
+  if (!html.includes('id="gal-rush-offline-boot-guard"')) {
+    const headEnd = html.toLowerCase().lastIndexOf('</head>');
+    if (headEnd < 0) throw new Error('Offline startup guard could not be inserted: </head> is missing.');
+    html = html.slice(0, headEnd) + '\n' + bootGuard + '\n' + html.slice(headEnd);
+  }
+}
+
+
 const viewportMeta = html.match(/<meta\b(?=[^>]*name=["']viewport["'])[^>]*>/i)?.[0];
 if (!viewportMeta) throw new Error('GAL RUSH viewport meta tag is missing.');
 if (!/viewport-fit=cover/i.test(viewportMeta)) {
@@ -74,8 +86,8 @@ if (offlineBuild) {
     return allowedOfflineScripts.has(file) ? tag : '';
   });
   // Keep the entire main game-runtime inline script intact.
-  html = html.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH 3.8.2</title>');
-  html = html.replace(/<span id="buildText">[^<]*<\/span>/, '<span id="buildText">3.8.0</span>');
+  html = html.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH 3.8.3</title>');
+  html = html.replace(/<span id="buildText">[^<]*<\/span>/, '<span id="buildText">3.8.3</span>');
 
 }
 
@@ -120,4 +132,4 @@ if (offlineBuild) {
   if (!html.includes('gal-rush-offline-menu-3.8.0.js')) throw new Error('Minimal offline menu is missing.');
 }
 writeFileSync(htmlPath, html, 'utf8');
-console.log('Attached GAL RUSH ' + (offlineBuild ? 'animated Russia offline 3.8.2' : 'full web') + ' runtime.');
+console.log('Attached GAL RUSH ' + (offlineBuild ? 'animated Russia offline 3.8.3' : 'full web') + ' runtime.');
