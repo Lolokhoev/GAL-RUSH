@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??f}catch{return f}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const base={owned:[],equipped:{theme:'classic',frame:'none',board:'classic',effect:'none'}};
-const prefBase={sound:null,reducedMotion:false,vibration:true,highContrast:false,largeControls:false};
+const prefBase={sound:null,reducedMotion:false,vibration:true,highContrast:false,largeControls:false,compactUI:false,showCoordinates:false,confirmExit:true,hapticLevel:'light'};
 let data=read(KEY,base),prefs={...prefBase,...read(PREF,{})};
 data={...base,...data,owned:Array.isArray(data.owned)?[...new Set(data.owned)]:[],equipped:{...base.equipped,...(data.equipped||{})}};
 const catalog=[
@@ -59,14 +59,44 @@ const style=document.createElement('style');style.textContent=css;document.head.
 const root=document.createElement('div');root.id='grxHub';
 root.innerHTML='<section class="shell" role="dialog" aria-modal="true" aria-label="GAL RUSH Club"><header class="head"><div class="mark">G</div><div class="title"><b>GAL RUSH CLUB</b><small>Коллекция · развитие · настройки</small></div><div class="balance" id="grxBalance">◈ 120 GC</div><button class="close" id="grxClose" type="button" aria-label="Закрыть">×</button></header><nav class="tabs"><button class="tab active" data-tab="overview">ОБЗОР</button><button class="tab" data-tab="tasks">ЗАДАНИЯ</button><button class="tab" data-tab="store">МАГАЗИН</button><button class="tab" data-tab="stats">СТАТИСТИКА</button><button class="tab" data-tab="settings">НАСТРОЙКИ</button></nav><main class="content" id="grxContent"></main><footer class="foot">Косметика не влияет на честность партии · GAL RUSH</footer></section>';
 document.body.appendChild(root);
-let activeTab='overview',activeCategory='theme';
+let activeTab='overview',activeCategory='theme',storeFilter='all',toastTimer=0;
 function wallet(){try{return window.GALRUSH_EXTENSION_API?.getWallet?.()||{coins:Number($('coinBalance')?.textContent||0)}}catch{return{coins:0}}}
 function profile(){try{return window.GALRUSH_EXTENSION_API?.getProfile?.()||{}}catch{return{}}}
 function balance(){const n=Math.max(0,Math.floor(Number(wallet().coins)||0));if($('grxBalance'))$('grxBalance').textContent='◈ '+n+' GC';return n}
-function apply(){
- document.body.dataset.grTheme=data.equipped.theme||'classic';document.body.dataset.grFrame=data.equipped.frame||'none';document.body.dataset.grBoard=data.equipped.board||'classic';document.body.dataset.grEffect=data.equipped.effect||'none';document.body.classList.toggle('grx-reduced-motion',!!prefs.reducedMotion);document.body.classList.toggle('grx-high-contrast',!!prefs.highContrast);document.body.classList.toggle('grx-large-controls',!!prefs.largeControls);
- const snd=$('soundBtn');if(snd&&prefs.sound!==null&&snd.dataset.grInit!=='1'){snd.dataset.grInit='1';if(snd.textContent.includes('♫')!==!!prefs.sound)snd.click()}
+function updateCoordinatesOverlay(){
+ const board=$('boardWrap');if(!board)return;
+ let layer=$('grxCoordinateOverlay');
+ if(!prefs.showCoordinates){
+  layer?.remove();
+  if(board.dataset.grxCoordPosition!==undefined){board.style.position=board.dataset.grxCoordPosition;delete board.dataset.grxCoordPosition}
+  return;
+ }
+ if(!layer){
+  if(getComputedStyle(board).position==='static'){board.dataset.grxCoordPosition=board.style.position||'';board.style.position='relative'}
+  layer=document.createElement('div');layer.id='grxCoordinateOverlay';layer.className='grx-coordinate-overlay';layer.setAttribute('aria-hidden','true');
+  layer.innerHTML='<div class="grx-coordinate-top">'+Array.from('ABCDEFGHI',x=>'<span>'+x+'</span>').join('')+'</div><div class="grx-coordinate-side">'+Array.from({length:9},(_,i)=>'<span>'+(9-i)+'</span>').join('')+'</div>';
+  board.appendChild(layer);
+ }
 }
+function apply(){
+ document.body.dataset.grTheme=data.equipped.theme||'classic';document.body.dataset.grFrame=data.equipped.frame||'none';document.body.dataset.grBoard=data.equipped.board||'classic';document.body.dataset.grEffect=data.equipped.effect||'none';
+ for(const [key,cls] of Object.entries({reducedMotion:'grx-reduced-motion',highContrast:'grx-high-contrast',largeControls:'grx-large-controls',compactUI:'grx-compact-ui'}))document.body.classList.toggle(cls,!!prefs[key]);
+ const snd=$('soundBtn'),api=window.GALRUSH_EXTENSION_API;
+ if(prefs.sound===null&&api?.getSoundEnabled)prefs.sound=!!api.getSoundEnabled();
+ if(snd&&prefs.sound!==null&&snd.dataset.grInit!=='1'){snd.dataset.grInit='1';if(snd.textContent.includes('♫')!==!!prefs.sound)snd.click()}
+ updateCoordinatesOverlay();
+}
+function notify(message){
+ let el=$('grxToast');if(!el){el=document.createElement('div');el.id='grxToast';document.body.appendChild(el)}
+ el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2400);
+}
+function getPreference(key){return Object.prototype.hasOwnProperty.call(prefBase,key)?prefs[key]:undefined}
+function setPreference(key,value){
+ if(!Object.prototype.hasOwnProperty.call(prefBase,key))return false;
+ if(key==='hapticLevel'&&!['off','light','medium','strong'].includes(value))return false;
+ prefs[key]=value;apply();savePrefs();if(root?.classList.contains('open'))render();return true;
+}
+window.GALRUSH_SETTINGS=Object.freeze({get:getPreference,set:setPreference,getAll:()=>({...prefs})});
 function save(){write(KEY,data)}function savePrefs(){write(PREF,prefs)}
 function card(title,value,desc){return '<article class="card"><b>'+title+'</b><div class="value">'+value+'</div><p>'+desc+'</p></article>'}
 function renderOverview(){
