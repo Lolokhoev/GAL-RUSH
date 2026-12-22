@@ -96,6 +96,64 @@ body.grx-large-controls #grxHub .btn,body.grx-large-controls #grxHub .tab{min-he
 @media(max-width:430px){#grxHub .shell{height:min(820px,100%);border-radius:20px!important}#grxHub .head{padding:11px!important}#grxHub .tabs{padding:7px 8px!important}#grxHub .content{padding:9px!important}#grsModal .panel{height:min(820px,100%);border-radius:20px!important}#grV2 .g2-nav button{font-size:8px!important;min-height:51px!important}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 body.grx-reduced-motion *,body.grx-reduced-motion *:before,body.grx-reduced-motion *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+
+#grV2 .gr29-greeting{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 2px 1px;animation:grRise .32s both}
+#grV2 .gr29-greeting small{display:block;color:#6d83a0;font-size:8px;font-weight:950;letter-spacing:1.35px}
+#grV2 .gr29-greeting h2{margin:5px 0 0;color:#1b304a;font-size:23px;line-height:1.08;letter-spacing:-.7px;font-weight:1000}
+#grV2 .gr29-greeting p{margin:5px 0 0;color:#8796aa;font-size:10px}
+#grV2 .gr29-live{display:inline-flex;align-items:center;gap:6px;flex:none;padding:7px 9px;border:1px solid #dcefe8;border-radius:999px;background:#eff9f5;color:#18885f;font-size:7px;font-weight:950;white-space:nowrap}
+#grV2 .gr29-live i{width:6px;height:6px;border-radius:50%;background:#20b17b;box-shadow:0 0 0 4px #20b17b20}
+#grV2 .gr29-tile-foot{font-size:7px;letter-spacing:1.1px;font-weight:950;color:#e5efff;opacity:.9}
+#grV2 .gr29-coming{padding:13px 14px;border:1px dashed #dce5f1;border-radius:17px;background:#f9fbfe}
+#grV2 .gr29-coming-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#7789a1;font-size:8px;font-weight:950;letter-spacing:1px}
+#grV2 .gr29-coming-head i{font-style:normal;padding:5px 7px;border-radius:999px;background:#edf2f8;color:#8191a6;font-size:7px}
+#grV2 .gr29-coming-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#grV2 .gr29-coming-list span{padding:7px 9px;border:1px solid #e6ecf4;border-radius:10px;background:#fff;color:#8997aa;font-size:8px}
+#grxHub .club-hero{position:relative;overflow:hidden;padding:17px;border-radius:19px;background:linear-gradient(125deg,#215fda,#3982f2 70%,#7db7ff);color:#fff;box-shadow:0 14px 26px #2469df27}
+#grxHub .club-hero:after{content:"";position:absolute;width:170px;height:170px;right:-60px;top:-85px;border-radius:50%;background:radial-gradient(circle,#ffffff3c,transparent 70%);pointer-events:none}
+#grxHub .club-kicker{font-size:8px;font-weight:950;letter-spacing:1.4px;color:#dce9ff}
+#grxHub .club-hero h2{margin:6px 0 4px;font-size:21px;line-height:1.1;font-weight:1000;letter-spacing:-.5px}
+#grxHub .club-hero p{margin:0;color:#e5efff;font-size:10px;line-height:1.45}
+#grxHub .club-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#grxHub .club-badges span{padding:6px 9px;border:1px solid #ffffff36;border-radius:999px;background:#ffffff20;color:#fff;font-size:8px;font-weight:900}
+#grxHub .club-actions{display:grid;gap:7px}
+#grxHub .club-action{display:flex;align-items:center;gap:10px;width:100%;min-height:57px;padding:9px 11px;border:1px solid #e4ebf4;border-radius:15px;background:#fff;color:#203650;text-align:left;box-shadow:0 5px 15px #1c3d6810;transition:transform .18s ease,border-color .18s ease}
+#grxHub .club-action:active{transform:scale(.985)}
+#grxHub .club-action-icon{width:37px;height:37px;display:grid;place-items:center;flex:none;border-radius:12px;font-size:17px;font-weight:950}
+#grxHub .club-action-icon.blue{background:#edf3ff;color:#2869e8}
+#grxHub .club-action-icon.purple{background:#f3efff;color:#8057ce}
+#grxHub .club-action-icon.green{background:#eaf8f1;color:#168b63}
+#grxHub .club-action-icon.amber{background:#fff5e7;color:#bd7a20}
+#grxHub .club-action span:nth-child(2){flex:1;min-width:0}
+#grxHub .club-action b{display:block;color:#203650;font-size:11px}
+#grxHub .club-action small{display:block;margin-top:3px;color:#8594a8;font-size:9px}
+#grxHub .club-action i{font-style:normal;color:#a0aec0;font-size:20px}
+#grxHub .club-feature-row{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+#grxHub .club-feature-row .btn{flex:1}
+#grxHub .club-footnote{margin:10px 2px 2px;color:#8594a8;font-size:8px;line-height:1.5}
+#grxHub .club-store-hero{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:13px;margin:2px 0 9px;border-radius:16px;background:#edf3ff;border:1px solid #dbe7fb}
+#grxHub .club-store-hero b{display:block;color:#245fc9;font-size:10px;letter-spacing:.5px}
+#grxHub .club-store-hero small{display:block;margin-top:4px;color:#7689a4;font-size:8px;line-height:1.35}
+#grxHub .club-store-hero strong{flex:none;color:#245fc9;font-size:11px;white-space:nowrap}
+#grxHub .store-filter{display:flex;gap:6px;margin:8px 0}
+#grxHub .store-filter button{flex:1;min-height:34px;padding:7px;border:1px solid #e1e9f4;border-radius:11px;background:#fff;color:#75869d;font-size:9px;font-weight:850}
+#grxHub .store-filter button.active{border-color:#cfe0ff;background:#eaf1ff;color:#245fc9}
+#grxHub .store-filter b{margin-left:4px;color:inherit}
+#grxHub .item-badge{display:inline-block;margin-top:5px;padding:4px 6px;border-radius:999px;font-size:7px;font-weight:950;letter-spacing:.5px}
+#grxHub .item-badge.rare{background:#eef4ff;color:#3266bb}
+#grxHub .item-badge.epic{background:#f5efff;color:#8755c5}
+#grxHub .item-badge.legendary{background:#fff5e6;color:#ae7621}
+#grxHub .empty-collection{text-align:center;padding:20px!important}
+#grxHub .club-coming-soon{position:relative;margin-top:12px;padding:13px;border:1px dashed #dbe4f0;border-radius:15px;background:#f9fbfe}
+#grxHub .club-coming-soon .coming-kicker{color:#8b9bb0;font-size:8px;font-weight:950;letter-spacing:1.1px}
+#grxHub .club-coming-soon b{display:block;margin-top:6px;color:#526781;font-size:11px}
+#grxHub .club-coming-soon p{margin:5px 0 0;color:#8796a9;font-size:9px;line-height:1.45}
+#grxHub .club-coming-soon>span{position:absolute;right:11px;top:10px;padding:5px 7px;border-radius:999px;background:#edf2f8;color:#8493a8;font-size:7px;font-weight:950}
+#grxHub .club-settings-hero{padding:13px;border-radius:16px;background:linear-gradient(125deg,#eef4ff,#f7faff);border:1px solid #dfe9fb}
+#grxHub .club-settings-hero b{display:block;color:#245fc9;font-size:12px}
+#grxHub .club-settings-hero p{margin:4px 0 0;color:#7789a1;font-size:9px;line-height:1.4}
+#grxHub .select-setting{align-items:center}
+#grxHub .select-setting .select{max-width:118px;flex:none}
 `;
 document.head.appendChild(style);
 window.GALRUSH_UI={version:'3.5.0',ready:true};
