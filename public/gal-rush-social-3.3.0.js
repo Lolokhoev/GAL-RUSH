@@ -80,11 +80,11 @@ function attach(){root=$('#grV2');if(!root||root.dataset.grsInstalled)return !!r
  document.addEventListener('click',e=>{if(e.target.closest('[data-grs-shortcut]'))open('profile');if(e.target.closest('[data-grs-open-friends]')){e.preventDefault();open('friends')}if(e.target.closest('[data-gr29-online]')){e.preventDefault();open('rooms')}},true);
  function addShortcut(){const home=$('.gr29-home',root);if(!home||home.querySelector('[data-grs-shortcut]'))return;const b=document.createElement('button');b.className='gr29-link';b.type='button';b.dataset.grsShortcut='1';b.innerHTML='<span class="gr29-link-ico">♟</span><span class="gr29-link-copy"><b>Профиль и друзья</b><small>Username · приглашения · онлайн-комнаты</small></span><span class="gr29-chevron">›</span>';const tiles=$('.gr29-tiles',home);if(tiles)tiles.insertAdjacentElement('afterend',b);else home.appendChild(b)}
  const mo=new MutationObserver(()=>{updateReactionBar();addShortcut()});mo.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
- setInterval(()=>{if(session?.user){refreshLists().then(()=>{if(modal?.classList.contains('open')&&activeTab==='friends')render()}).catch(()=>{})}},12000);
- const ro=new MutationObserver(fixResultLayer);ro.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style']});
+ 
+ const ro=new MutationObserver(fixResultLayer);ro.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style']});ro.observe(document.body,{childList:true,subtree:true});
  document.addEventListener('pointerup',e=>{if(room?.status==='playing'&&e.target.closest('#boardWrap')&&api()?.getMatchState?.().turn!=='you'){e.stopImmediatePropagation();e.preventDefault()}},true);
- setInterval(()=>{addShortcut();updateReactionBar();fixResultLayer()},900);
- window.GALRUSH_SOCIAL={open,close,onLocalAction,finishMatch,getRoom:()=>room?{id:room.id,code:room.invite_code,status:room.status}:null,get status(){return sb?'backend-ready':'backend-unavailable'}};
+ 
+ window.GALRUSH_SOCIAL={open,close,onLocalAction,finishMatch,fixResultLayer,getRoom:()=>room?{id:room.id,code:room.invite_code,status:room.status}:null,get status(){return sb?'backend-ready':'backend-unavailable'}};
  initBackend().then(restoreRoom).catch(()=>{});return true}
 if(!attach()){document.addEventListener('DOMContentLoaded',attach,{once:true});const watcher=new MutationObserver(()=>{if(attach())watcher.disconnect()});watcher.observe(document.documentElement,{childList:true,subtree:true})}
 })();
