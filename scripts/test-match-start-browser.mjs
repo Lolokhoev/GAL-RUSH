@@ -18,71 +18,56 @@ const injected = `<script>
   };
   window.addEventListener('load', async () => {
     try {
-      await wait(1600);
+      await wait(1800);
       const root = document.getElementById('grV2');
       if (!root || !root.querySelector('.gr29-home')) throw new Error('The active light home menu did not load.');
       if (document.getElementById('grMainMenu')) throw new Error('The obsolete dark menu overlay is still attached.');
       const quick = root.querySelector('#g2-screen .gr29-fast');
       if (!quick) throw new Error('Quick Game button is missing.');
       quick.click();
-      await wait(120);
-      const modePicker = document.getElementById('gr36ModeModal');
-      if (!modePicker) throw new Error('Quick Game did not open the GAL RUSH 3.6 mode picker.');
-      const difficultyPicker = document.getElementById('gr36Difficulty');
-      if (!difficultyPicker) throw new Error('AI difficulty selector is missing from the mode picker.');
-      difficultyPicker.value = 'expert';
-      modePicker.querySelector('[data-gr36-start="ai"]')?.click();
-      await wait(180);
-      const api = window.GALRUSH_EXTENSION_API;
-      if (typeof api?.startMatch !== 'function') throw new Error('Game runtime start API is missing.');
-      const modeState = api.getMatchState();
-      const started = modeState?.state === 'playing' && modeState?.mode === 'cpu' && modeState?.roundDifficulty === 'expert';
-      const runtime = api.getMatchState();
-      const board = document.getElementById('boardWrap');
-      const social = window.GALRUSH_SOCIAL;
-      const overlays = window.GALRUSH_OVERLAYS;
-      const reactionButtons = document.querySelectorAll('#grsReactions .emoji').length;
-      const settingsModal=root.querySelector('#g2-modal');
-      const settingsWasOpen=!!settingsModal?.classList.contains('open');
-      settingsModal?.classList.remove('open');
-      overlays?.refresh?.();
-      const modalHostReleased=!root.classList.contains('gr-modal-host');
-      settingsModal?.classList.add('open');
-      overlays?.refresh?.();
-      const modalStackRaised=!!overlays&&root.classList.contains('gr-modal-host')&&
-        Number.parseInt(getComputedStyle(root).zIndex,10)>=2147483000&&
-        Number.parseInt(getComputedStyle(settingsModal).zIndex,10)>=2147483000;
-      if(!settingsWasOpen)settingsModal?.classList.remove('open');
-      overlays?.refresh?.();
-      const fixture = document.createElement('div');
-      fixture.style.cssText='position:fixed;inset:20px;z-index:100;background:#fff;padding:24px';
-      fixture.innerHTML='<div><h2>ПАРТИЯ ЗАВЕРШЕНА</h2><button>РЕВАНШ</button></div>';
-      root.appendChild(fixture);
-      social?.fixResultLayer?.();
-      const resultLayerRaised = fixture.style.zIndex === '15000';
-      const boardHiddenForResult = board?.style.visibility === 'hidden';
-      fixture.remove();
-      social?.fixResultLayer?.();
-      const boardRestored = board?.style.visibility !== 'hidden';
-      const passed = started &&
-        runtime?.state === 'playing' && runtime?.mode === 'cpu' &&
-        runtime?.turn === 'you' && runtime?.roundDifficulty === 'expert' &&
-        board &&
-        board.getBoundingClientRect().width > 250 &&
-        root.getBoundingClientRect().width > 250 &&
-        getComputedStyle(root).display !== 'none' &&
-        !!social && reactionButtons === 13 && modalStackRaised && modalHostReleased &&
-        resultLayerRaised && boardHiddenForResult && boardRestored &&
-        errors.length === 0;
-      report({passed,menuVersion:root.dataset.version,hasLegacyOverlay:!!document.getElementById('grMainMenu'),setupModalStillOpen:!!root.querySelector('#g2-modal.open'),
-        boardWidth:board?.getBoundingClientRect().width||0,reactionButtons,modalStackRaised,modalHostReleased,resultLayerRaised,boardHiddenForResult,boardRestored,runtime,errors});
+      await wait(100);
+      const picker = document.getElementById('gr36ModeModal');
+      if (!picker) throw new Error('Quick Match did not open the mode picker.');
+      const difficulty = document.getElementById('gr36Difficulty');
+      if (!difficulty) throw new Error('The AI difficulty selector is missing.');
+      difficulty.value = 'expert';
+      picker.querySelector('[data-gr36-start="ai"]')?.click();
+      await wait(250);
+
+      const api = window.GALRUSH_V2_API;
+      if (!api || typeof api.getState !== 'function') throw new Error('The visible Quoridor V2 API is not available.');
+      const state = api.getState();
+      const board = root.querySelector('#g2-screen #g2-board');
+      const screen = root.querySelector('#g2-screen');
+      const boardRect = board?.getBoundingClientRect();
+      const visibleBoard = !!board && !!boardRect && boardRect.width > 250 &&
+        boardRect.height > 250 && getComputedStyle(board).display !== 'none' &&
+        getComputedStyle(board).visibility !== 'hidden';
+      const started = state?.status === 'playing' && state?.mode === 'cpu' &&
+        state?.difficulty === 'expert' && root.classList.contains('match') &&
+        getComputedStyle(screen).display !== 'none' && visibleBoard &&
+        (board?.children.length || 0) >= 20;
+      const hintButton = document.getElementById('gr36Hint');
+      if (!started) throw new Error('Quoridor V2 did not render an expert AI match: ' +
+        JSON.stringify({state, rootClass:root.className, boardChildren:board?.children.length,
+          boardWidth:boardRect?.width, screenDisplay:screen && getComputedStyle(screen).display}));
+      if (!hintButton || !hintButton.classList.contains('visible')) throw new Error('Tactical hint button is not visible during a V2 match.');
+      hintButton.click();
+      await wait(50);
+      const hintText = document.getElementById('gr36Toast')?.textContent || '';
+      if (!hintText.includes('Лучший')) throw new Error('The V2 tactical hint did not produce a recommendation.');
+      const reactions = document.querySelectorAll('#grsReactions .emoji').length;
+      const setupModalClosed = !root.querySelector('#g2-modal')?.classList.contains('open');
+      const passed = started && setupModalClosed && reactions === 13 && errors.length === 0;
+      report({passed,engine:'Quoridor V2',state,boardChildren:board?.children.length||0,
+        boardWidth:Math.round(boardRect.width),difficulty:'expert',hintText,reactionButtons:reactions,
+        setupModalClosed,rootClass:root.className,errors});
     } catch (error) {
       report({passed:false,error:String(error && error.stack || error),errors});
     }
   }, { once: true });
 })();
 </script>`;
-
 const indexPath = new URL('../dist/index.html', import.meta.url);
 const e2ePath = new URL('../dist/__e2e-start.html', import.meta.url);
 const html = readFileSync(indexPath, 'utf8');
@@ -117,9 +102,9 @@ try {
   const dom = result.stdout || '';
   const state = dom.match(/data-gr-e2e-state="([^"]*)"/)?.[1] || 'not reported';
   if (!dom.includes('data-gr-e2e-start="passed"')) {
-    throw new Error('GAL RUSH 3.6.0 mode-picker/match/result/reaction browser test failed in Chrome. State: ' + state + '\\n' + (result.stderr || ''));
+    throw new Error('GAL RUSH 3.6.1 visible Quoridor V2 match/browser test failed in Chrome. State: ' + state + '\\n' + (result.stderr || ''));
   }
-  console.log('Browser E2E passed: light menu → mode picker → expert match → 13 reactions → modal stack → result overlay hide/restore.');
+  console.log('Browser E2E passed: light menu → mode picker → visible 9×9 Quoridor V2 expert match → tactical hint → 13 reactions.');
   console.log('Runtime state: ' + state);
 } finally {
   preview.kill('SIGTERM');

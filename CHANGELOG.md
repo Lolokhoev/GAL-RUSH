@@ -2,6 +2,27 @@
 
 All notable changes to GAL RUSH are documented here.
 
+## [3.6.1] - 2026-12-22
+
+### Fixed
+- Fixed the critical quick-match regression: the compact mode picker now opens the real Quoridor V2 setup flow instead of the legacy hidden runtime.
+- AI, same-device local duel and free practice now launch the visible 9×9 board through the V2 engine.
+- The selected AI difficulty is applied to the visible V2 game.
+- Tactical hints now use the visible V2 evaluator.
+- Added a browser regression test that verifies the actual playing state, visible board, expert difficulty, hint feedback and reactions.
+
+### Account and privacy
+- Added authenticated account deletion through a server-side Supabase Edge Function.
+- Added an in-app delete-account action and an external account-deletion page.
+- Updated the privacy policy to describe email authentication, profiles, friends, online rooms, service providers, advertising and account deletion.
+- Added the account-deletion page to the PWA precache and GameMonetize package verification.
+
+### Release scope
+- Real-money purchases remain disabled as planned.
+- Public matchmaking and tournaments remain unavailable.
+- The Android CI pipeline still creates a debug APK; a signed release AAB requires a developer-controlled upload keystore and release signing setup.
+- GameMonetize monetization still requires upload, SDK verification and activation in its dashboard.
+
 ## [3.6.0] - 2026-12-22
 
 ### Added

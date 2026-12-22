@@ -1,6 +1,6 @@
 {
   "name": "gal-rush",
-  "version": "3.6.0",
+  "version": "3.6.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,12 +12,13 @@
     "android:sync": "npm run build && npx cap sync android",
     "android:build": "npm run build && npx cap sync android && cd android && ./gradlew assembleDebug",
     "prevalidate": "npm run restore && node scripts/attach-v2.mjs",
-    "validate": "node scripts/validate-project.mjs && node scripts/validate-quoridor.mjs && node --test scripts/test-navigation-startup.mjs && node scripts/test-v2-release.mjs && node scripts/test-season-pass-source.mjs && node --test scripts/test-ads-sdk.mjs && node --test scripts/test-competitive-source.mjs scripts/test-social-source.mjs",
+    "validate": "node scripts/validate-project.mjs && node scripts/validate-quoridor.mjs && node --test scripts/test-navigation-startup.mjs && node scripts/test-v2-release.mjs && node scripts/test-season-pass-source.mjs && node --test scripts/test-ads-sdk.mjs && node --test scripts/test-competitive-source.mjs scripts/test-social-source.mjs && node scripts/test-android-release-signing.mjs",
     "test": "node --test scripts/test-quoridor-core.mjs scripts/test-ai-search.mjs scripts/test-navigation-startup.mjs scripts/test-v2-release.mjs scripts/test-season-pass-source.mjs scripts/test-ads-sdk.mjs scripts/test-competitive-source.mjs scripts/test-social-source.mjs",
     "android:open": "npx cap open android",
     "prepare:gamemonetize": "node scripts/prepare-gamemonetize.mjs",
     "test:gamemonetize": "node scripts/test-gamemonetize-build.mjs",
-    "test:global-ui": "node scripts/test-global-ui-browser.mjs"
+    "test:global-ui": "node scripts/test-global-ui-browser.mjs",
+    "test:android-signing": "node scripts/test-android-release-signing.mjs"
   },
   "dependencies": {
     "@capacitor-community/admob": "9.1.0",

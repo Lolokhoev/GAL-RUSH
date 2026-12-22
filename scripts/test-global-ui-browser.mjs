@@ -54,43 +54,58 @@ const injected = `<script>
       if (!homeTab.textContent.includes('Home')) throw new Error('English navigation translation did not apply.');
       localeApi.setLocale('ru');
       await wait(80);
-      click('#g2-screen .gr29-fast');
-      await wait(120);
-      const modeModal = document.getElementById('gr36ModeModal');
-      if (!modeModal) throw new Error('Mode picker did not open from Quick Match.');
-      for (const mode of ['ai', 'local', 'practice']) {
-        if (!modeModal.querySelector('[data-gr36-start="' + mode + '"]')) throw new Error('Missing supported game mode: ' + mode);
-      }
-      if (!modeModal.textContent.includes('Corner Mode') || !modeModal.textContent.includes('Center Mode')) throw new Error('Additional Quoridor modes were not clearly marked as coming soon.');
-      if (modeModal.querySelector('[data-gr36-start="corner"],[data-gr36-start="center"]')) throw new Error('An unfinished mode was incorrectly made playable.');
-      click('#gr36ModeModal [data-gr36-close]');
-      await wait(50);
+      const startMode = async mode => {
+        click('#g2-screen .gr29-fast');
+        await wait(100);
+        const picker = document.getElementById('gr36ModeModal');
+        if (!picker) throw new Error('Quick Match did not open the mode picker for '+mode+'.');
+        if (mode === 'ai') document.getElementById('gr36Difficulty').value = 'expert';
+        click('#gr36ModeModal [data-gr36-start="'+mode+'"]');
+        await wait(150);
+        const state = window.GALRUSH_V2_API?.getState?.();
+        if (state?.status !== 'playing') throw new Error('Quoridor V2 did not enter playing state for '+mode+': '+JSON.stringify(state));
+        if (mode === 'ai' && (state.mode !== 'cpu' || state.difficulty !== 'expert')) throw new Error('AI mode/difficulty mismatch: '+JSON.stringify(state));
+        if (mode === 'local' && state.mode !== 'local') throw new Error('Local two-player mode did not start: '+JSON.stringify(state));
+        if (mode === 'practice' && (!state.infiniteWalls || state.mode !== 'cpu')) throw new Error('Free practice mode did not start correctly: '+JSON.stringify(state));
+        if (!root.classList.contains('match')) throw new Error('Quoridor V2 did not activate the match screen.');
+        const board = root.querySelector('#g2-screen #g2-board');
+        if (!board || board.children.length < 20) throw new Error('The actual 9×9 game board did not render for '+mode+'.');
+        return state;
+      };
+      const exitMatch = async () => {
+        click('#g2-screen [data-act="surrender"]');
+        await wait(50);
+        click('#g2-modal [data-act="surrenderConfirm"]');
+        await wait(100);
+        click('#g2-modal [data-act="home"]');
+        await wait(120);
+        if (root.classList.contains('match') || !root.querySelector('#g2-screen .gr29-home')) throw new Error('Could not return from match to home.');
+      };
+      // The replay shortcut must work from the home screen and close cleanly.
       click('#g2-screen [data-gr36-replays]');
       await wait(100);
       const competition = document.getElementById('gr32-modal');
       if (!competition?.classList.contains('open')) throw new Error('Replay history did not open the competition center.');
       const replayTab = competition.querySelector('[data-tab="replays"]');
-      if (!replayTab) throw new Error('Replay history tab is missing.');
-      if (!replayTab.classList.contains('active')) throw new Error('Replay shortcut did not select the replay tab.');
+      if (!replayTab || !replayTab.classList.contains('active')) throw new Error('Replay shortcut did not select the replay tab.');
       click('#gr32-modal [data-gr32-close]');
       await wait(120);
       if (competition.classList.contains('open')) throw new Error('Replay history did not close using its close control.');
       click('#g2-nav [data-tab="home"]');
       await wait(80);
-      click('#g2-screen .gr29-fast');
-      await wait(120);
-      const secondModeModal = document.getElementById('gr36ModeModal');
-      if (!secondModeModal) throw new Error('Quick Match did not reopen the mode picker after replay history closed.');
-      click('#gr36ModeModal [data-gr36-start="ai"]');
-      await wait(220);
-      if (!root.classList.contains('match')) { const matchState=window.GALRUSH_EXTENSION_API?.getMatchState?.(); const toast=document.getElementById('gr36Toast'); throw new Error('AI match did not start after replay close. state='+JSON.stringify(matchState)+' rootClass='+root.className+' pickerPresent='+!!document.getElementById('gr36ModeModal')+' competitionOpen='+!!document.getElementById('gr32-modal')?.classList.contains('open')+' toast='+(toast?.textContent||'')); }
+      const aiState = await startMode('ai');
       const hint = document.getElementById('gr36Hint');
-      if (!hint || !hint.classList.contains('visible')) throw new Error('Tactical hint control did not appear during a match.');
+      if (!hint || !hint.classList.contains('visible')) throw new Error('Tactical hint control did not appear during an AI match.');
       hint.click();
       await wait(30);
-      if (!document.getElementById('gr36Toast')) throw new Error('Tactical hint feedback is missing.');
+      if (!document.getElementById('gr36Toast')?.textContent.includes('Лучший шаг')) throw new Error('The hint button did not use the Quoridor V2 evaluator.');
+      await exitMatch();
+      const localState = await startMode('local');
+      await exitMatch();
+      const practiceState = await startMode('practice');
+      await exitMatch();
       report({ passed: errors.length === 0, nav: buttons.length, navSingleRow: true,
-        locales: localeApi.languages.length, modes: ['ai','local','practice'], replayTab: true, hint: true, errors });
+        locales: localeApi.languages.length, modes: ['ai','local','practice'], actualV2States: [aiState,localState,practiceState], boardRendered: true, replayTab: true, hint: true, errors });
     } catch (error) {
       report({ passed: false, error: String(error && error.stack || error), errors });
     }
@@ -127,8 +142,8 @@ try {
   if (result.status !== 0) throw new Error(result.stderr || 'Chrome exited with ' + result.status);
   const dom = result.stdout || '';
   const state = dom.match(/data-gr36-global-state="([^"]*)"/)?.[1] || 'not reported';
-  if (!dom.includes('data-gr36-global="passed"')) throw new Error('GAL RUSH 3.6 browser test failed. State: ' + state + '\\n' + (result.stderr || ''));
-  console.log('GAL RUSH 3.6 compact layout, 12 locales, modes, replay and hint browser test passed. ' + state);
+  if (!dom.includes('data-gr36-global="passed"')) throw new Error('GAL RUSH 3.6.1 playable-mode browser test failed. State: ' + state + '\\n' + (result.stderr || ''));
+  console.log('GAL RUSH 3.6.1 playable Quoridor V2 modes, compact layout, 12 locales, replay and hint browser test passed. ' + state);
 } finally {
   preview.kill('SIGTERM');
   try { unlinkSync(e2ePath); } catch {}
