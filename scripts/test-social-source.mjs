@@ -8,7 +8,7 @@ test('social client provides usernames, friends, invite rooms and in-game emoji 
   for (const token of ['GAL RUSH SOCIAL','ensure_social_profile','list_social_friends','send_friend_request',
     'create_online_room','join_online_room','submit_online_action','send_online_reaction',
     'data-grs-invite','data-grs-accept','😂','🥲','🤝','👍','🔥','🤭','🫣','💔','🫂','⏳','🤔','🤫','😡',
-    'grsFloat','Профиль и друзья','data-grs-open-friends','PENDING_USERNAME_KEY','data-grs-retry-backend','loadProfile()','backendState=\'error\'','ensure_social_profile','pending||null','function fixResultLayer()','board.style.visibility=\'hidden\'']) assert.ok(ui.includes(token), 'missing social feature: '+token);
+    'grsFloat','data-grs-open-friends','galrush:social-close','confirmExit','PENDING_USERNAME_KEY','data-grs-retry-backend','loadProfile()','backendState=\'error\'','ensure_social_profile','pending||null','function fixResultLayer()','board.style.visibility=\'hidden\'']) assert.ok(ui.includes(token), 'missing social feature: '+token);
 });
 
 test('online room runtime bridge starts a local engine and applies validated remote moves', () => {
@@ -53,6 +53,15 @@ test('account registration preserves the selected username while email confirmat
   assert.ok(ui.includes("p_username:pending||null"));
   assert.ok(ui.includes('data-grs-retry-backend'));
   assert.ok(ui.includes("https://unpkg.com/@supabase/supabase-js@2.120.1"));
+});
+
+test('Club settings are persisted and configure coordinate labels, compact UI and room exit confirmation', () => {
+  const ui=read('public/gal-rush-expansion.js');
+  for(const token of ['compactUI:false','showCoordinates:false','confirmExit:true',"hapticLevel:'light'",'updateCoordinatesOverlay','grxCoordinateOverlay','window.GALRUSH_SETTINGS','data-pref-select','data-action="competition"','data-action="season"','data-store-filter'])
+    assert.ok(ui.includes(token),'missing functional setting or Club control: '+token);
+  assert.ok(ui.includes('navigator.vibrate(duration)'));
+  const social=read('public/gal-rush-social-3.3.0.js');
+  assert.ok(social.includes("window.GALRUSH_SETTINGS?.get?.('confirmExit')!==false"));
 });
 
 test('real money products remain clearly disabled until a Russian payment provider is connected', () => {
