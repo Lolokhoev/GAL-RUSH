@@ -5,13 +5,11 @@ let html = readFileSync(htmlPath, 'utf8');
 const offlineBuild = process.env.GALRUSH_OFFLINE_BUILD === 'true';
 
 const obsolete = [
-  'gal-rush-home-2.9.js',
-  'gal-rush-home-3.0.js',
-  'gal-rush-main-menu.js'
+  '<script src="./gal-rush-home-2.9.js" defer></script>',
+  '<script src="./gal-rush-home-3.0.js" defer></script>',
+  '<script src="./gal-rush-main-menu.js" defer></script>'
 ];
-html = html.replace(/<script\b[^>]*src=[^>]*><\/script>/gi, tag =>
-  obsolete.some(name => tag.includes(name)) ? '' : tag
-);
+for (const tag of obsolete) html = html.replaceAll(tag, '');
 
 if (offlineBuild) {
   // Keep the native Quoridor engine. Strip the old dashboard, online,
