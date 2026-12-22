@@ -61,12 +61,21 @@ const injected = `<script>
       pointerType: 'touch'
     }));
   };
+  const tapFirstValidWall = (expectedWalls, expectedPlayerWalls) => {
+    for (let row=0; row<8; row++) for (let col=0; col<8; col++) {
+      tapCell(col,row);
+      const state=window.GALRUSH_WEB_EXPERIENCE.getState();
+      if(state.walls>expectedWalls && state.players[0].walls===expectedPlayerWalls) return state;
+    }
+    throw new Error('No valid wall placement was accepted.');
+  };
   window.addEventListener('load', async () => {
     try {
       await wait(900);
       const app = document.getElementById('galRushWebApp');
       if (!app || !window.GALRUSH_WEB_EXPERIENCE) throw new Error('Standalone web game did not initialize.');
-      if (getComputedStyle(document.getElementById('grV2')).display !== 'none') throw new Error('The previous dashboard is still visible.');
+      const legacyRoot=document.getElementById('grV2');
+      if (legacyRoot && getComputedStyle(legacyRoot).display !== 'none') throw new Error('The previous dashboard is still visible.');
       for (const text of ['Магазин','Профиль','Задания','Статистика']) {
         if (app.innerText.includes(text)) throw new Error('Unwanted section is still visible: ' + text);
       }
@@ -88,17 +97,15 @@ const injected = `<script>
       const afterBot = window.GALRUSH_WEB_EXPERIENCE.getState();
       if (afterBot.turn !== 0 || (afterBot.players[1].moves === 0 && afterBot.walls === 0)) throw new Error('Bot did not answer the player move.');
       click('[data-action-mode="wall"]');
-      tapCell(0,0);
+      const infiniteAfterWall = tapFirstValidWall(afterBot.walls,10);
       await wait(350);
-      const infiniteAfterWall = window.GALRUSH_WEB_EXPERIENCE.getState();
       if (infiniteAfterWall.walls < 1 || infiniteAfterWall.players[0].walls !== 10) throw new Error('Infinite obstacle mode incorrectly deducted a wall.');
       await exitMatch();
       const classic = await startMode('classic','normal','limited');
       if (classic.players[0].x !== 4 || classic.players[0].y !== 8 || classic.players[1].x !== 4 || classic.players[1].y !== 0) throw new Error('Opposite-side mode has incorrect starting positions.');
       click('[data-action-mode="wall"]');
-      tapCell(0,0);
+      const limitedAfterWall = tapFirstValidWall(classic.walls,9);
       await wait(350);
-      const limitedAfterWall = window.GALRUSH_WEB_EXPERIENCE.getState();
       if (limitedAfterWall.walls < 1 || limitedAfterWall.players[0].walls !== 9) throw new Error('Limited obstacle mode did not deduct one obstacle.');
       await exitMatch();
       const center = await startMode('center','easy','limited');
