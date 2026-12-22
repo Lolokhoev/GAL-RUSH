@@ -54,7 +54,7 @@ if (offlineBuild) {
   html = html.replace(/<meta[^>]+http-equiv=["']?refresh[^>]*>/gi, '');
   // Keep the entire main game-runtime inline script intact.
   html = html.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH 3.8.0</title>');
-  html = html.replace(/(<span id="buildText">)[^<]*(<\/span>)/, '$13.8.0$2');
+  html = html.replace(/<span id=\"buildText\">[^<]*<\\/span>/, '<span id=\"buildText\">3.8.0</span>');
 
 }
 
