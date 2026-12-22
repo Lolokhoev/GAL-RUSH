@@ -44,7 +44,8 @@ test('the home screen exposes quick game, local play and explicit online status'
   assert.ok(menu.includes('Бета · по приглашению и коду'));
   assert.ok(menu.includes("window.GALRUSH_SOCIAL?.open?.('rooms')"));
   assert.ok(menu.includes('СКОРО В GAL RUSH'));
-  assert.ok(menu.includes('Случайный подбор соперника, глобальный рейтинг, сезоны и турниры'));
+  assert.ok(menu.includes('Внизу списка: случайный подбор соперника, глобальный рейтинг, сезоны, турниры и покупки за реальные деньги.'));
+  assert.ok(menu.includes('Сейчас эти функции отключены'));
 });
 
 test('the runtime bridge starts supported CPU and local matches and resets the board', () => {
