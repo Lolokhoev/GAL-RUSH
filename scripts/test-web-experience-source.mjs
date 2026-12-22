@@ -38,8 +38,8 @@ test('bot difficulty and limited/infinite obstacle rules affect game logic', () 
 
 test('the four themes, sound and animation settings are persisted locally', () => {
   for (const theme of ['bright', 'dark', 'blue', 'red']) assert.ok(app.includes(theme));
-  assert.ok(app.includes("data-pref=\\"sound\\""));
-  assert.ok(app.includes("data-pref=\\"animations\\""));
+  assert.ok(app.includes('data-pref="sound"'));
+  assert.ok(app.includes('data-pref="animations"'));
   assert.ok(app.includes("localStorage.getItem(KEY)"));
   assert.ok(app.includes("localStorage.setItem(KEY"));
 });
