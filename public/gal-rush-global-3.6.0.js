@@ -516,22 +516,34 @@ function applyLocale(next) {
 }
 function ensureLocaleSetting() {
   const content = document.getElementById('grxContent');
-  const hero = content && content.querySelector('.club-settings-hero');
-  if (!hero || document.getElementById('galRushLocaleRow')) return;
-  const row = document.createElement('div');
-  row.id = 'galRushLocaleRow';
-  row.className = 'setting select-setting';
-  row.innerHTML = '<span class="setting-copy"><b>Язык интерфейса</b><small>Выбери язык интерфейса.</small></span><select id="galRushLocale" class="select" aria-label="Язык интерфейса"></select>';
-  const select = row.querySelector('select');
-  for (const [code,name] of Object.entries(LANGUAGE_NAMES)) {
-    const option = document.createElement('option');
-    option.value = code;
-    option.textContent = name;
-    select.appendChild(option);
+  if (!content) return;
+  let row = content.querySelector('#galRushLocaleRow');
+  let select = row && row.querySelector('#galRushLocale');
+  if (!row) {
+    const hero = content.querySelector('.club-settings-hero');
+    if (!hero) return;
+    row = document.createElement('div');
+    row.id = 'galRushLocaleRow';
+    row.className = 'setting select-setting';
+    row.innerHTML = '<span class="setting-copy"><b>Язык интерфейса</b><small>Выбери язык интерфейса.</small></span><select id="galRushLocale" class="select" aria-label="Язык интерфейса"></select>';
+    hero.insertAdjacentElement('afterend', row);
+    select = row.querySelector('#galRushLocale');
+  }
+  if (!select) return;
+  if (select.options.length !== Object.keys(LANGUAGE_NAMES).length) {
+    select.replaceChildren();
+    for (const [code,name] of Object.entries(LANGUAGE_NAMES)) {
+      const option = document.createElement('option');
+      option.value = code;
+      option.textContent = name;
+      select.appendChild(option);
+    }
   }
   select.value = locale;
-  select.addEventListener('change',()=>applyLocale(select.value));
-  hero.insertAdjacentElement('afterend',row);
+  if (select.dataset.gr36Bound !== '1') {
+    select.dataset.gr36Bound = '1';
+    select.addEventListener('change', () => applyLocale(select.value));
+  }
 }
 function notify(message) {
   let toast = document.getElementById('gr36Toast');
