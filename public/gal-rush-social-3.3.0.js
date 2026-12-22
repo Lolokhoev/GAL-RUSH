@@ -77,7 +77,7 @@ function attach(){root=$('#grV2');if(!root||root.dataset.grsInstalled)return !!r
  if(t.closest('[data-grs-copy-code]')){try{await navigator.clipboard.writeText(room?.invite_code||'');toast('Код скопирован.')}catch{toast('Не удалось скопировать код.')}return}if(t.closest('[data-grs-leave]')){await leaveRoom();return}if(t.closest('[data-grs-open-main-shop]')){close();$('#grxOpen')?.click();return}
  });
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
- document.addEventListener('click',e=>{if(e.target.closest('[data-grs-shortcut]'))open('profile');if(e.target.closest('[data-gr29-online]')){e.preventDefault();open('rooms')}},true);
+ document.addEventListener('click',e=>{if(e.target.closest('[data-grs-shortcut]'))open('profile');if(e.target.closest('[data-grs-open-friends]')){e.preventDefault();open('friends')}if(e.target.closest('[data-gr29-online]')){e.preventDefault();open('rooms')}},true);
  function addShortcut(){const home=$('.gr29-home',root);if(!home||home.querySelector('[data-grs-shortcut]'))return;const b=document.createElement('button');b.className='gr29-link';b.type='button';b.dataset.grsShortcut='1';b.innerHTML='<span class="gr29-link-ico">♟</span><span class="gr29-link-copy"><b>Профиль и друзья</b><small>Username · приглашения · онлайн-комнаты</small></span><span class="gr29-chevron">›</span>';const tiles=$('.gr29-tiles',home);if(tiles)tiles.insertAdjacentElement('afterend',b);else home.appendChild(b)}
  const mo=new MutationObserver(()=>{updateReactionBar();addShortcut()});mo.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  setInterval(()=>{if(session?.user){refreshLists().then(()=>{if(modal?.classList.contains('open')&&activeTab==='friends')render()}).catch(()=>{})}},12000);
