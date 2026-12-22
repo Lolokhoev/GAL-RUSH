@@ -74,7 +74,7 @@ if (offlineBuild) {
     return allowedOfflineScripts.has(file) ? tag : '';
   });
   // Keep the entire main game-runtime inline script intact.
-  html = html.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH 3.8.0</title>');
+  html = html.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH 3.8.2</title>');
   html = html.replace(/<span id="buildText">[^<]*<\/span>/, '<span id="buildText">3.8.0</span>');
 
 }
@@ -120,4 +120,4 @@ if (offlineBuild) {
   if (!html.includes('gal-rush-offline-menu-3.8.0.js')) throw new Error('Minimal offline menu is missing.');
 }
 writeFileSync(htmlPath, html, 'utf8');
-console.log('Attached GAL RUSH ' + (offlineBuild ? 'minimal Russia offline 3.8.0' : 'full web') + ' runtime.');
+console.log('Attached GAL RUSH ' + (offlineBuild ? 'animated Russia offline 3.8.2' : 'full web') + ' runtime.');
