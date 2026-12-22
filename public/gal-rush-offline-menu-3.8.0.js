@@ -11,6 +11,8 @@
     '#grV2 .g2-top,#grV2 .g2-nav,#grV2 #g2-nav{display:none!important}',
     '#grV2 .g2-app{min-height:100dvh!important;padding:0!important;background:#f4f7fc!important}',
     '#grV2 #g2-screen{min-height:100dvh!important;height:auto!important;max-width:760px!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important}',
+    '#grV2.gr-modal-host{position:relative!important;z-index:2147483500!important;isolation:isolate!important}',
+    '#grV2 #g2-modal{position:fixed!important;z-index:2147483600!important;isolation:isolate!important}',
     '#grV2:not(.match) #g2-screen>:not(#grOfflineHome){display:none!important}',
     '#grV2.match #grOfflineHome{display:none!important}',
     '#grV2 #grOfflineHome{display:flex;flex-direction:column;gap:22px;min-height:100dvh;padding:calc(22px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(180deg,#f8faff 0%,#edf3fc 100%);color:#182a44;font-family:system-ui,-apple-system,Segoe UI,sans-serif}',
@@ -142,12 +144,32 @@
       const mode = event.target.closest('[data-mode]');
       if (mode) start(mode.dataset.mode);
     });
-    rootObserver = new MutationObserver(() => {
+    const syncHome = () => {
       const inMatch = root.classList.contains('match');
-      if (!inMatch) home?.removeAttribute('aria-hidden');
-      else home?.setAttribute('aria-hidden', 'true');
-    });
-    rootObserver.observe(root, { attributes: true, attributeFilter: ['class'] });
+      if (inMatch) {
+        home?.setAttribute('aria-hidden', 'true');
+        home?.style.removeProperty('display');
+        home?.style.removeProperty('visibility');
+        return;
+      }
+      root.removeAttribute('hidden');
+      screen.removeAttribute('hidden');
+      root.style.setProperty('display', 'block', 'important');
+      root.style.setProperty('visibility', 'visible', 'important');
+      root.style.setProperty('opacity', '1', 'important');
+      screen.style.setProperty('display', 'flex', 'important');
+      screen.style.setProperty('visibility', 'visible', 'important');
+      home?.removeAttribute('aria-hidden');
+      home?.style.setProperty('display', 'flex', 'important');
+      home?.style.setProperty('visibility', 'visible', 'important');
+    };
+    rootObserver = new MutationObserver(syncHome);
+    rootObserver.observe(root, { attributes: true, attributeFilter: ['class', 'hidden'] });
+    document.addEventListener('click', event => {
+      const homeButton = event.target?.closest?.('#grV2 #g2-modal [data-act="home"]');
+      if (homeButton) setTimeout(syncHome, 0);
+    }, true);
+    syncHome();
     window.GALRUSH_OFFLINE_MENU = Object.freeze({
       version: '3.8.0',
       start,
