@@ -78,10 +78,12 @@ const walletMarker = "function saveWallet(){try{localStorage.setItem(WALLET_KEY,
 const walletBridge = `
 let extensionPaused=false, extensionCpuTurnPending=false, extensionAdMuted=false, extensionSoundBeforeAd=false;
 window.GALRUSH_EXTENSION_API = {
-  startOnlineMatch(){
+  startOnlineMatch(isHost=true){
     clearTimeout(cpuTimer);clearOnline();extensionPaused=false;extensionCpuTurnPending=false;
     gameMode='local';difficulty='normal';difficultySelect.value=difficulty;infiniteWallsMode=false;round=1;
-    resetGame();modeModal.classList.add('hidden');helpModal.classList.add('hidden');
+    resetGame();
+    if(!isHost){const x=you.x,y=you.y;you.x=cpu.x;you.y=cpu.y;cpu.x=x;cpu.y=y;draw();updateTurnUI();}
+    modeModal.classList.add('hidden');helpModal.classList.add('hidden');
     return state==='playing'&&gameMode==='local'&&turn==='you';
   },
   setOnlineTurn(owner){
