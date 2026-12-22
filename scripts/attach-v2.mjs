@@ -46,6 +46,16 @@ if (offlineBuild) {
     return tag;
   });
   html = html.replace(/<link[^>]+(?:manifest|apple-touch-icon)[^>]*>/gi, '');
+  // The RuStore APK is completely offline; remove remote resources as well.
+  html = html.replace(/<script\\b[^>]*src=["']https?:\\/\\/[^"']+["'][^>]*><\\/script>/gi, '');
+  html = html.replace(/<link\\b[^>]*href=["']https?:\\/\\/[^"']+["'][^>]*>/gi, '');
+  html = html.replace(/@import\\s+(?:url\\()?["']?https?:\\/\\/[^;)]*["']?\\)?\\s*;/gi, '');
+  html = html.replace(/url\\(\\s*["']?https?:\\/\\/[^)]+\\)/gi, 'none');
+  html = html.replace(/<meta[^>]+http-equiv=["']?refresh[^>]*>/gi, '');
+  // Keep the entire main game-runtime inline script intact.
+  html = html.replace(/<title>[^<]*<\\/title>/i, '<title>GAL RUSH 3.8.0</title>');
+  html = html.replace(/(<span id="buildText">)[^<]*(<\\/span>)/, '$13.8.0$2');
+
 }
 
 const tags = offlineBuild ? [
