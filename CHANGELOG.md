@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.8.4] - 2026-12-23
+
+### Fixed
+- Returning to the in-game home action now triggers a clean WebView page restart, clearing stale match state before a new game is started.
+- Added browser regression coverage for the early-exit return-to-home path and its restart request.
+
+### Distribution
+- Android Russia offline versionName 3.8.4, versionCode 384.
+
 ## [3.8.0] - 2026-12-22
 
 ### Russia offline edition
