@@ -28,10 +28,10 @@ const css=[
 function toast(message){let el=$('#grsToast');if(!el){el=document.createElement('div');el.id='grsToast';document.body.appendChild(el)}el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2700)}
 function loadScript(src){
  return new Promise((resolve,reject)=>{
-  const existing=[...document.scripts].find(x=>x.src===src);
-  if(existing){if(window.supabase?.createClient)return resolve();existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return}
+  if(window.supabase?.createClient)return resolve();
   const script=document.createElement('script');script.src=src;script.async=true;
-  script.onload=resolve;script.onerror=()=>reject(new Error('SDK script load failed'));document.head.appendChild(script);
+  script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('SDK loaded without the expected browser global'));
+  script.onerror=()=>reject(new Error('SDK script load failed'));document.head.appendChild(script);
  });
 }
 async function initBackend(){
@@ -40,10 +40,10 @@ async function initBackend(){
   const cfg=window.GALRUSH_BACKEND_CONFIG||{};
   if(!cfg.url||!cfg.publishableKey)throw new Error('Не найдены настройки аккаунта GAL RUSH.');
   if(typeof window.supabase?.createClient!=='function'){
-   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js')}catch{}
+   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1')}catch{}
   }
   if(typeof window.supabase?.createClient!=='function'){
-   try{await loadScript('https://unpkg.com/@supabase/supabase-js@2.120.1/dist/umd/supabase.js')}catch{}
+   try{await loadScript('https://unpkg.com/@supabase/supabase-js@2.120.1')}catch{}
   }
   const create=window.supabase?.createClient;
   if(typeof create!=='function')throw new Error('Не удалось загрузить модуль аккаунтов. Проверь интернет и нажми «Повторить».');
