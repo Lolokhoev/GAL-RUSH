@@ -17,12 +17,12 @@ let manifest = fs.readFileSync(manifestPath, 'utf8');
 if (offlineBuild) {
   // Remove internet/network permissions even if a transitive Android SDK declares them.
   if (!manifest.includes('xmlns:tools=')) {
-    manifest = manifest.replace(/<manifest\\b/, '<manifest xmlns:tools="http://schemas.android.com/tools"');
+    manifest = manifest.replace(/<manifest\b/, '<manifest xmlns:tools="http://schemas.android.com/tools"');
   }
   for (const permission of ['android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE']) {
     const marker = 'android:name="' + permission + '" tools:node="remove"';
     if (!manifest.includes(marker)) {
-      manifest = manifest.replace('</manifest>', '    <uses-permission ' + marker + ' />\\n</manifest>');
+      manifest = manifest.replace('</manifest>', '    <uses-permission ' + marker + ' />\n</manifest>');
     }
   }
 }
