@@ -18,6 +18,17 @@ const injected = `<script>
       await wait(300);
       const v2 = window.GALRUSH_V2_API;
       const ext = window.GALRUSH_EXTENSION_API;
+      const ancestry = selector => {
+        let node=document.querySelector(selector),items=[];
+        while(node&&items.length<8){const r=node.getBoundingClientRect(),s=getComputedStyle(node);items.push({
+          tag:node.tagName.toLowerCase(),id:node.id,cls:String(node.className&&(node.className.baseVal||node.className)||'').slice(0,100),
+          x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),
+          display:s.display,position:s.position,overflow:s.overflow,flex:s.flex
+        });node=node.parentElement;}
+        return items;
+      };
+      const ancestryReport={board:ancestry('#g2-board'),boardArea:ancestry('.g2-board-area'),boardWrap:ancestry('#boardWrap'),controls:ancestry('.g2-controls'),screen:ancestry('#g2-screen')};
+
       const screen=root&&root.querySelector('#g2-screen');
       const metric=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{
         tag:el.tagName.toLowerCase(),id:el.id,cls:String(el.className&&(el.className.baseVal||el.className)||'').slice(0,100),
@@ -36,7 +47,7 @@ const injected = `<script>
       }));
       report({
         viewport:{innerWidth,innerHeight,clientWidth:document.documentElement.clientWidth,clientHeight:document.documentElement.clientHeight},
-        layoutBoxes,screenChildren,visibleNodes,
+        layoutBoxes,screenChildren,visibleNodes,ancestryReport,
         v2Keys:v2?Object.keys(v2):null,
         v2State:typeof (v2 && v2.getState)==='function'?v2.getState():null,
         v2MatchState:typeof (v2 && v2.getMatchState)==='function'?v2.getMatchState():null,
