@@ -78,7 +78,7 @@ test('Android RuStore package has the 3.8.4 release identity, offline permission
   }
   assert.match(debug,/ANDROID_VERSION_NAME:\s*'3\.8\.0'/);
   assert.match(debug,/ANDROID_VERSION_CODE:\s*'380'/);
-  assert.match(release,/ANDROID_VERSION_NAME:\s*'3\.8\.3'/);
+  assert.match(release,/ANDROID_VERSION_NAME:\s*'3\.8\.4'/);
   assert.match(release,/ANDROID_VERSION_CODE:\s*'384'/);
   const iconScript=read('scripts/apply-android-icon.py');
   assert.ok(iconScript.includes('gal_rush_launcher.png') && iconScript.includes('gal_rush_launcher_round.png'));
