@@ -67,7 +67,7 @@ test('Android RuStore package has the 3.8.0 release identity, offline permission
 
 test('offline privacy policy accurately describes local-only data and no ads or payments', () => {
   const policy=read('public/privacy-policy-russia-offline.html');
-  for(const token of ['GAL RUSH Russia Offline','не содержит регистрации','не требует подключения к интернету','нет рекламы и платных покупок','храниться во внутреннем хранилище']) {
+  for(const token of ['GAL RUSH Russia Offline','не содержит регистрации','не запрашивает доступ к интернету','нет рекламы и платных покупок','храниться во внутреннем хранилище']) {
     assert.ok(policy.includes(token),'offline privacy statement missing: '+token);
   }
 });
