@@ -5,7 +5,7 @@ const preview = spawn(process.execPath, [
   'node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '4180', '--strictPort'
 ], { stdio: 'ignore' });
 
-const injected = \`<script>
+const injected = `<script>
 (() => {
   const errors = [];
   window.addEventListener('error', event => errors.push(String(event.message || event.error || 'window error')));
@@ -88,7 +88,7 @@ const injected = \`<script>
     }
   }, { once: true });
 })();
-</script>\`;
+</script>`;
 const indexPath = new URL('../dist/index.html', import.meta.url);
 const e2ePath = new URL('../dist/__e2e-global-360.html', import.meta.url);
 const html = readFileSync(indexPath, 'utf8');
