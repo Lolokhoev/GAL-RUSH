@@ -461,6 +461,7 @@ try {
 const textCache = new WeakMap();
 const attrCache = new WeakMap();
 let translateFrame = 0;
+let startingQuoridorV2Match = false;
 const roots = () => document.body;
 
 function translated(source) {
@@ -614,26 +615,30 @@ function startQuoridorMode(mode,difficulty) {
     console.error('GAL RUSH 3.6.1: mode launcher not found:',action);
     return false;
   }
-  launcher.click();
-  const setup = modal.querySelector('[data-start="'+engineMode+'"]');
-  if (!modal.classList.contains('open') || !setup) {
-    console.error('GAL RUSH 3.6.1: Quoridor setup dialog did not open.');
-    return false;
+  startingQuoridorV2Match = true;
+  try {
+    launcher.click();
+    const setup = modal.querySelector('[data-start="'+engineMode+'"]');
+    if (!modal.classList.contains('open') || !setup) {
+      console.error('GAL RUSH 3.6.1: Quoridor setup dialog did not open.');
+      return false;
+    }
+    const difficultySelect = modal.querySelector('#g2-difficulty');
+    if (difficultySelect && (mode === 'ai' || mode === 'practice')) {
+      difficultySelect.value = ['easy','normal','hard','expert'].includes(difficulty) ? difficulty : 'normal';
+    }
+    setup.click();
+  } finally {
+    startingQuoridorV2Match = false;
   }
-  const difficultySelect = modal.querySelector('#g2-difficulty');
-  if (difficultySelect && (mode === 'ai' || mode === 'practice')) {
-    difficultySelect.value = ['easy','normal','hard','expert'].includes(difficulty) ? difficulty : 'normal';
-  }
-  setup.click();
   const state = v2.getState();
   const started = state?.status === 'playing' &&
     (mode === 'local' ? state.mode === 'local' : state.mode === 'cpu') &&
     (mode !== 'practice' || state.infiniteWalls === true);
-  if (!started) {
+  if (!started || !root.classList.contains('match')) {
     console.error('GAL RUSH 3.6.1: match did not enter the Quoridor V2 playing state.',state);
     return false;
   }
-  root.classList.add('match');
   return true;
 }
 function closeModePicker() {
@@ -676,7 +681,7 @@ function openModePicker() {
 function interceptModeLaunches() {
   document.addEventListener('click',event=>{
     const button = event.target.closest('#grV2 [data-act="new"],#grV2 [data-act="local"],#grV2 [data-act="infinite"]');
-    if (!button) return;
+    if (!button || startingQuoridorV2Match) return;
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
