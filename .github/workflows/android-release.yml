@@ -41,7 +41,7 @@ jobs:
         run: node scripts/configure-android.mjs
       - name: Apply GAL RUSH launcher icon
         run: |
-          python3 -m pip install --quiet pillow
+          python3 -m pip install --quiet pillow cairosvg
           python3 scripts/apply-android-icon.py
       - name: Sync Capacitor
         run: npx cap sync android
