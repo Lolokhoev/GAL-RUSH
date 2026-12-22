@@ -15,7 +15,11 @@ const useAdMob = !!configuredAdMobId || !releaseBuild;
 const appId = configuredAdMobId || 'ca-app-pub-3940256099942544~3347511713';
 let manifest = fs.readFileSync(manifestPath, 'utf8');
 if (offlineBuild) {
-  manifest = manifest.replace(/^\s*<uses-permission\s+android:name=\"android\.permission\.INTERNET\"\s*\/>\s*$/gm, '');
+  // Remove INTERNET even if a transitive Android SDK declares it.
+  manifest = manifest.replace(/<manifest\\b/, '<manifest xmlns:tools="http://schemas.android.com/tools"');
+  if (!manifest.includes('android.permission.INTERNET" tools:node="remove"')) {
+    manifest = manifest.replace('</manifest>', '    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />\\n</manifest>');
+  }
 }
 if (!/android:screenOrientation="portrait"/.test(manifest)) {
   manifest = manifest.replace(/<activity\b/, '<activity android:screenOrientation="portrait"');
