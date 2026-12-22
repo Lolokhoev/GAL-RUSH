@@ -95,7 +95,7 @@ test('Android RuStore package has the 3.8.4 release identity, offline permission
   assert.ok(browserTest.includes('Pressing PLAY after returning from a match did not reopen the mode menu.'));
 
   assert.match(debug,/gal-rush-3\.8\.0-russia-offline-test-apk/);
-  assert.match(release,/gal-rush-3\.8\.3-russia-offline-android-release/);
+  assert.match(release,/gal-rush-3\.8\.4-russia-offline-android-release/);
 });
 
 test('offline privacy policy accurately describes local-only data and no ads or payments', () => {
