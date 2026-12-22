@@ -8,7 +8,7 @@ test('social client provides usernames, friends, invite rooms and in-game emoji 
   for (const token of ['GAL RUSH SOCIAL','ensure_social_profile','list_social_friends','send_friend_request',
     'create_online_room','join_online_room','submit_online_action','send_online_reaction',
     'data-grs-invite','data-grs-accept','😂','🥲','🤝','👍','🔥','🤭','🫣','💔','🫂','⏳','🤔','🤫','😡',
-    'grsFloat','Профиль и друзья','data-grs-open-friends','PENDING_USERNAME_KEY','data-grs-retry-backend','loadProfile()','backendState=\'error\'','ensure_social_profile',{p_username:pending||null},'function fixResultLayer()','board.style.visibility=\'hidden\'']) assert.ok(ui.includes(token), 'missing social feature: '+token);
+    'grsFloat','Профиль и друзья','data-grs-open-friends','PENDING_USERNAME_KEY','data-grs-retry-backend','loadProfile()','backendState=\'error\'','ensure_social_profile','pending||null','function fixResultLayer()','board.style.visibility=\'hidden\'']) assert.ok(ui.includes(token), 'missing social feature: '+token);
 });
 
 test('online room runtime bridge starts a local engine and applies validated remote moves', () => {
