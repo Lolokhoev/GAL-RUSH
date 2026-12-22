@@ -9,7 +9,7 @@ const obsolete = [
   'gal-rush-home-3.0.js',
   'gal-rush-main-menu.js'
 ];
-html = html.replace(/<script\\b[^>]*src=[^>]*><\\/script>/gi, tag =>
+html = html.replace(/<script\b[^>]*src=[^>]*><\/script>/gi, tag =>
   obsolete.some(name => tag.includes(name)) ? '' : tag
 );
 
@@ -36,11 +36,11 @@ if (offlineBuild) {
     'gal-rush-ads-config.js',
     'gal-rush-ads.js'
   ];
-  html = html.replace(/<script\\b[^>]*src=[^>]*><\\/script>/gi, tag =>
+  html = html.replace(/<script\b[^>]*src=[^>]*><\/script>/gi, tag =>
     excluded.some(name => tag.includes(name)) || tag.includes('gamemonetize.com/sdk.js') ? '' : tag
   );
-  html = html.replace(/<script\\b[^>]*>[\\s\\S]*?(?:window\\.SDK_OPTIONS|gamemonetize-sdk|window\\.GALRUSH_ADS)[\\s\\S]*?<\\/script>/gi, '');
-  html = html.replace(/<script\\b[^>]*>[\\s\\S]*?navigator\\.serviceWorker\\.register[\\s\\S]*?<\\/script>/gi, '');
+  html = html.replace(/<script\b[^>]*>[\s\S]*?(?:window\.SDK_OPTIONS|gamemonetize-sdk|window\.GALRUSH_ADS)[\s\S]*?<\/script>/gi, '');
+  html = html.replace(/<script\b[^>]*>[\s\S]*?navigator\.serviceWorker\.register[\s\S]*?<\/script>/gi, '');
   html = html.replace(/<link[^>]+(?:manifest|apple-touch-icon)[^>]*>/gi, '');
 }
 
@@ -70,7 +70,7 @@ const missing = tags.filter(tag => !html.includes(tag));
 if (missing.length) {
   const closingBody = html.lastIndexOf('</body>');
   if (closingBody < 0) throw new Error('GAL RUSH runtime insertion point is missing: closing body tag not found.');
-  html = html.slice(0, closingBody) + '\\n' + missing.join('\\n') + '\\n' + html.slice(closingBody);
+  html = html.slice(0, closingBody) + '\n' + missing.join('\n') + '\n' + html.slice(closingBody);
 }
 if (!tags.every(tag => html.includes(tag))) {
   throw new Error('GAL RUSH runtime scripts could not be attached.');
