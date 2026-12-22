@@ -49,6 +49,8 @@ jobs:
       - name: Build debug APK for device testing
         working-directory: android
         run: ./gradlew assembleDebug
+      - name: Verify merged APK manifest is fully offline
+        run: node scripts/check-android-offline-manifest.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: gal-rush-3.8.0-russia-offline-test-apk
