@@ -70,7 +70,8 @@
       '<button class="gr29-link" type="button" data-act="how"><span class="gr29-link-ico">▤</span><span class="gr29-link-copy"><b>Как играть</b><small>Правила, ходы и установка барьеров</small></span><span class="gr29-chevron">›</span></button></div>'+
       '<section class="gr29-social"><div class="gr29-social-title">МЫ В СОЦСЕТЯХ · ПОДЕЛИТЬСЯ ИГРОЙ</div><div class="gr29-social-row"><button type="button" data-act="share">IG</button><button type="button" data-act="share">♪</button><button type="button" data-act="share">TG</button><button type="button" data-act="share">YT</button></div></section>'+
       '<div class="gr29-footer"><button type="button" data-act="how">Правила</button><button type="button" data-gr29-help>Помощь</button><button type="button" data-gr29-terms>Условия</button><a href="./privacy-policy.html" target="_blank" rel="noopener">Конфиденциальность</a></div>'+
-      '<section class="gr29-faq"><b>Что такое GalRush?</b><p>Пошаговая тактическая игра на поле 9 × 9. Двигай фигуру, ставь барьеры и первым доберись до противоположного края.</p></section>'+\n      '<section class="gr29-faq"><b>СКОРО В GAL RUSH</b><p>Случайный подбор соперника, глобальный рейтинг, сезоны и турниры. Эти режимы появятся после тестирования комнат с друзьями.</p></section>'+
+      '<section class="gr29-faq"><b>Что такое GalRush?</b><p>Пошаговая тактическая игра на поле 9 × 9. Двигай фигуру, ставь барьеры и первым доберись до противоположного края.</p></section>'+
+      '<section class="gr29-faq"><b>СКОРО В GAL RUSH</b><p>Случайный подбор соперника, глобальный рейтинг, сезоны и турниры. Эти режимы появятся после тестирования комнат с друзьями.</p></section>'+
       '</section>';
   }
   function updateNav(tab) {
