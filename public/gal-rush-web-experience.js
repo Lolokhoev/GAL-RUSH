@@ -223,9 +223,10 @@ if(b.hasAttribute('data-action-mode'))toggleAction(b.dataset.actionMode);
 if(b.hasAttribute('data-orientation')){game.orientation=b.dataset.orientation;app.querySelectorAll('[data-orientation]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.orientation===game.orientation)));setStatus(game.orientation==='h'?'Горизонтальное препятствие':'Вертикальное препятствие')}
 });
 canvas.addEventListener('pointerup',boardClick);
+canvas.addEventListener('click',boardClick);
 canvas.addEventListener('pointermove',()=>{canvas.style.cursor=game?.action==='wall'&&game.turn===0?'crosshair':'default'});
 window.addEventListener('resize',resizeBoard);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!el('[data-settings-modal]').hidden)closeSettings();else if(!el('[data-pause-modal]').hidden){paused=false;el('[data-pause-modal]').hidden=true}else if(app.dataset.screen==='match'&&game){paused=true;el('[data-pause-modal]').hidden=false}}});
-window.GALRUSH_WEB_EXPERIENCE=Object.freeze({version:'3.9.0',getSettings:()=>({...settings}),getState:()=>game?{mode:game.mode,difficulty:game.difficulty,infinite:game.infinite,turn:game.turn,status:game.status,animating:!!game.animation,players:game.players.map(p=>({...p})),walls:game.walls.length}:null,start:beginGame,openSettings,backToMenu:exitMatch});
+window.GALRUSH_WEB_EXPERIENCE=Object.freeze({version:'3.9.0',getSettings:()=>({...settings}),getState:()=>game?{mode:game.mode,difficulty:game.difficulty,infinite:game.infinite,turn:game.turn,status:game.status,animating:!!game.animation,players:game.players.map(p=>({...p})),walls:game.walls.length,board:metrics?.board?{...metrics.board}:null}:null,start:beginGame,openSettings,backToMenu:exitMatch});
 showScreen('home');
 })();
