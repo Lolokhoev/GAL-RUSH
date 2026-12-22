@@ -8,6 +8,11 @@
   const style = document.createElement('style');
   style.id = 'galrush-offline-menu-380-style';
   style.textContent = [
+    'html,body{width:100%!important;min-width:100%!important;height:100%!important;margin:0!important;overflow-x:hidden!important}',
+    '#grV2:not(.match){position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;margin:0!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important}',
+    '#grV2:not(.match) .g2-app{display:block!important;width:100%!important;max-width:none!important;min-width:100%!important;min-height:100%!important;margin:0!important;box-sizing:border-box!important}',
+    '#grV2:not(.match) #g2-screen{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;min-width:100%!important;max-width:none!important;height:100%!important;min-height:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important}',
+    '#grV2:not(.match) #grOfflineHome{display:flex!important;position:relative!important;width:100%!important;min-width:100%!important;max-width:760px!important;min-height:100dvh!important;margin:0 auto!important;align-self:stretch!important;flex:0 0 auto!important;box-sizing:border-box!important}',
     '#grV2 .g2-top,#grV2 .g2-nav,#grV2 #g2-nav{display:none!important}',
     '#grV2 .g2-app{min-height:100dvh!important;padding:0!important;background:#f4f7fc!important}',
     '#grV2 #g2-screen{min-height:100dvh!important;height:auto!important;max-width:760px!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important}',
