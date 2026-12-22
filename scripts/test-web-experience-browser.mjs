@@ -96,6 +96,7 @@ const injected = `<script>
       await wait(350);
       const afterBot = window.GALRUSH_WEB_EXPERIENCE.getState();
       if (afterBot.turn !== 0 || (afterBot.players[1].moves === 0 && afterBot.walls === 0)) throw new Error('Bot did not answer the player move.');
+      if (afterBot.animating !== false) throw new Error('Animation-off setting did not disable pawn movement animation.');
       click('[data-action-mode="wall"]');
       const infiniteAfterWall = tapFirstValidWall(afterBot.walls,10);
       await wait(350);
