@@ -14,6 +14,7 @@ test('social client provides usernames, friends, invite rooms and in-game emoji 
 test('online room runtime bridge starts a local engine and applies validated remote moves', () => {
   const restore=read('scripts/restore-index.mjs');
   assert.ok(restore.includes('startOnlineMatch(isHost=true)'));
+  assert.ok(restore.includes('window.GALRUSH_SOCIAL?.refreshReactions?.();'));
   assert.ok(restore.includes('if(!isHost){const x=you.x,y=you.y;you.x=cpu.x;you.y=cpu.y;cpu.x=x;cpu.y=y;draw();updateTurnUI();}'));
   assert.ok(restore.includes('applyOnlineAction(action)'));
   assert.ok(restore.includes('setOnlineTurn(owner)'));
