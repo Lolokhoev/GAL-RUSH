@@ -119,7 +119,7 @@
     const tab=event.target.closest('[data-tab]');
     if(tab&&root.contains(tab)) {
       activeView=tab.dataset.tab;
-      if(['home','rating','profile','quests','inventory','shop'].includes(activeView)) {
+      if(['home','friends','club','rating','profile','quests','inventory','shop'].includes(activeView)) {
         setTimeout(()=>updateNav(activeView),0);
       }
     }
