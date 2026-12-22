@@ -46,6 +46,15 @@ Workflow `Build GAL RUSH Android APK` выпускает **debug APK** чере�
 
 ### Данные, необходимые для релизной подписи
 
+В репозитории есть ручной workflow **Build signed GAL RUSH Android release**. Он создаёт подписанные AAB и APK только после того, как в настройках GitHub репозитория будут добавлены четыре секрета:
+
+- `ANDROID_KEYSTORE_BASE64` — содержимое постоянного JKS keystore в Base64;
+- `ANDROID_KEYSTORE_PASSWORD` — пароль хранилища;
+- `ANDROID_KEY_ALIAS` — alias ключа;
+- `ANDROID_KEY_PASSWORD` — пароль ключа.
+
+Путь в GitHub: **Repository → Settings → Secrets and variables → Actions → New repository secret**. После добавления секретов открыть **Actions → Build signed GAL RUSH Android release → Run workflow**.
+
 - Создать upload keystore на контролируемом компьютере.
 - Сохранить резервную копию keystore и пароль в безопасном месте.
 - Передавать в CI только через GitHub Actions Secrets; не добавлять файл или пароли в Git.
