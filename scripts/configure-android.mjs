@@ -25,10 +25,10 @@ if (!fs.existsSync(buildGradlePath)) {
   throw new Error('Android app/build.gradle was not generated.');
 }
 let buildGradle = fs.readFileSync(buildGradlePath, 'utf8');
-if (!/versionCode\\s+\\d+/.test(buildGradle) || !/versionName\\s+["'][^"']+["']/.test(buildGradle)) {
+if (!/versionCode\s+\\d+/.test(buildGradle) || !/versionName\s+["'][^"']+["']/.test(buildGradle)) {
   throw new Error('Could not locate Android versionCode/versionName in app/build.gradle.');
 }
-buildGradle = buildGradle.replace(/versionCode\\s+\\d+/, 'versionCode 361');
-buildGradle = buildGradle.replace(/versionName\\s+["'][^"']+["']/, 'versionName "3.6.1"');
+buildGradle = buildGradle.replace(/versionCode\s+\\d+/, 'versionCode 361');
+buildGradle = buildGradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "3.6.1"');
 fs.writeFileSync(buildGradlePath, buildGradle);
 console.log(`Android AdMob App ID configured${process.env.ADMOB_APP_ID ? '' : ' with Google test ID'}; version 3.6.1 (361).`);
