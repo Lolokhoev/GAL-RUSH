@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('social client provides usernames, friends, invite rooms and in-game emoji reactions', () => {
+  const ui = read('public/gal-rush-social-3.3.0.js');
+  for (const token of ['GAL RUSH SOCIAL','ensure_social_profile','list_social_friends','send_friend_request',
+    'create_online_room','join_online_room','submit_online_action','send_online_reaction',
+    'data-grs-invite','data-grs-accept','😂','🥲','🤝','👍','🔥','🤭','🫣','💔','🫂','⏳','🤔','🤫','😡',
+    'grsFloat','Профиль и друзья']) assert.ok(ui.includes(token), 'missing social feature: '+token);
+});
+
+test('online room runtime bridge starts a local engine and applies validated remote moves', () => {
+  const restore=read('scripts/restore-index.mjs');
+  assert.ok(restore.includes('startOnlineMatch()'));
+  assert.ok(restore.includes('applyOnlineAction(action)'));
+  assert.ok(restore.includes('setOnlineTurn(owner)'));
+  assert.ok(restore.includes('GALRUSH_SOCIAL?.onLocalAction?.'));
+  assert.ok(restore.includes('GALRUSH_SOCIAL?.finishMatch?.(who)'));
+});
+
+test('social migration gates friendships, room actions and reactions behind authenticated RPCs', () => {
+  const sql=read('supabase/migrations/20261223000000_galrush_social_online.sql');
+  for(const token of ['enable row level security','security definer','security invoker','auth.uid()',
+    'player_social_friendships','online_rooms','submit_online_action','finish_online_room',
+    'send_online_reaction','supabase_realtime']) assert.ok(sql.toLowerCase().includes(token.toLowerCase()),'missing backend security feature: '+token);
+  assert.ok(!sql.includes('grant insert, update, delete on public.online_rooms'));
+});
+
+test('real-money purchases are explicitly marked as coming soon', () => {
+  const ui=read('public/gal-rush-competitive-3.2.0.js');
+  const start=ui.indexOf('function paymentsMarkup()'),end=ui.indexOf('function render()',start);
+  assert.ok(start>=0&&end>start);
+  const markup=ui.slice(start,end);
+  assert.ok(markup.includes('СКОРО'));
+  assert.ok(!markup.includes('data-purchase='));
+});
