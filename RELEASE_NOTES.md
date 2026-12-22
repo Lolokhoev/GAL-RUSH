@@ -1,5 +1,10 @@
 # GAL RUSH — Release Notes
 
+## 3.8.4 — Offline match reset
+- Returning to the in-game home action now reloads the WebView to clear stale match state.
+- Added browser regression coverage for restart requests after an early match exit.
+- Android Russia offline release identity: versionName 3.8.4, versionCode 384.
+
 ## 3.0.1 — GameMonetize cache and version hotfix
 - Bumped the visible in-game version to 3.0.1.
 - Renamed the home-menu script and bumped the service-worker cache to prevent older cached files from being reused.
