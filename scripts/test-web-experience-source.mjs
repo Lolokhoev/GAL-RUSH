@@ -65,5 +65,5 @@ test('service worker precaches the new web experience and package scripts run it
   assert.ok(serviceWorker.includes("const CACHE = 'gal-rush-v3.9.0'"));
   assert.ok(serviceWorker.includes("'./gal-rush-web-experience.js'"));
   assert.ok(packageJson.scripts.test.includes('scripts/test-web-experience-source.mjs'));
-  assert.ok(packageJson.scripts.validate.includes('scripts/test-web-experience-browser.mjs'));
+  assert.ok(packageJson.scripts['test:web-experience'].includes('scripts/test-web-experience-browser.mjs'));
 });
