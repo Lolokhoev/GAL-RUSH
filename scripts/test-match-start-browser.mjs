@@ -38,14 +38,17 @@ const injected = `<script>
       const overlays = window.GALRUSH_OVERLAYS;
       const reactionButtons = document.querySelectorAll('#grsReactions .emoji').length;
       const settingsModal=root.querySelector('#g2-modal');
+      const settingsWasOpen=!!settingsModal?.classList.contains('open');
+      settingsModal?.classList.remove('open');
+      overlays?.refresh?.();
+      const modalHostReleased=!root.classList.contains('gr-modal-host');
       settingsModal?.classList.add('open');
       overlays?.refresh?.();
       const modalStackRaised=!!overlays&&root.classList.contains('gr-modal-host')&&
         Number.parseInt(getComputedStyle(root).zIndex,10)>=2147483000&&
         Number.parseInt(getComputedStyle(settingsModal).zIndex,10)>=2147483000;
-      settingsModal?.classList.remove('open');
+      if(!settingsWasOpen)settingsModal?.classList.remove('open');
       overlays?.refresh?.();
-      const modalHostReleased=!root.classList.contains('gr-modal-host');
       const fixture = document.createElement('div');
       fixture.style.cssText='position:fixed;inset:20px;z-index:100;background:#fff;padding:24px';
       fixture.innerHTML='<div><h2>ПАРТИЯ ЗАВЕРШЕНА</h2><button>РЕВАНШ</button></div>';
