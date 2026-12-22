@@ -84,7 +84,7 @@ function attach(){root=$('#grV2');if(!root||root.dataset.grsInstalled)return !!r
  const ro=new MutationObserver(fixResultLayer);ro.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style']});ro.observe(document.body,{childList:true,subtree:true});
  document.addEventListener('pointerup',e=>{if(room?.status==='playing'&&e.target.closest('#boardWrap')&&api()?.getMatchState?.().turn!=='you'){e.stopImmediatePropagation();e.preventDefault()}},true);
  
- window.GALRUSH_SOCIAL={open,close,onLocalAction,finishMatch,fixResultLayer,getRoom:()=>room?{id:room.id,code:room.invite_code,status:room.status}:null,get status(){return sb?'backend-ready':'backend-unavailable'}};
+ window.GALRUSH_SOCIAL={open,close,onLocalAction,finishMatch,fixResultLayer,refreshReactions:updateReactionBar,getRoom:()=>room?{id:room.id,code:room.invite_code,status:room.status}:null,get status(){return sb?'backend-ready':'backend-unavailable'}};
  initBackend().then(restoreRoom).catch(()=>{});return true}
 if(!attach()){document.addEventListener('DOMContentLoaded',attach,{once:true});const watcher=new MutationObserver(()=>{if(attach())watcher.disconnect()});watcher.observe(document.documentElement,{childList:true,subtree:true})}
 })();
