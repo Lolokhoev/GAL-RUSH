@@ -39,3 +39,24 @@ test('real-money purchases are explicitly marked as coming soon', () => {
   assert.ok(markup.includes('СКОРО'));
   assert.ok(!markup.includes('data-purchase='));
 });
+
+test('global modal manager elevates gameplay settings, club, competition and social dialogs', () => {
+  const ui=read('public/gal-rush-overlays-3.4.0.js');
+  for(const token of ["'#g2-modal','#grxHub','#gr32-modal','#grsModal'","z-index:2147483500","2147483600","gr-modal-host","window.GALRUSH_OVERLAYS"])
+    assert.ok(ui.includes(token),'missing modal stacking rule: '+token);
+});
+
+test('account registration preserves the selected username while email confirmation is pending', () => {
+  const ui=read('public/gal-rush-social-3.3.0.js');
+  assert.ok(ui.includes("const PENDING_USERNAME_KEY='galrush_pending_username_v1'"));
+  assert.ok(ui.includes("localStorage.setItem(PENDING_USERNAME_KEY,username)"));
+  assert.ok(ui.includes("p_username:pending||null"));
+  assert.ok(ui.includes('data-grs-retry-backend'));
+  assert.ok(ui.includes("https://unpkg.com/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"));
+});
+
+test('real money products remain clearly disabled until a Russian payment provider is connected', () => {
+  const store=read('public/gal-rush-expansion.js');
+  assert.ok(store.includes('ПОКУПКИ ЗА РЕАЛЬНЫЕ ДЕНЬГИ · СКОРО'));
+  assert.ok(store.includes('Сейчас оплата отключена — списания денег нет.'));
+});
