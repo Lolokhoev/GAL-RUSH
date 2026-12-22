@@ -40,7 +40,8 @@ test('the home screen exposes quick game, local play and explicit online status'
   assert.ok(menu.includes('data-act="local"'));
   assert.ok(menu.includes('data-act="infinite"'));
   assert.ok(menu.includes('data-act="how"'));
-  assert.ok(menu.includes('Комнаты по коду · приглашения друзей'));
+  assert.ok(menu.includes('Онлайн с другом'));
+  assert.ok(menu.includes('Бета · по приглашению и коду'));
   assert.ok(menu.includes("window.GALRUSH_SOCIAL?.open?.('rooms')"));
   assert.ok(menu.includes('СКОРО В GAL RUSH'));
   assert.ok(menu.includes('Случайный подбор соперника, глобальный рейтинг, сезоны и турниры'));
