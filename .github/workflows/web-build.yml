@@ -42,28 +42,8 @@ jobs:
       - name: Set up headless Chrome
         uses: browser-actions/setup-chrome@v1
         id: setup-chrome
-      - name: Inspect Quoridor V2 match startup
-        run: node scripts/inspect-match-start-browser.mjs
-        env:
-          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
-      - name: Test full match launch in Chrome
-        run: node scripts/test-match-start-browser.mjs
-        env:
-          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
-      - name: Test GAL RUSH 2.9 home navigation in Chrome
-        run: node scripts/test-home-menu-browser.mjs
-        env:
-          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
-      - name: Test 30-tier season pass in Chrome
-        run: node scripts/test-season-pass-browser.mjs
-        env:
-          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
-      - name: Test GAL RUSH 3.2 competitive center in Chrome
-        run: node scripts/test-competitive-browser.mjs
-        env:
-          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
-      - name: Test GAL RUSH 3.6 compact UI, languages and game modes
-        run: npm run test:global-ui
+      - name: Test GAL RUSH 3.9 web game, settings and board in Chrome
+        run: npm run test:web-experience
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
       - name: Prepare GameMonetize package without PWA service worker
