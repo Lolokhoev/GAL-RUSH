@@ -41,6 +41,11 @@ if (offlineBuild) {
   );
   html = html.replace(/<script\b[^>]*>[\s\S]*?(?:window\.SDK_OPTIONS|gamemonetize-sdk|window\.GALRUSH_ADS)[\s\S]*?<\/script>/gi, '');
   html = html.replace(/<script\b[^>]*>[\s\S]*?navigator\.serviceWorker\.register[\s\S]*?<\/script>/gi, '');
+  html = html.replaceAll("window.GALRUSH_COMPETITIVE?.recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty,endless:infiniteWallsMode});", '');
+  html = html.replaceAll("window.GALRUSH_SOCIAL?.finishMatch?.(who);", '');
+  html = html.replaceAll("window.GALRUSH_UI?.showVictory?.(who);", '');
+  html = html.replaceAll("window.GALRUSH_SOCIAL?.fixResultLayer?.();", '');
+  html = html.replaceAll("if(gameMode!=='local')setTimeout(()=>window.GALRUSH_ADS?.showAdBreak?.(),1700);", '');
   html = html.replace(/<link[^>]+(?:manifest|apple-touch-icon)[^>]*>/gi, '');
 }
 
