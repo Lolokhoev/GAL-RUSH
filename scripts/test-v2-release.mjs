@@ -14,7 +14,7 @@ for(const marker of ["window.GALRUSH_RELEASE={version:'2.8.1'","function prepare
 for(const marker of ["const ensureSeasonPassState =","window.GALRUSH_SEASON_PASS_API =","claimFreeReward(tier)","SEASON_PASS_XP_PER_MATCH = 8"]) if(!runtime.includes(marker)) throw new Error('Missing season pass runtime feature: '+marker);
 const menuSource=read('public/gal-rush-home-3.0.2.js');
 new Script(menuSource,{filename:'gal-rush-home-3.0.2.js'});
-for(const marker of ['gr29-home','data-grs-open-friends','data-tab="profile"','data-gr29-online','Друг рядом','Онлайн с другом','НАСТРОЙКИ','ЗАДАНИЯ И ДОСТИЖЕНИЯ','four-tab-navigation','root.dataset.version=\'3.0.2\'']) if(!menuSource.includes(marker)) throw new Error('Missing 2.9 menu feature: '+marker);
+for(const marker of ['gr29-home','data-grs-open-friends','data-tab="profile"','data-tab="friends"','data-tab="club"','data-grx-open-club','data-gr29-online','Друг рядом','Онлайн с другом','НАСТРОЙКИ','ЗАДАНИЯ И ДОСТИЖЕНИЯ','four-tab-navigation','root.dataset.version=\'3.5.0\'']) if(!menuSource.includes(marker)) throw new Error('Missing 2.9 menu feature: '+marker);
 const loader=read('public/gal-rush-2.js'); new Script(loader,{filename:'gal-rush-2.js'});
 for(const marker of ['gal-rush-2.8.0-01.txt','gal-rush-2.8.0-08.txt','46688','3429874705',"version:'2.8.1'"]) if(!loader.includes(marker)) throw new Error('Loader marker missing: '+marker);
 const sw=read('public/sw.js');
