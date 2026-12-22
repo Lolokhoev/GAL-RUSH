@@ -55,7 +55,7 @@ test('the board uses dimensional sphere and obstacle rendering with touch input'
 
 test('the web app replaces the old dashboard and omits shop/profile/quests/statistics UI', () => {
   assert.ok(app.includes('#grV2{display:none!important}'));
-  assert.ok(app.includes(\"app.id='galRushWebApp'\"));
+  assert.ok(app.includes("app.id='galRushWebApp'"));
   for (const unwanted of ['data-tab="shop"', 'data-tab="profile"', 'data-tab="quests"', 'data-tab="statistics"']) {
     assert.equal(app.includes(unwanted), false);
   }
