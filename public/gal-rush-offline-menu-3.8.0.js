@@ -76,30 +76,47 @@
   }
   function start(mode) {
     if (busy) return false;
-    const api = window.GALRUSH_EXTENSION_API;
-    if (!api || typeof api.startMatch !== 'function') {
+    const v2 = window.GALRUSH_V2_API;
+    const modal = root?.querySelector('#g2-modal');
+    if (!v2 || typeof v2.getState !== 'function' || !modal) {
       showStatus('Игровой модуль ещё загружается. Попробуй ещё раз.');
       return false;
     }
+    const action = mode === 'ai' ? 'new' : mode === 'local' ? 'local' : mode === 'practice' ? 'infinite' : null;
+    const engineMode = mode === 'ai' ? 'cpu' : mode === 'local' ? 'local' : 'infinite';
+    if (!action) return false;
     setBusy(true);
     showStatus('Запуск партии…');
     let started = false;
     try {
-      if (mode === 'ai') started = api.startMatch('cpu', selectedDifficulty, false);
-      else if (mode === 'local') started = api.startMatch('local', 'normal', false);
-      else if (mode === 'practice') started = api.startMatch('cpu', selectedDifficulty, true);
+      const launcher = screen?.querySelector('[data-act="' + action + '"]');
+      if (!launcher) throw new Error('Не найдена кнопка запуска режима: ' + action);
+      launcher.click();
+      const setup = modal.querySelector('[data-start="' + engineMode + '"]');
+      if (!modal.classList.contains('open') || !setup) throw new Error('Не открылось окно настройки партии.');
+      const difficulty = modal.querySelector('#g2-difficulty');
+      if (difficulty && (mode === 'ai' || mode === 'practice')) {
+        difficulty.value = selectedDifficulty;
+        difficulty.dispatchEvent(new Event('change', { bubbles:true }));
+      }
+      setup.click();
+      const state = v2.getState();
+      started = state?.status === 'playing' &&
+        (mode === 'local' ? state.mode === 'local' : state.mode === 'cpu') &&
+        (mode !== 'practice' || state.infiniteWalls === true) &&
+        root.classList.contains('match');
+      if (!started) throw new Error('Игровой движок не перешёл в состояние партии: ' + JSON.stringify(state));
     } catch (error) {
       console.error('GAL RUSH offline match start failed:', error);
-      showStatus('Не удалось запустить партию. Перезапусти игру.');
+      showStatus(error?.message || 'Не удалось запустить партию. Перезапусти игру.');
     }
     requestAnimationFrame(() => {
       setBusy(false);
-      if (started && root?.classList.contains('match')) {
+      if (started) {
         showStatus('');
         home?.setAttribute('aria-hidden', 'true');
       } else {
         home?.removeAttribute('aria-hidden');
-        showStatus('Партия не запустилась. Попробуй выбрать режим ещё раз.');
       }
     });
     return started;
@@ -107,7 +124,7 @@
   function attach() {
     root = document.getElementById('grV2');
     screen = root?.querySelector('#g2-screen');
-    if (!root || !screen || !window.GALRUSH_EXTENSION_API?.startMatch) return false;
+    if (!root || !screen || !window.GALRUSH_V2_API?.getState) return false;
     if (home) return true;
     home = document.createElement('main');
     home.id = 'grOfflineHome';
