@@ -18,7 +18,8 @@ const tags = [
   '<script src="./gal-rush-season-pass-3.1.0.js" defer></script>',
   '<script src="./gal-rush-backend-config.js" defer></script>',
   '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1" defer></script>',
-  '<script src="./gal-rush-competitive-3.2.0.js" defer></script>'
+  '<script src="./gal-rush-competitive-3.2.0.js" defer></script>',
+  '<script src="./gal-rush-social-3.3.0.js" defer></script>'
 ];
 const missing = tags.filter(tag => !html.includes(tag));
 if (missing.length) {
@@ -33,4 +34,4 @@ if (html.includes('gal-rush-main-menu.js') || html.includes('gal-rush-home-3.0.j
   throw new Error('An obsolete GAL RUSH home-menu script remains in index.html.');
 }
 writeFileSync(htmlPath, html, 'utf8');
-console.log('Attached GAL RUSH gameplay modules and the single light home menu and 3.1.0 season pass.');
+console.log('Attached GAL RUSH 3.3.0 gameplay, social, friends and online-room modules.');
