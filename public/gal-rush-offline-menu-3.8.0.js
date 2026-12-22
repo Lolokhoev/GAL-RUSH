@@ -241,22 +241,36 @@
     };
     rootObserver = new MutationObserver(syncHome);
     rootObserver.observe(root, { attributes: true, attributeFilter: ['class', 'hidden'] });
+    let restartPending = false;
+    const restartOfflineApp = () => {
+      if (restartPending) return;
+      restartPending = true;
+      window.dispatchEvent(new CustomEvent('galrush:offline-restart-requested'));
+      const testHandler = window.GALRUSH_OFFLINE_MENU_TEST?.onRestart;
+      if (typeof testHandler === 'function') {
+        try { testHandler(); } finally { restartPending = false; }
+        return;
+      }
+      window.location.reload();
+    };
     document.addEventListener('click', event => {
       const homeButton = event.target?.closest?.('#grV2 #g2-modal [data-act="home"]');
       if (homeButton) {
         landingOpen = true;
         setTimeout(syncHome, 0);
+        // Let the game's home handler close its result/confirmation layers first.
+        setTimeout(restartOfflineApp, 700);
       }
     }, true);
     syncHome();
     window.GALRUSH_OFFLINE_MENU = Object.freeze({
-      version: '3.8.3',
+      version: '3.8.4',
       start,
       getDifficulty: () => selectedDifficulty,
       getModes: () => ['ai', 'local', 'practice']
     });
     window.GALRUSH_RELEASE = Object.assign({}, window.GALRUSH_RELEASE || {}, {
-      version: '3.8.3',
+      version: '3.8.4',
       edition: 'russia-offline',
       features: ['ai-match', 'local-two-player', 'free-practice', 'four-ai-difficulties']
     });
