@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.8.0] - 2026-12-22
+
+### Russia offline edition
+- Replaced the Russian Android start page with a single screen: four AI difficulties and three actual game modes.
+- Removed social, account, friends, online rooms, store, season pass, club, ratings and online services from the offline build.
+- The APK/AAB offline build omits the corresponding web modules and remote SDK resources.
+- Removes Android INTERNET and ACCESS_NETWORK_STATE permissions in the manifest merger.
+- Reworked the mobile menu with larger text, larger mode cards and responsive layout.
+
+### Performance
+- Replaced multi-ply synchronous AI simulation with one bounded evaluation of legal CPU actions per turn to avoid long UI stalls on slower devices.
+- Added browser tests for AI, local two-player and practice modes, board size, and simplified navigation.
+
+### Distribution
+- Android Russia offline versionName 3.8.0, versionCode 380.
+- Full Cloudflare/GameMonetize web edition remains separate.
+
+
 All notable changes to GAL RUSH are documented here.
 
 ## [3.6.1] - 2026-12-22

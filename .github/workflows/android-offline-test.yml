@@ -1,6 +1,8 @@
 name: Build GAL RUSH Russia offline APK (test)
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
 permissions:
@@ -11,8 +13,9 @@ jobs:
     env:
       GALRUSH_OFFLINE_BUILD: 'true'
       ANDROID_RELEASE_BUILD: 'true'
-      ANDROID_VERSION_NAME: '3.7.0'
-      ANDROID_VERSION_CODE: '370'
+      ANDROID_OFFLINE_BUILD: 'true'
+      ANDROID_VERSION_NAME: '3.8.0'
+      ANDROID_VERSION_CODE: '380'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -26,12 +29,21 @@ jobs:
         run: npm run restore
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Remove unused native advertising plugin from this offline build
+        run: npm uninstall --no-save @capacitor-community/admob
       - name: Validate source
         env:
           GALRUSH_OFFLINE_BUILD: ''
         run: npm run validate
       - name: Build offline web assets
         run: npm run build
+      - name: Set up headless Chrome
+        uses: browser-actions/setup-chrome@v1
+        id: setup-chrome
+      - name: Test minimal offline UI and all game modes
+        run: node scripts/test-offline-menu-browser.mjs
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
       - name: Generate Android project
         run: npx cap add android
       - name: Configure offline app version and disable production ad placeholder
@@ -41,9 +53,11 @@ jobs:
       - name: Build debug APK for device testing
         working-directory: android
         run: ./gradlew assembleDebug
+      - name: Verify merged APK manifest is fully offline
+        run: node scripts/check-android-offline-manifest.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: gal-rush-3.7.0-russia-offline-test-apk
+          name: gal-rush-3.8.0-russia-offline-test-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30

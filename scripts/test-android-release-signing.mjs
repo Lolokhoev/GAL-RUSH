@@ -42,22 +42,23 @@ function run(script, env) {
 }
 
 // Debug mode uses the Google-provided test app id and sets the intended package version.
-run(configureAndroid, { ANDROID_RELEASE_BUILD: 'false', ANDROID_VERSION_CODE: '361', ANDROID_VERSION_NAME: '3.6.1' });
+run(configureAndroid, { ANDROID_RELEASE_BUILD: 'false', ANDROID_VERSION_CODE: '380', ANDROID_VERSION_NAME: '3.8.0' });
 let manifest = readFileSync(path.join(mainDir, 'AndroidManifest.xml'), 'utf8');
 let strings = readFileSync(path.join(valuesDir, 'strings.xml'), 'utf8');
 let gradle = readFileSync(path.join(appDir, 'build.gradle'), 'utf8');
 assert.match(manifest, /android:screenOrientation="portrait"/);
 assert.match(manifest, /com\.google\.android\.gms\.ads\.APPLICATION_ID/);
 assert.match(strings, /ca-app-pub-3940256099942544~3347511713/);
-assert.match(gradle, /versionCode\s+361/);
-assert.match(gradle, /versionName\s+"3\.6\.1"/);
+assert.match(gradle, /versionCode\s+380/);
+assert.match(gradle, /versionName\s+"3\.8\.0"/);
 
 // Production release without an approved AdMob app id must not ship a Google test id.
-run(configureAndroid, { ANDROID_RELEASE_BUILD: 'true', ADMOB_APP_ID: '', ANDROID_VERSION_CODE: '361', ANDROID_VERSION_NAME: '3.6.1' });
+run(configureAndroid, { ANDROID_RELEASE_BUILD: 'true', ANDROID_OFFLINE_BUILD: 'true', ADMOB_APP_ID: '', ANDROID_VERSION_CODE: '380', ANDROID_VERSION_NAME: '3.8.0' });
 manifest = readFileSync(path.join(mainDir, 'AndroidManifest.xml'), 'utf8');
 strings = readFileSync(path.join(valuesDir, 'strings.xml'), 'utf8');
 assert.doesNotMatch(manifest, /com\.google\.android\.gms\.ads\.APPLICATION_ID/);
 assert.doesNotMatch(strings, /admob_app_id|ca-app-pub-3940256099942544/);
+assert.equal((manifest.match(/tools:node="remove"/g)||[]).length, 2);
 
 // Release signing reads secrets from environment variables, never from committed text.
 run(configureSigning, {
@@ -73,4 +74,4 @@ assert.match(gradle, /signingConfig signingConfigs\.release/);
 assert.doesNotMatch(gradle, /mock-store-password|mock-key-password/);
 
 rmSync(projectRoot, { recursive: true, force: true });
-console.log('Android 3.6.1 version metadata, test-vs-production AdMob identifiers, and environment-only release signing passed.');
+console.log('Android 3.8.0 version metadata, test-vs-production AdMob identifiers, and environment-only release signing passed.');

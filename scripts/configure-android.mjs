@@ -9,10 +9,25 @@ if (!fs.existsSync(manifestPath) || !fs.existsSync(stringsPath)) {
   throw new Error('Android project was not generated. Run npx cap add android first.');
 }
 const releaseBuild = process.env.ANDROID_RELEASE_BUILD === 'true';
+const offlineBuild = process.env.ANDROID_OFFLINE_BUILD === 'true';
 const configuredAdMobId = String(process.env.ADMOB_APP_ID || '').trim();
 const useAdMob = !!configuredAdMobId || !releaseBuild;
 const appId = configuredAdMobId || 'ca-app-pub-3940256099942544~3347511713';
 let manifest = fs.readFileSync(manifestPath, 'utf8');
+if (offlineBuild) {
+  // Remove template permissions before adding merger rules for transitive Android SDK declarations.
+  manifest = manifest.replace(/<uses-permission\b(?=[^>]*android:name="android\.permission\.INTERNET")[^>]*\/>\s*/g, '');
+  manifest = manifest.replace(/<uses-permission\b(?=[^>]*android:name="android\.permission\.ACCESS_NETWORK_STATE")[^>]*\/>\s*/g, '');
+  if (!manifest.includes('xmlns:tools=')) {
+    manifest = manifest.replace(/<manifest\b/, '<manifest xmlns:tools="http://schemas.android.com/tools"');
+  }
+  for (const permission of ['android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE']) {
+    const marker = 'android:name="' + permission + '" tools:node="remove"';
+    if (!manifest.includes(marker)) {
+      manifest = manifest.replace('</manifest>', '    <uses-permission ' + marker + ' />\n</manifest>');
+    }
+  }
+}
 if (!/android:screenOrientation="portrait"/.test(manifest)) {
   manifest = manifest.replace(/<activity\b/, '<activity android:screenOrientation="portrait"');
 }
@@ -39,12 +54,12 @@ let buildGradle = fs.readFileSync(buildGradlePath, 'utf8');
 if (!/versionCode\s+\d+/.test(buildGradle) || !/versionName\s+["'][^"']+["']/.test(buildGradle)) {
   throw new Error('Could not locate Android versionCode/versionName in app/build.gradle.');
 }
-const versionCode = Number(process.env.ANDROID_VERSION_CODE || 361);
-const versionName = String(process.env.ANDROID_VERSION_NAME || '3.6.1');
+const versionCode = Number(process.env.ANDROID_VERSION_CODE || 380);
+const versionName = String(process.env.ANDROID_VERSION_NAME || '3.8.0');
 if (!Number.isInteger(versionCode) || versionCode < 1 || !/^[0-9]+\.[0-9]+\.[0-9]+$/.test(versionName)) {
   throw new Error('Invalid Android version metadata supplied through environment.');
 }
 buildGradle = buildGradle.replace(/versionCode\s+\d+/, 'versionCode ' + versionCode);
 buildGradle = buildGradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "' + versionName + '"');
 fs.writeFileSync(buildGradlePath, buildGradle);
-console.log('Android build configured; version ' + versionName + ' (' + versionCode + '); native AdMob ' + (useAdMob ? 'enabled' : 'disabled for release') + '.');
+console.log('Android build configured; version ' + versionName + ' (' + versionCode + '); native AdMob ' + (useAdMob ? 'enabled' : 'disabled for release') + '; internet permission ' + (offlineBuild ? 'removed' : 'unchanged') + '.');

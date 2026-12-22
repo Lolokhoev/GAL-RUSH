@@ -4,108 +4,65 @@ import '../public/gal-rush-ai-2.4.js';
 
 const Search = globalThis.GALRUSH_AI_SEARCH || globalThis.window?.GALRUSH_AI_SEARCH;
 
-function makeTree(tree) {
-  let node = 'root';
-  return {
-    generateActions(owner) {
-      return (tree[node]?.[owner] || []).map(action => ({ ...action }));
-    },
-    simulateAction(owner, action, callback) {
-      const before = node;
-      node = action.next;
-      try { return callback(); }
-      finally { node = before; }
-    },
-    evaluatePosition() {
-      return Number(tree[node]?.value || 0);
-    }
-  };
+function makeActions(count = 8) {
+  return Array.from({length:count}, (_, index) => ({
+    id: 'action-' + index,
+    type: index % 2 ? 'wall' : 'move',
+    score: 100 - index,
+    next: 'unused'
+  }));
 }
 
-test('normal difficulty rejects a greedy move that loses to one reply', () => {
-  const game = makeTree({
-    root: { cpu: [
-      { id: 'greedy', type: 'move', score: 12, next: 'greedy' },
-      { id: 'safe', type: 'move', score: 7, next: 'safe' }
-    ] },
-    greedy: { you: [{ id: 'punish', score: -60, next: 'punished' }] },
-    punished: { value: -60 },
-    safe: { you: [{ id: 'reply', score: 2, next: 'safe-end' }] },
-    'safe-end': { value: 2 }
-  });
-
+test('AI scores legal actions once and never performs recursive simulated search', () => {
+  let generated = 0;
+  let simulated = 0;
+  const actions = makeActions();
   const selected = Search.choose({
-    difficulty: 'normal',
-    generateActions: game.generateActions,
-    simulateAction: game.simulateAction,
-    evaluatePosition: game.evaluatePosition
+    difficulty: 'expert',
+    generateActions(owner) { generated += 1; assert.equal(owner, 'cpu'); return actions; },
+    simulateAction() { simulated += 1; throw new Error('recursive search must not run'); },
+    evaluatePosition() { throw new Error('position search must not run'); }
   });
-
-  assert.equal(selected.id, 'safe');
+  assert.equal(selected.id, 'action-0');
+  assert.equal(generated, 1);
+  assert.equal(simulated, 0);
 });
 
-test('expert difficulty searches a CPU counter-response after the opponent reply', () => {
-  const tree = {
-    root: { cpu: [
-      { id: 'deep-trap', score: 10, next: 'deep-trap' },
-      { id: 'shallow-safe', score: 8, next: 'shallow-safe' }
-    ] },
-    'deep-trap': { you: [{ id: 'reply-a', score: -30, next: 'after-a' }] },
-    'after-a': { value: -30, cpu: [{ id: 'counter-a', score: 25, next: 'recovered' }] },
-    recovered: { value: 25 },
-    'shallow-safe': { you: [{ id: 'reply-b', score: -5, next: 'after-b' }] },
-    'after-b': { value: -5, cpu: [{ id: 'counter-b', score: 0, next: 'still-safe' }] },
-    'still-safe': { value: 0 }
-  };
-
-  const game = makeTree(tree);
-  const inputs = {
-    generateActions: game.generateActions,
-    simulateAction: game.simulateAction,
-    evaluatePosition: game.evaluatePosition
-  };
-
-  const hard = Search.choose({ ...inputs, difficulty: 'hard' });
-  const expert = Search.choose({ ...inputs, difficulty: 'expert' });
-
-  assert.equal(hard.id, 'shallow-safe');
-  assert.equal(expert.id, 'deep-trap');
-});
-
-test('easy difficulty deliberately varies among its best four candidates', () => {
-  const candidates = Array.from({ length: 7 }, (_, index) => ({
-    id: 'candidate-' + index,
-    score: 100 - index,
-    next: 'end'
-  }));
-  const game = makeTree({ root: { cpu: candidates } });
-
+test('easy difficulty varies among the best four legal actions', () => {
   const selected = Search.choose({
     difficulty: 'easy',
-    generateActions: game.generateActions,
-    simulateAction: game.simulateAction,
-    evaluatePosition: game.evaluatePosition,
+    generateActions: () => makeActions(),
+    simulateAction: () => { throw new Error('not used'); },
+    evaluatePosition: () => { throw new Error('not used'); },
     random: () => 0.99
   });
-
-  assert.equal(selected.id, 'candidate-3');
+  assert.equal(selected.id, 'action-3');
 });
 
-test('search returns null when there are no legal actions', () => {
-  const game = makeTree({ root: { cpu: [] } });
-  assert.equal(Search.choose({
-    difficulty: 'expert',
-    generateActions: game.generateActions,
-    simulateAction: game.simulateAction,
-    evaluatePosition: game.evaluatePosition
-  }), null);
+test('normal difficulty selects among the best three legal actions', () => {
+  const selected = Search.choose({
+    difficulty: 'normal',
+    generateActions: () => makeActions(),
+    random: () => 0.99
+  });
+  assert.equal(selected.id, 'action-2');
 });
 
-test('difficulty profiles increase decision depth without unbounded branching', () => {
-  assert.equal(Search.profiles.easy.replies, 0);
-  assert.equal(Search.profiles.normal.replies, 1);
-  assert.equal(Search.profiles.hard.replies, 2);
-  assert.equal(Search.profiles.expert.candidates, 7);
-  assert.equal(Search.profiles.expert.replies, 2);
-  assert.equal(Search.profiles.expert.counters, 1);
+test('hard difficulty selects among the best two; expert selects the top action', () => {
+  const actions = makeActions();
+  const hard = Search.choose({difficulty:'hard',generateActions:()=>actions,random:()=>0.99});
+  const expert = Search.choose({difficulty:'expert',generateActions:()=>actions,random:()=>0.99});
+  assert.equal(hard.id,'action-1');
+  assert.equal(expert.id,'action-0');
+});
+
+test('search returns null when no legal action exists', () => {
+  assert.equal(Search.choose({difficulty:'expert',generateActions:()=>[]}),null);
+});
+
+test('difficulty levels have strictly bounded candidate pools', () => {
+  assert.equal(Search.profiles.easy.candidates,4);
+  assert.equal(Search.profiles.normal.candidates,3);
+  assert.equal(Search.profiles.hard.candidates,2);
+  assert.equal(Search.profiles.expert.candidates,1);
 });

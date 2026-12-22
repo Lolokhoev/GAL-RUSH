@@ -3,36 +3,72 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('RuStore offline build omits all account, friends, online and Supabase client scripts', () => {
+test('RuStore build attaches only the game engine, bounded AI and one simple offline menu', () => {
   const attach = read('scripts/attach-v2.mjs');
-  assert.match(attach, /process\.env\.GALRUSH_OFFLINE_BUILD === 'true'/);
-  assert.match(attach, /gal-rush-offline-3\.7\.0\.js/);
-  assert.match(attach, /gal-rush-social-3\.3\.0\.js/);
-  assert.match(attach, /gal-rush-backend-config\.js/);
-  assert.match(attach, /supabase-js@2\.120\.1/);
-  const offlineBranch = attach.slice(attach.indexOf(': ['));
-  assert.ok(offlineBranch.includes('gal-rush-offline-3.7.0.js'));
-  assert.ok(!offlineBranch.includes('gal-rush-social-3.3.0.js'));
-  assert.ok(!offlineBranch.includes('gal-rush-backend-config.js'));
-  assert.ok(!offlineBranch.includes('supabase-js@2.120.1'));
-});
-
-test('offline edition removes friend and online entry points and keeps local gameplay/profile', () => {
-  const offline = read('public/gal-rush-offline-3.7.0.js');
-  for (const token of ['GALRUSH_OFFLINE_BUILD', '[data-gr29-online]', '[data-grs-open-friends]',
-    '[data-tab="friends"]', '[data-grs-shortcut]', 'ОФЛАЙН-ВЕРСИЯ',
-    'no-account-required', 'local-two-player', 'local-store', 'local-replay']) {
-    assert.ok(offline.includes(token), 'missing offline behavior: ' + token);
+  assert.match(attach,/process\.env\.GALRUSH_OFFLINE_BUILD === 'true'/);
+  for(const name of ['gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js']) {
+    assert.ok(attach.includes(name),'offline game is missing '+name);
   }
-  assert.ok(!offline.includes('supabase'));
-  assert.ok(!offline.includes('fetch('));
+  for(const name of ['gal-rush-home-3.0.2.js','gal-rush-season-pass-3.1.0.js','gal-rush-social-3.3.0.js','gal-rush-competitive-3.2.0.js','gal-rush-global-3.6.0.js','gal-rush-expansion.js','gal-rush-backend-config.js','gal-rush-ads.js']) {
+    assert.ok(attach.includes(name),'script removal list or exclusion check is missing '+name);
+  }
+  assert.ok(attach.includes('const allowedOfflineScripts = new Set(['));
+  assert.ok(attach.includes('allowedOfflineScripts.has(file) ? tag :'));
+  const offline = attach.slice(attach.indexOf('const tags = offlineBuild ? ['),attach.indexOf('] : ['));
+  for(const name of ['gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-art-patch.js','gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js']) assert.ok(offline.includes(name));
+  for(const name of ['social','competitive','season-pass','global-3.6.0','supabase','expansion','ads.js']) assert.ok(!offline.includes(name));
 });
 
-test('RuStore Android release is pinned to offline edition version 3.7.0', () => {
-  const workflow = read('.github/workflows/android-release.yml');
-  assert.match(workflow, /GALRUSH_OFFLINE_BUILD:\s*'true'/);
-  assert.match(workflow, /ANDROID_VERSION_NAME:\s*'3\.7\.0'/);
-  assert.match(workflow, /ANDROID_VERSION_CODE:\s*'370'/);
-  assert.match(workflow, /Build Russia offline web assets/);
-  assert.match(workflow, /gal-rush-3\.7\.0-russia-offline-android-release/);
+test('Russia offline UI exposes only AI, local two-player and practice modes with four difficulties', () => {
+  const ui=read('public/gal-rush-offline-menu-3.8.0.js');
+  for(const token of ['data-mode="ai"','data-mode="local"','data-mode="practice"',
+    "easy:'Лёгкая'","normal:'Средняя'","hard:'Сложная'","expert:'Эксперт'",
+    "screen?.querySelector('[data-act=\"' + action + '\"]')",
+    "modal.querySelector('[data-start=\"' + engineMode + '\"]')",
+    "difficulty.value = selectedDifficulty",
+    "state?.status === 'playing'",
+    "GALRUSH_OFFLINE_MENU","GALRUSH_OFFLINE_BUILD"]) {
+    assert.ok(ui.includes(token),'missing offline mode or difficulty: '+token);
+  }
+  for(const forbidden of ['Supabase','username','Друзья','Онлайн-комнаты','Магазин','Сезонный пропуск','Рейтинг','Покупки']) {
+    assert.ok(!ui.includes(forbidden),'unexpected non-game feature in minimal menu: '+forbidden);
+  }
+  assert.match(ui,/#grV2:not\(\.match\) #g2-screen>:not\(#grOfflineHome\)/);
+  assert.match(ui,/MutationObserver\(\(\) => \{\s*const inMatch/);
+});
+
+test('AI engine uses one bounded action generation and never simulates recursive replies', () => {
+  const ai=read('public/gal-rush-ai-2.4.js');
+  assert.match(ai,/generateActions\('cpu'\)/);
+  assert.ok(!ai.includes('simulateAction('));
+  assert.ok(!ai.includes('evaluatePosition('));
+  assert.match(ai,/candidates: 4/);
+  assert.match(ai,/candidates: 3/);
+  assert.match(ai,/candidates: 2/);
+  assert.match(ai,/candidates: 1/);
+});
+
+test('Android RuStore package has the 3.8.0 release identity, offline permissions and no production ad app id', () => {
+  const debug=read('.github/workflows/android-offline-test.yml');
+  const release=read('.github/workflows/android-release.yml');
+  for(const source of [debug,release]) {
+    assert.match(source,/GALRUSH_OFFLINE_BUILD:\s*'true'/);
+    assert.match(source,/ANDROID_OFFLINE_BUILD:\s*'true'/);
+    assert.match(source,/ANDROID_VERSION_NAME:\s*'3\.8\.0'/);
+    assert.match(source,/ANDROID_VERSION_CODE:\s*'380'/);
+    assert.ok(source.includes('check-android-offline-manifest.mjs'));
+  }
+  const android=read('scripts/configure-android.mjs');
+  assert.ok(android.includes('android.permission.INTERNET'));
+  assert.ok(android.includes('android.permission.ACCESS_NETWORK_STATE'));
+  assert.ok(android.includes('tools:node="remove"'));
+  assert.match(debug,/gal-rush-3\.8\.0-russia-offline-test-apk/);
+  assert.match(release,/gal-rush-3\.8\.0-russia-offline-android-release/);
+});
+
+test('offline privacy policy accurately describes local-only data and no ads or payments', () => {
+  const policy=read('public/privacy-policy-russia-offline.html');
+  for(const token of ['GAL RUSH Russia Offline','не содержит регистрации','не запрашивает доступ к интернету','нет рекламы и платных покупок','сохраняться во внутреннем хранилище']) {
+    assert.ok(policy.includes(token),'offline privacy statement missing: '+token);
+  }
 });

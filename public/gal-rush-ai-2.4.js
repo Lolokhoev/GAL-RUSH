@@ -1,18 +1,21 @@
 (() => {
 'use strict';
 
+// The previous search recursively simulated several layers of moves and walls.
+// On slower Android devices that synchronous tree search could block the UI.
+// The engine already scores every legal action; choose from those scores once.
 const PROFILES = Object.freeze({
-  easy: Object.freeze({ candidates: 4, replies: 0, counters: 0, random: true }),
-  normal: Object.freeze({ candidates: 4, replies: 1, counters: 0, random: false }),
-  hard: Object.freeze({ candidates: 6, replies: 2, counters: 0, random: false }),
-  expert: Object.freeze({ candidates: 7, replies: 2, counters: 1, random: false })
+  easy: Object.freeze({ candidates: 4, random: true }),
+  normal: Object.freeze({ candidates: 3, random: true }),
+  hard: Object.freeze({ candidates: 2, random: true }),
+  expert: Object.freeze({ candidates: 1, random: false })
 });
 
-function ordered(actions, direction) {
+function ordered(actions) {
   return (Array.isArray(actions) ? actions : [])
     .filter(action => action && Number.isFinite(Number(action.score)))
     .slice()
-    .sort((a, b) => direction * (Number(b.score) - Number(a.score)));
+    .sort((a, b) => Number(b.score) - Number(a.score));
 }
 
 function personalityBias(action) {
@@ -25,57 +28,26 @@ function personalityBias(action) {
 
 function choose(options = {}) {
   const generateActions = options.generateActions;
-  const simulateAction = options.simulateAction;
-  const evaluatePosition = options.evaluatePosition;
   const difficulty = PROFILES[options.difficulty] ? options.difficulty : 'normal';
   const random = typeof options.random === 'function' ? options.random : Math.random;
+  if (typeof generateActions !== 'function') return null;
 
-  if (typeof generateActions !== 'function' ||
-      typeof simulateAction !== 'function' ||
-      typeof evaluatePosition !== 'function') return null;
-
-  const profile = PROFILES[difficulty];
-  const candidates = ordered(generateActions('cpu'), 1);
+  // One legal-action evaluation per AI turn. Never recurse into simulated replies.
+  const candidates = ordered(generateActions('cpu'));
   if (!candidates.length) return null;
 
-  if (profile.random) {
-    const pool = candidates.slice(0, Math.min(profile.candidates, candidates.length));
+  const profile = PROFILES[difficulty];
+  const ranked = candidates.map(action => ({
+    action,
+    score: Number(action.score) + personalityBias(action)
+  })).sort((a, b) => b.score - a.score);
+
+  const pool = ranked.slice(0, Math.min(profile.candidates, ranked.length));
+  if (profile.random && pool.length > 1) {
     const index = Math.min(pool.length - 1, Math.max(0, Math.floor(random() * pool.length)));
-    return pool[index] || candidates[0];
+    return pool[index].action;
   }
-
-  let bestAction = null;
-  let bestScore = -Infinity;
-
-  for (const action of candidates.slice(0, profile.candidates)) {
-    const responseScore = simulateAction('cpu', action, () => {
-      const replies = ordered(generateActions('you'), -1)
-        .slice(0, profile.replies);
-
-      if (!replies.length) return evaluatePosition();
-
-      const replyScores = replies.map(reply => simulateAction('you', reply, () => {
-        if (!profile.counters) return evaluatePosition();
-        const counters = ordered(generateActions('cpu'), 1)
-          .slice(0, profile.counters);
-        return counters.length
-          ? Number(counters[0].score) * 0.78 + evaluatePosition() * 0.22
-          : evaluatePosition();
-      }));
-
-      const worst = Math.min(...replyScores);
-      const average = replyScores.reduce((sum, score) => sum + score, 0) / replyScores.length;
-      return worst * 0.7 + average * 0.3;
-    });
-
-    const combined = Number(responseScore) * 0.82 + Number(action.score) * 0.18 + personalityBias(action);
-    if (combined > bestScore) {
-      bestScore = combined;
-      bestAction = action;
-    }
-  }
-
-  return bestAction || candidates[0];
+  return pool[0]?.action || candidates[0];
 }
 
 const host = typeof window !== 'undefined' ? window : globalThis;
