@@ -66,6 +66,8 @@ test('Club settings are persisted and configure coordinate labels, compact UI an
 
 test('real money products remain clearly disabled until a Russian payment provider is connected', () => {
   const store=read('public/gal-rush-expansion.js');
-  assert.ok(store.includes('ПОКУПКИ ЗА РЕАЛЬНЫЕ ДЕНЬГИ · СКОРО'));
-  assert.ok(store.includes('Сейчас оплата отключена — списания денег нет.'));
+  assert.ok(store.includes('Премиум-предметы и наборы'));
+  assert.ok(store.includes('Покупки за реальные деньги появятся после подключения российского платёжного сервиса.'));
+  assert.ok(store.includes('Сейчас оплата отключена, списаний нет.'));
+  assert.ok(!store.includes('data-purchase='));
 });
