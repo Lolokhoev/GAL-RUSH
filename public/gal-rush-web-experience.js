@@ -131,7 +131,44 @@ function distance(start,index,walls){const target=game.mode==='center'?{x:4,y:4}
 function validMoves(index,players=game.players,walls=game.walls){const me=players[index],other=players[1-index],out=[];for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const n={x:me.x+dx,y:me.y+dy};if(n.x<0||n.y<0||n.x>8||n.y>8||blocked(me,n,walls))continue;if(n.x!==other.x||n.y!==other.y){out.push(n);continue}const jump={x:other.x+dx,y:other.y+dy};if(jump.x>=0&&jump.y>=0&&jump.x<=8&&jump.y<=8&&!blocked(other,jump,walls)){out.push(jump);continue}const sides=dx===0?[[1,0],[-1,0]]:[[0,1],[0,-1]];for(const [sx,sy] of sides){const d={x:other.x+sx,y:other.y+sy};if(d.x>=0&&d.y>=0&&d.x<=8&&d.y<=8&&!blocked(other,d,walls))out.push(d)}}return out.filter((p,i,a)=>a.findIndex(v=>v.x===p.x&&v.y===p.y)===i)}
 function overlaps(w,walls){return walls.some(old=>{if(old.x===w.x&&old.y===w.y)return true;if(old.o===w.o&&old.o==='h'&&old.y===w.y&&Math.abs(old.x-w.x)<=1)return true;if(old.o===w.o&&old.o==='v'&&old.x===w.x&&Math.abs(old.y-w.y)<=1)return true;return false})}
 function validWall(w){if(w.x<0||w.y<0||w.x>7||w.y>7||overlaps(w,game.walls))return false;const candidate=game.walls.concat([w]);return Number.isFinite(distance(game.players[0],0,candidate))&&Number.isFinite(distance(game.players[1],1,candidate))}
-function wallOptions(index){const out=[];for(let y=0;y<8;y++)for(let x=0;x<8;x++)for(const o of ['h','v']){const wall={x,y,o};if(!validWall(wall))continue;const next=game.walls.concat([wall]);const own=distance(game.players[index],index,next),rival=distance(game.players[1-index],1-index,next);out.push({wall,own,rival,score:rival-own})}return out.sort((a,b)=>b.score-a.score)}
+function pathToGoal(start,index,walls){
+ const target=game.mode==='center'?{x:4,y:4}:null,goal=game.mode==='race'?0:(index===0?0:8);
+ const queue=[{x:start.x,y:start.y}],seen=new Set([start.x+','+start.y]),parent=new Map();
+ for(let i=0;i<queue.length;i++){
+  const p=queue[i],key=p.x+','+p.y;
+  if(target?p.x===target.x&&p.y===target.y:p.y===goal){
+   const path=[p];let cursor=key;
+   while(parent.has(cursor)){const prev=parent.get(cursor);path.push(prev);cursor=prev.x+','+prev.y}
+   return path.reverse();
+  }
+  for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
+   const n={x:p.x+dx,y:p.y+dy},k=n.x+','+n.y;
+   if(n.x<0||n.y<0||n.x>8||n.y>8||seen.has(k)||blocked(p,n,walls))continue;
+   seen.add(k);parent.set(k,p);queue.push(n);
+  }
+ }
+ return [];
+}
+function wallOptions(index){
+ const out=[],rivalIndex=1-index,path=pathToGoal(game.players[rivalIndex],rivalIndex,game.walls),candidates=new Map();
+ for(let i=1;i<path.length;i++){
+  const a=path[i-1],b=path[i];
+  if(a.x===b.x){
+   const y=Math.min(a.y,b.y);
+   for(const x of [a.x-1,a.x])if(x>=0&&x<=7&&y>=0&&y<=7){const w={x,y,o:'h'};candidates.set(x+','+y+',h',w)}
+  }else{
+   const x=Math.min(a.x,b.x);
+   for(const y of [a.y-1,a.y])if(x>=0&&x<=7&&y>=0&&y<=7){const w={x,y,o:'v'};candidates.set(x+','+y+',v',w)}
+  }
+ }
+ for(const wall of candidates.values()){
+  if(overlaps(wall,game.walls))continue;
+  const next=game.walls.concat([wall]),own=distance(game.players[index],index,next),rival=distance(game.players[rivalIndex],rivalIndex,next);
+  if(!Number.isFinite(own)||!Number.isFinite(rival))continue;
+  out.push({wall,own,rival,score:rival-own});
+ }
+ return out.sort((a,b)=>b.score-a.score);
+}
 function updateHud(){const pd=distance(game.players[0],0,game.walls),bd=distance(game.players[1],1,game.walls);el('[data-player-distance]').textContent='До цели: '+(Number.isFinite(pd)?pd:'—');el('[data-bot-distance]').textContent='До цели: '+(Number.isFinite(bd)?bd:'—');el('[data-player-walls]').textContent=game.infinite?'∞':game.players[0].walls;el('[data-bot-walls]').textContent=game.infinite?'∞':game.players[1].walls;el('[data-turn-label]').textContent=game.turn===0?'ТВОЙ ХОД':'ХОД БОТА';app.querySelectorAll('[data-player-card]').forEach(c=>c.classList.toggle('active',Number(c.dataset.playerCard)===game.turn));el('[data-match-mode]').textContent=MODES[game.mode].title}
 function beginGame(){const info=MODES[selection.mode];game={mode:selection.mode,difficulty:selection.difficulty,infinite:selection.obstacles==='infinite',players:[{...info.player,walls:10,moves:0},{...info.bot,walls:10,moves:0}],walls:[],turn:0,action:'move',orientation:'h',status:'playing'};paused=false;el('[data-settings-modal]').hidden=true;el('[data-pause-modal]').hidden=true;el('[data-result-modal]').hidden=true;showScreen('match');setStatus(info.goal+' Нажми на соседнюю клетку.');updateHud();requestAnimationFrame(resizeBoard);sound('move')}
 function placeWall(index,x,y,o){const actor=game.players[index],wall={x,y,o};if(!game.infinite&&actor.walls<=0){setStatus('Препятствия закончились. Продолжай ходами.');return false}if(!validWall(wall)){setStatus('Сюда нельзя поставить препятствие: оно перекрывает путь или пересекается с другим.');return false}game.walls.push(wall);if(!game.infinite)actor.walls--;return true}
