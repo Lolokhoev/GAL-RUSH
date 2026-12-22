@@ -44,7 +44,7 @@ test('Russia offline UI exposes only AI, local two-player and practice modes wit
   }
   assert.match(ui,/#grV2:not\(\.match\) #g2-screen>:not\(#grOfflineHome\)/);
   assert.ok(ui.includes('#grV2:not(.match){position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;'),'offline menu must pin the app root to the full viewport');
-  assert.ok(ui.includes('#grV2:not(.match) #grOfflineHome{display:flex!important;position:relative!important;width:100%!important;'),'offline menu must use the full viewport width');
+  assert.ok(ui.includes('#grV2:not(.match) #grOfflineHome{display:flex!important;position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;'),'offline menu must be pinned directly to the full viewport');
   assert.match(ui,/const syncHome = \(\) => \{\s*const inMatch/);
   assert.ok(ui.includes("root.classList.add('gr-modal-host')"),'offline modal host stacking layer is missing');
   assert.match(ui,/#grV2 #g2-modal\{position:fixed!important;z-index:2147483647!important/);
