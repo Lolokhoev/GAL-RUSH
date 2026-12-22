@@ -15,6 +15,11 @@ test('RuStore build attaches only the game engine, bounded AI and one simple off
   assert.ok(attach.includes('const allowedOfflineScripts = new Set(['));
   assert.ok(attach.includes('gal-rush-duel-layout.js'),'offline build must attach safe-area-aware match layout');
   assert.ok(attach.includes('viewport-fit=cover'),'web and Android builds must opt into full safe-area viewport');
+  assert.ok(attach.includes('gal-rush-offline-boot-guard'),'offline build must hide the uninitialized game screen before first paint');
+  assert.ok(attach.includes('#grV2{visibility:hidden!important}'),'offline boot guard must hide the original game UI until its launcher is ready');
+  assert.ok(attach.includes('<title>GAL RUSH 3.8.3</title>'),'offline Android title must match release version');
+  assert.ok(attach.includes('<span id="buildText">3.8.3</span>'),'visible offline build number must match the release version');
+
   const capacitor=read('capacitor.config.ts');
   assert.match(capacitor,/SystemBars:\s*\{/);
   assert.match(capacitor,/insetsHandling:\s*'css'/);
