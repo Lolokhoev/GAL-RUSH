@@ -1,4 +1,4 @@
-name: Build signed GAL RUSH Android release
+name: Build signed GAL RUSH Russia offline release
 on:
   workflow_dispatch:
 permissions:
@@ -9,6 +9,8 @@ jobs:
     env:
       ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
       ANDROID_RELEASE_BUILD: 'true'
+      ANDROID_VERSION_NAME: '3.7.0'
+      ANDROID_VERSION_CODE: '370'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -24,7 +26,9 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Validate source
         run: npm run validate
-      - name: Build web assets
+      - name: Build Russia offline web assets
+        env:
+          GALRUSH_OFFLINE_BUILD: 'true'
         run: npm run build
       - name: Generate Android project
         run: npx cap add android
@@ -78,7 +82,7 @@ jobs:
             -file upload_certificate.pem
       - uses: actions/upload-artifact@v4
         with:
-          name: gal-rush-3.6.1-android-release
+          name: gal-rush-3.7.0-russia-offline-android-release
           path: |
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk
