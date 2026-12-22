@@ -725,6 +725,13 @@ function boot() {
   document.head.appendChild(style);
   ensureHintButton();
   interceptModeLaunches();
+  document.addEventListener('click', event => {
+    const settingsTab = event.target.closest('#grxHub [data-tab="settings"]');
+    if (settingsTab) setTimeout(() => { ensureLocaleSetting(); translateTree(); }, 0);
+  }, true);
+  document.addEventListener('galrush:club-open', () => {
+    requestAnimationFrame(() => { ensureLocaleSetting(); translateTree(); });
+  });
   const observer = new MutationObserver(()=>{
     if (translateFrame) return;
     translateFrame = requestAnimationFrame(()=>{
