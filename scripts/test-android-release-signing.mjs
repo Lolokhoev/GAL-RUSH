@@ -49,8 +49,8 @@ let gradle = readFileSync(path.join(appDir, 'build.gradle'), 'utf8');
 assert.match(manifest, /android:screenOrientation="portrait"/);
 assert.match(manifest, /com\.google\.android\.gms\.ads\.APPLICATION_ID/);
 assert.match(strings, /ca-app-pub-3940256099942544~3347511713/);
-assert.match(gradle, /versionCode\s+361/);
-assert.match(gradle, /versionName\s+"3\.6\.1"/);
+assert.match(gradle, /versionCode\s+380/);
+assert.match(gradle, /versionName\s+"3\.8\.0"/);
 
 // Production release without an approved AdMob app id must not ship a Google test id.
 run(configureAndroid, { ANDROID_RELEASE_BUILD: 'true', ADMOB_APP_ID: '', ANDROID_VERSION_CODE: '380', ANDROID_VERSION_NAME: '3.8.0' });
