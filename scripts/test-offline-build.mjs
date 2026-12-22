@@ -30,7 +30,7 @@ test('RuStore build attaches only the game engine, bounded AI and one simple off
 
 test('Russia offline UI exposes only AI, local two-player and practice modes with four difficulties', () => {
   const ui=read('public/gal-rush-offline-menu-3.8.0.js');
-  for(const token of ['data-mode="ai"','data-mode="local"','data-mode="practice"',
+  for(const token of ['grOfflineLanding','grOfflineSplash','data-offline-play','gr-start-icon','data-mode="ai"','data-mode="local"','data-mode="practice"',
     "easy:'Лёгкая'","normal:'Средняя'","hard:'Сложная'","expert:'Эксперт'",
     "screen?.querySelector('[data-act=\"' + action + '\"]')",
     "modal.querySelector('[data-start=\"' + engineMode + '\"]')",
@@ -72,7 +72,10 @@ test('Android RuStore package has the 3.8.0 release identity, offline permission
   assert.match(debug,/ANDROID_VERSION_NAME:\s*'3\.8\.0'/);
   assert.match(debug,/ANDROID_VERSION_CODE:\s*'380'/);
   assert.match(release,/ANDROID_VERSION_NAME:\s*'3\.8\.1'/);
-  assert.match(release,/ANDROID_VERSION_CODE:\s*'381'/);
+  assert.match(release,/ANDROID_VERSION_CODE:\s*'382'/);
+  const iconScript=read('scripts/apply-android-icon.py');
+  assert.ok(iconScript.includes('gal_rush_launcher.png') && iconScript.includes('gal_rush_launcher_round.png'));
+  assert.ok(release.includes('python3 scripts/apply-android-icon.py'));
   const android=read('scripts/configure-android.mjs');
   assert.ok(android.includes('android.permission.INTERNET'));
   assert.ok(android.includes('android.permission.ACCESS_NETWORK_STATE'));
