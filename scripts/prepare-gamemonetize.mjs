@@ -11,7 +11,7 @@ cpSync(dist, target, { recursive: true });
 
 const indexPath = fileURLToPath(new URL('../dist-gamemonetize/index.html', import.meta.url));
 let html = readFileSync(indexPath, 'utf8');
-if (!html.includes('gal-rush-home-3.0.2.js') || !html.includes('gal-rush-season-pass-3.1.0.js') || !html.includes('gal-rush-competitive-3.2.0.js') || !html.includes('gal-rush-social-3.3.0.js') || !html.includes('gal-rush-overlays-3.4.0.js') || !html.includes('gal-rush-ui-3.5.0.js') || !html.includes('gal-rush-global-3.6.0.js') || !html.includes('gal-rush-web-experience.js') || !html.includes('gal-rush-backend-config.js')) throw new Error('The GameMonetize package is missing the 3.6.0 global UI module.');
+if (!html.includes('gal-rush-home-3.0.2.js') || !html.includes('gal-rush-season-pass-3.1.0.js') || !html.includes('gal-rush-competitive-3.2.0.js') || !html.includes('gal-rush-social-3.3.0.js') || !html.includes('gal-rush-overlays-3.4.0.js') || !html.includes('gal-rush-ui-3.5.0.js') || !html.includes('gal-rush-global-3.6.0.js') || !html.includes('gal-rush-web-experience.js') || !html.includes('gal-rush-backend-config.js')) throw new Error('The GameMonetize package is missing a required web runtime module.');
 if (html.includes('gal-rush-main-menu.js')) throw new Error('The obsolete dark menu is still referenced by index.html.');
 if (!html.includes('GAL RUSH — Tactical Strategy · v3.9.0')) throw new Error('The GameMonetize package is missing the 3.9.0 release title.');
 
