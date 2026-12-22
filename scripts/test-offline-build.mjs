@@ -67,16 +67,18 @@ test('Android RuStore package has the 3.8.0 release identity, offline permission
   for(const source of [debug,release]) {
     assert.match(source,/GALRUSH_OFFLINE_BUILD:\s*'true'/);
     assert.match(source,/ANDROID_OFFLINE_BUILD:\s*'true'/);
-    assert.match(source,/ANDROID_VERSION_NAME:\s*'3\.8\.0'/);
-    assert.match(source,/ANDROID_VERSION_CODE:\s*'380'/);
     assert.ok(source.includes('check-android-offline-manifest.mjs'));
   }
+  assert.match(debug,/ANDROID_VERSION_NAME:\s*'3\.8\.0'/);
+  assert.match(debug,/ANDROID_VERSION_CODE:\s*'380'/);
+  assert.match(release,/ANDROID_VERSION_NAME:\s*'3\.8\.1'/);
+  assert.match(release,/ANDROID_VERSION_CODE:\s*'381'/);
   const android=read('scripts/configure-android.mjs');
   assert.ok(android.includes('android.permission.INTERNET'));
   assert.ok(android.includes('android.permission.ACCESS_NETWORK_STATE'));
   assert.ok(android.includes('tools:node="remove"'));
   assert.match(debug,/gal-rush-3\.8\.0-russia-offline-test-apk/);
-  assert.match(release,/gal-rush-3\.8\.0-russia-offline-android-release/);
+  assert.match(release,/gal-rush-3\.8\.1-russia-offline-android-release/);
 });
 
 test('offline privacy policy accurately describes local-only data and no ads or payments', () => {
