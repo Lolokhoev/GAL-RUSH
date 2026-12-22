@@ -12,7 +12,8 @@
     '#grV2 .g2-app{min-height:100dvh!important;padding:0!important;background:#f4f7fc!important}',
     '#grV2 #g2-screen{min-height:100dvh!important;height:auto!important;max-width:760px!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important}',
     '#grV2.gr-modal-host{position:relative!important;z-index:2147483500!important;isolation:isolate!important}',
-    '#grV2 #g2-modal{position:fixed!important;z-index:2147483600!important;isolation:isolate!important}',
+    '#grV2 #g2-modal{position:fixed!important;z-index:2147483647!important;isolation:isolate!important;transform:none!important}',
+    '#grV2 #g2-modal .g2-modal-card,#grV2 #g2-modal .g2-dialog,#grV2 #g2-modal .g2-modal-content{position:relative!important;z-index:2147483647!important}',
     '#grV2:not(.match) #g2-screen>:not(#grOfflineHome){display:none!important}',
     '#grV2.match #grOfflineHome{display:none!important}',
     '#grV2 #grOfflineHome{display:flex;flex-direction:column;gap:22px;min-height:100dvh;padding:calc(22px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(180deg,#f8faff 0%,#edf3fc 100%);color:#182a44;font-family:system-ui,-apple-system,Segoe UI,sans-serif}',
@@ -127,6 +128,7 @@
     root = document.getElementById('grV2');
     screen = root?.querySelector('#g2-screen');
     if (!root || !screen || !window.GALRUSH_V2_API?.getState) return false;
+    root.classList.add('gr-modal-host');
     if (home) return true;
     home = document.createElement('main');
     home.id = 'grOfflineHome';
