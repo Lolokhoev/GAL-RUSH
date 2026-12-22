@@ -69,6 +69,8 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleRelease bundleRelease
+      - name: Verify merged release manifest is fully offline
+        run: node scripts/check-android-offline-manifest.mjs
       - name: Export public upload certificate
         env:
           ANDROID_KEYSTORE_PATH: app/gal-rush-upload.jks
