@@ -63,7 +63,7 @@
     return '<section class="gr29-home">'+
       '<article class="gr29-progress"><span class="gr29-check">'+(done?'✓':'○')+'</span><div class="gr29-progress-copy"><b>Выиграй 3 партии</b><div class="gr29-progress-track"><i style="width:'+(progress/3*100)+'%"></i></div><small>'+progress+' из 3 побед · прогресс на этом устройстве</small></div><strong class="gr29-progress-state">'+(done?'Готово':'В процессе')+'</strong></article>'+
       '<button class="gr29-fast" type="button" data-act="new"><span class="gr29-fast-ico">ϟ</span><span class="gr29-fast-copy"><b>Быстрая игра</b><small>Против ИИ · сложность перед стартом</small></span><span class="gr29-arrow">›</span></button>'+
-      '<div class="gr29-tiles"><button class="gr29-tile" type="button" data-gr29-online><span class="gr29-tile-ico">◎</span><span><b>Играть онлайн</b><small>Публичные комнаты · скоро</small></span></button><button class="gr29-tile" type="button" data-act="local"><span class="gr29-tile-ico">♧</span><span><b>Игра с другом</b><small>На одном устройстве</small></span></button></div>'+
+      '<div class="gr29-tiles"><button class="gr29-tile" type="button" data-gr29-online><span class="gr29-tile-ico">◎</span><span><b>Играть онлайн</b><small>Комнаты по коду · приглашения друзей</small></span></button><button class="gr29-tile" type="button" data-act="local"><span class="gr29-tile-ico">♧</span><span><b>Игра с другом</b><small>На одном устройстве</small></span></button></div>'+
       '<div class="gr29-label">ЕЩЁ МОЖНО СЫГРАТЬ</div><div class="gr29-links">'+
       '<button class="gr29-link" type="button" data-act="new"><span class="gr29-link-ico">♟</span><span class="gr29-link-copy"><b>Против ИИ</b><small>Четыре уровня сложности</small></span><span class="gr29-chevron">›</span></button>'+
       '<button class="gr29-link" type="button" data-act="infinite"><span class="gr29-link-ico">∞</span><span class="gr29-link-copy"><b>Тренировка</b><small>Бесконечные барьеры · без наград за матч</small></span><span class="gr29-chevron">›</span></button>'+
@@ -71,6 +71,7 @@
       '<section class="gr29-social"><div class="gr29-social-title">МЫ В СОЦСЕТЯХ · ПОДЕЛИТЬСЯ ИГРОЙ</div><div class="gr29-social-row"><button type="button" data-act="share">IG</button><button type="button" data-act="share">♪</button><button type="button" data-act="share">TG</button><button type="button" data-act="share">YT</button></div></section>'+
       '<div class="gr29-footer"><button type="button" data-act="how">Правила</button><button type="button" data-gr29-help>Помощь</button><button type="button" data-gr29-terms>Условия</button><a href="./privacy-policy.html" target="_blank" rel="noopener">Конфиденциальность</a></div>'+
       '<section class="gr29-faq"><b>Что такое GalRush?</b><p>Пошаговая тактическая игра на поле 9 × 9. Двигай фигуру, ставь барьеры и первым доберись до противоположного края.</p></section>'+
+      '<section class="gr29-faq"><b>СКОРО В GAL RUSH</b><p>Случайный подбор соперника, глобальный рейтинг, сезоны и турниры. Эти режимы появятся после тестирования комнат с друзьями.</p></section>'+
       '</section>';
   }
   function updateNav(tab) {
@@ -126,7 +127,7 @@
       if(!root.classList.contains('match'))return;
     }
     if(event.target.closest('[data-gr29-profile]')){nav?.querySelector('[data-tab="profile"]')?.click();}
-    if(event.target.closest('[data-gr29-online]')){event.preventDefault();notice('Онлайн-режим ещё не подключён','Публичный поиск соперников и комнаты по коду пока не работают. Сейчас доступны матчи против ИИ и игра вдвоём на одном устройстве.');}
+    if(event.target.closest('[data-gr29-online]')){event.preventDefault();window.GALRUSH_SOCIAL?.open?.('rooms');}
     if(event.target.closest('[data-gr29-language]')){event.preventDefault();notice('Язык интерфейса','Сейчас доступен русский язык. Другие переводы добавим после подготовки всех игровых экранов.');}
     if(event.target.closest('[data-gr29-help]'))notice('Помощь','Открой раздел «Как играть», чтобы посмотреть правила и управление.');
     if(event.target.closest('[data-gr29-terms]'))notice('Условия использования','GAL RUSH пока работает с локальным профилем. Монеты не являются деньгами и не выводятся. Глобальный рейтинг и публичные онлайн-комнаты пока недоступны.');
@@ -138,7 +139,7 @@
     root.dataset.gr29Installed='1';root.dataset.version='3.0.2';
     const style=document.createElement('style');style.id='gr-menu-2-9-style';style.textContent=css;document.head.appendChild(style);
     refreshHeader();
-    nav.innerHTML='<button data-tab="home" class="active"><span>⌂</span>Главная</button><button data-tab="rating"><span>🏆</span>Рейтинг</button><button data-tab="profile"><span>♙</span>Профиль</button>';
+    nav.innerHTML='<button data-tab="home" class="active"><span>⌂</span>Главная</button><button type="button" data-grs-open-friends><span>♧</span>Друзья</button><button data-tab="profile"><span>♙</span>Профиль</button>';
     root.addEventListener('click',onClickCapture,true);
     observer=new MutationObserver(patchScreen);observer.observe(screen,{childList:true});
     const modalObserver=new MutationObserver(()=>{

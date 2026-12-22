@@ -18,11 +18,13 @@ const injected = `<script>
       if (document.getElementById('grMainMenu')) throw new Error('Obsolete dark menu overlay is still attached.');
       if (!root || !root.querySelector('.gr29-home')) throw new Error('GAL RUSH 2.9 home screen was not installed.');
       const nav = [...root.querySelectorAll('#g2-nav button')].map(button => button.textContent.trim());
-      if (nav.length !== 3 || !nav[0].includes('Главная') || !nav[1].includes('Рейтинг') || !nav[2].includes('Профиль')) throw new Error('Bottom navigation is not reduced to Home/Rating/Profile: '+JSON.stringify(nav));
+      if (nav.length !== 3 || !nav[0].includes('Главная') || !nav[1].includes('Друзья') || !nav[2].includes('Профиль')) throw new Error('Bottom navigation is not reduced to Home/Friends/Profile: '+JSON.stringify(nav));
       const home = root.querySelector('#g2-screen');
       if (home.querySelector('[data-tab="quests"], [data-tab="inventory"], [data-tab="shop"], [data-act="settings"]')) throw new Error('Shop, quests, inventory or settings leaked into the home screen.');
-      click('#g2-nav [data-tab="rating"]'); await wait(100);
-      if (!home.textContent.includes('Глобальная таблица')) throw new Error('Rating destination did not open.');
+      click('#g2-nav [data-grs-open-friends]'); await wait(100);
+      const socialModal=document.getElementById('grsModal');
+      if (!socialModal?.classList.contains('open') || !socialModal.textContent.includes('АККАУНТ GAL RUSH')) throw new Error('Friends tab did not open the social account panel.');
+      socialModal.querySelector('[data-grs-close]')?.click(); await wait(100);
       click('#g2-nav [data-tab="profile"]'); await wait(100);
       if (!home.textContent.includes('ТВОЙ ИГРОВОЙ ПРОФИЛЬ') || !home.querySelector('[data-tab="settings"]') || !home.querySelector('[data-tab="shop"]') || !home.querySelector('[data-tab="inventory"]') || !home.querySelector('[data-tab="quests"]')) throw new Error('Profile section is missing its store, settings, inventory or achievements links.');
       click('#g2-screen [data-tab="settings"]'); await wait(100);
@@ -67,7 +69,7 @@ try {
   const dom=result.stdout||'';
   const state=dom.match(/data-gr-e2e-home-state="([^"]*)"/)?.[1]||'not reported';
   if(!dom.includes('data-gr-e2e-home="passed"'))throw new Error('Home-menu browser test failed. State: '+state+'\n'+(result.stderr||''));
-  console.log('GAL RUSH 3.0.2 light home-menu browser test passed. '+state);
+  console.log('GAL RUSH 3.3.0 social navigation browser test passed. '+state);
 } finally {
   preview.kill('SIGTERM');
   try { unlinkSync(e2ePath); } catch {}

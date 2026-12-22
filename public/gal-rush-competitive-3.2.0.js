@@ -422,21 +422,11 @@
     return '<article class="card"><h3>' + (item.result==='win'?'Победа':'Поражение') + ' · ' + item.moves + ' действий</h3><p>' + new Date(item.createdAt).toLocaleString('ru-RU') + '</p><div class="step-box"><small>ДЕЙСТВИЕ ' + (actions.length?replayIndex+1:0) + ' / ' + actions.length + '</small><b>' + (current?esc(formatAction(current)):'НЕТ ЗАПИСАННЫХ ХОДОВ') + '</b><p class="muted">' + (current?(current.owner==='cpu'?'Соперник ИИ':'Игрок'):'Партия без журнала действий') + '</p></div><div class="payment-row"><button type="button" class="btn secondary" data-replay-prev ' + (replayIndex<=0?'disabled':'') + '>НАЗАД</button><button type="button" class="btn" data-replay-next ' + (replayIndex>=actions.length-1?'disabled':'') + '>ДАЛЕЕ</button></div><button type="button" class="btn secondary" data-replay-back style="margin-top:8px">К СПИСКУ ПАРТИЙ</button></article>';
   }
   function paymentsMarkup() {
-    const currentUser = session?.user;
-    const native = !!(window.Capacitor?.isNativePlatform?.() || (window.Capacitor?.getPlatform?.() && window.Capacitor.getPlatform()!=='web'));
-    const status = purchaseMessage ? '<div class="notice ' + esc(purchaseMessageType) + '">' + esc(purchaseMessage) + '</div>' : '';
-    const auth = currentUser
-      ? '<article class="card"><h3>Игровой аккаунт подключён</h3><p>' + esc(currentUser.email || 'Гостевой аккаунт') + '</p><p class="muted">Покупки сохраняются на аккаунте. Не передавай пароль кому-либо.</p><button class="btn secondary" type="button" data-auth-signout>ВЫЙТИ</button></article>'
-      : '<article class="card"><h3>Игровой аккаунт</h3><p>Создай аккаунт или войди, чтобы привязать покупки и восстановить их на другом устройстве.</p><div class="field"><label for="gr32-email">EMAIL</label><input id="gr32-email" type="email" autocomplete="email" placeholder="name@example.com"></div><div class="field"><label for="gr32-password">ПАРОЛЬ</label><input id="gr32-password" type="password" autocomplete="current-password" minlength="8" placeholder="Не менее 8 символов"></div><div class="payment-row"><button class="btn" type="button" data-auth-signin>ВОЙТИ</button><button class="btn secondary" type="button" data-auth-signup>СОЗДАТЬ</button></div></article>';
-    const noAdsOwned = !!entitlements.no_ads;
-    const passOwned = !!entitlements.season_pass;
-    const purchaseDisabled = native || !sb;
-    return '<article class="card"><h3>Покупки GAL RUSH</h3><p>Оплата проходит на защищённой странице Stripe. Данные банковской карты не вводятся в игру. Покупка включается только после подтверждения Stripe сервером.</p>' +
-      '<div class="payment-row"><button class="btn" type="button" data-purchase="no_ads" ' + (purchaseDisabled||noAdsOwned?'disabled':'') + '>' + (noAdsOwned?'КУПЛЕНО':'БЕЗ РЕКЛАМЫ · НАВСЕГДА') + '</button></div>' +
-      '<div class="payment-row"><button class="btn" type="button" data-purchase="season_pass" ' + (purchaseDisabled||passOwned?'disabled':'') + '>' + (passOwned?'ПРОПУСК АКТИВЕН':'ПРЕМИУМ-ПРОПУСК · СЕЗОН 1') + '</button></div>' +
-      (native?'<div class="notice">В Android-приложении пока не подключён Google Play Billing. Web-оплата здесь отключена, чтобы не нарушать правила Google Play.</div>':'') +
-      (!sb?'<div class="notice">Сервис аккаунтов ещё не загрузился. Проверь интернет-соединение и доступность Supabase.</div>':'') +
-      '<p class="muted">Цены будут показаны на странице Stripe после настройки двух товаров владельцем игры. Не вводи платёжные данные на сторонних страницах с неизвестным адресом.</p>' + status + '</article>' + auth;
+    const currentUser=session?.user;
+    const auth=currentUser
+      ? '<article class="card"><h3>Игровой аккаунт подключён</h3><p>' + esc(currentUser.email || 'Гостевой аккаунт') + '</p><p class="muted">Профиль и социальные функции доступны через GAL RUSH Social.</p><button class="btn secondary" type="button" data-auth-signout>ВЫЙТИ</button></article>'
+      : '<article class="card"><h3>Игровой аккаунт</h3><p>Создай аккаунт или войди, чтобы сохранять прогресс.</p><div class="field"><label for="gr32-email">EMAIL</label><input id="gr32-email" type="email" autocomplete="email" placeholder="name@example.com"></div><div class="field"><label for="gr32-password">ПАРОЛЬ</label><input id="gr32-password" type="password" autocomplete="current-password" minlength="8" placeholder="Не менее 8 символов"></div><div class="payment-row"><button class="btn" type="button" data-auth-signin>ВОЙТИ</button><button class="btn secondary" type="button" data-auth-signup>СОЗДАТЬ</button></div></article>';
+    return '<article class="card"><h3>ВНУТРЕННИЕ ПОКУПКИ</h3><div class="notice">Покупки за реальные деньги — <b>СКОРО</b>. Сейчас GAL RUSH зарабатывает на рекламе. Косметические предметы за игровые GC доступны в магазине.</div></article>' + auth;
   }
   function render() {
     if (!modal) return;

@@ -1,11 +1,11 @@
-const CACHE = 'gal-rush-v3.2.0';
+const CACHE = 'gal-rush-v3.3.0';
 const FILES = [
   './','./index.html','./manifest.webmanifest','./privacy-policy.html','./icons/icon.svg',
   './gal-rush-expansion.js','./gal-rush-stage2.js',
   './gal-rush-ads-config.js','./gal-rush-ads.js','./gal-rush-next-stage.js','./gal-rush-2.1-navigation.js',
   './gal-rush-mobile-2.3.js','./gal-rush-ai-2.4.js','./gal-rush-wallrush-ui-2.5.js',
   './gal-rush-quoridor-core.js','./gal-rush-2.js','./gal-rush-home-3.0.2.js','./gal-rush-season-pass-3.1.0.js',
-  './gal-rush-backend-config.js','./gal-rush-competitive-3.2.0.js',
+  './gal-rush-backend-config.js','./gal-rush-competitive-3.2.0.js','./gal-rush-social-3.3.0.js',
   './gal-rush-2.8.0-01.txt','./gal-rush-2.8.0-02.txt','./gal-rush-2.8.0-03.txt','./gal-rush-2.8.0-04.txt',
   './gal-rush-2.8.0-05.txt','./gal-rush-2.8.0-06.txt','./gal-rush-2.8.0-07.txt','./gal-rush-2.8.0-08.txt',
   './gal-rush-art-patch.js','./gal-rush-board.webp',
