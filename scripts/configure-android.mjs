@@ -15,7 +15,7 @@ const useAdMob = !!configuredAdMobId || !releaseBuild;
 const appId = configuredAdMobId || 'ca-app-pub-3940256099942544~3347511713';
 let manifest = fs.readFileSync(manifestPath, 'utf8');
 if (offlineBuild) {
-  manifest = manifest.replace(/^\\s*<uses-permission\\s+android:name=\"android\\.permission\\.INTERNET\"\\s*\\/>\\s*$/gm, '');
+  manifest = manifest.replace(/^\s*<uses-permission\s+android:name=\"android\.permission\.INTERNET\"\s*\/>\s*$/gm, '');
 }
 if (!/android:screenOrientation="portrait"/.test(manifest)) {
   manifest = manifest.replace(/<activity\b/, '<activity android:screenOrientation="portrait"');
