@@ -61,6 +61,15 @@ const injected = `<script>
       pointerType: 'touch'
     }));
   };
+  const waitForTurn = async (turn, timeout=6000) => {
+    const started=Date.now();
+    while(Date.now()-started<timeout){
+      const state=window.GALRUSH_WEB_EXPERIENCE.getState();
+      if(state&&state.turn===turn)return state;
+      await wait(50);
+    }
+    throw new Error('Timed out waiting for turn '+turn+': '+JSON.stringify(window.GALRUSH_WEB_EXPERIENCE.getState()));
+  };
   const tapFirstValidWall = (expectedWalls, expectedPlayerWalls) => {
     for (let row=0; row<8; row++) for (let col=0; col<8; col++) {
       tapCell(col,row);
@@ -93,9 +102,10 @@ const injected = `<script>
       if (race.players[0].x !== 3 || race.players[0].y !== 8 || race.players[1].x !== 4 || race.players[1].y !== 8) throw new Error('Both race players must start side-by-side at the bottom.');
       if (!document.getElementById('gwBoard') || document.getElementById('gwBoard').getBoundingClientRect().width < 200) throw new Error('3D board canvas is missing or too small.');
       tapCell(3,7);
-      await wait(350);
-      const afterBot = window.GALRUSH_WEB_EXPERIENCE.getState();
-      if (afterBot.turn !== 0 || (afterBot.players[1].moves === 0 && afterBot.walls === 0)) throw new Error('Bot did not answer the player move.');
+      const afterTap = window.GALRUSH_WEB_EXPERIENCE.getState();
+      if (afterTap.turn !== 1) throw new Error('The selected player move was not accepted: ' + JSON.stringify(afterTap));
+      const afterBot = await waitForTurn(0);
+      if (afterBot.players[1].moves === 0 && afterBot.walls === 0) throw new Error('Bot did not answer the player move: ' + JSON.stringify(afterBot));
       if (afterBot.animating !== false) throw new Error('Animation-off setting did not disable pawn movement animation.');
       click('[data-action-mode="wall"]');
       const infiniteAfterWall = tapFirstValidWall(afterBot.walls,10);
@@ -142,8 +152,8 @@ try {
     '--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
     '--disable-background-networking','--no-first-run','--no-default-browser-check',
     '--window-size=412,915','--force-device-scale-factor=1',
-    '--virtual-time-budget=12000','--dump-dom','http://127.0.0.1:4185/__e2e-web-experience.html'
-  ], { encoding:'utf8', timeout:45000, maxBuffer:8*1024*1024 });
+    '--virtual-time-budget=30000','--dump-dom','http://127.0.0.1:4185/__e2e-web-experience.html'
+  ], { encoding:'utf8', timeout:60000, maxBuffer:8*1024*1024 });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(result.stderr || 'Chrome exited with ' + result.status);
   const dom = result.stdout || '';
