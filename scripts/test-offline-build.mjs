@@ -23,9 +23,10 @@ test('Russia offline UI exposes only AI, local two-player and practice modes wit
   const ui=read('public/gal-rush-offline-menu-3.8.0.js');
   for(const token of ['data-mode="ai"','data-mode="local"','data-mode="practice"',
     "easy:'Лёгкая'","normal:'Средняя'","hard:'Сложная'","expert:'Эксперт'",
-    "api.startMatch('cpu', selectedDifficulty, false)",
-    "api.startMatch('local', 'normal', false)",
-    "api.startMatch('cpu', selectedDifficulty, true)",
+    "screen?.querySelector('[data-act=\"' + action + '\"]')",
+    "modal.querySelector('[data-start=\"' + engineMode + '\"]')",
+    "difficulty.value = selectedDifficulty",
+    "state?.status === 'playing'");
     "GALRUSH_OFFLINE_MENU","GALRUSH_OFFLINE_BUILD"]) {
     assert.ok(ui.includes(token),'missing offline mode or difficulty: '+token);
   }
