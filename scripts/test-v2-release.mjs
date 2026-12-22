@@ -25,4 +25,14 @@ if(read('scripts/restore-index.mjs').includes('mainMenuTag')) throw new Error('O
 if(!read('scripts/attach-v2.mjs').includes("html = html.replaceAll(tag, '')")) throw new Error('Legacy menu tags are not removed from generated HTML.');
 for(const name of names) if(!sw.includes('./'+name.replace(/^public\//,''))) throw new Error('Chunk not precached: '+name);
 if(!read('public/gal-rush-ads-config.js').includes('b6yxm69vp3lwf4nqp81zoa7dhi0mtyyw')) throw new Error('GameMonetize ID changed.');
+const deletionPage=read('public/delete-account.html');
+for(const marker of ['delete-account','signInWithPassword','Удалить аккаунт','functions.invoke']) if(!deletionPage.includes(marker)) throw new Error('Account deletion page missing: '+marker);
+const socialSource=read('public/gal-rush-social-3.3.0.js');
+for(const marker of ['data-grs-delete-account','delete-account','Удалить аккаунт и данные']) if(!socialSource.includes(marker)) throw new Error('In-app account deletion missing: '+marker);
+const deletionFunction=read('supabase/functions/delete-account/index.ts');
+for(const marker of ['auth/v1/user','auth/v1/admin/users/','method: "DELETE"','SUPABASE_SECRET_KEYS']) if(!deletionFunction.includes(marker)) throw new Error('Secure account deletion function missing: '+marker);
+const privacy=read('public/privacy-policy.html');
+for(const marker of ['Supabase','GameMonetize','Удаление аккаунта','delete-account.html','Cloudflare']) if(!privacy.includes(marker)) throw new Error('Privacy policy missing provider/disclosure: '+marker);
+if(!sw.includes("'./delete-account.html'")) throw new Error('Account deletion page is not in the service-worker cache.');
+
 console.log('GAL RUSH 3.6.1 four-tab navigation, compact UI, localization module, Club hub, social/competitive modules, Supabase loader and 2.8 gameplay runtime passed integrity checks.');
