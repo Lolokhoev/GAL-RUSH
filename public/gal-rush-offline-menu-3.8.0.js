@@ -19,7 +19,7 @@
     '#grV2 .g2-top,#grV2 .g2-nav,#grV2 #g2-nav{display:none!important}',
     '#grV2 .g2-app{min-height:100dvh!important;padding:0!important;background:#f4f7fc!important}',
     '#grV2 #g2-screen{min-height:100dvh!important;height:auto!important;max-width:760px!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important}',
-    '#grV2.gr-modal-host{position:relative!important;z-index:2147483500!important;isolation:isolate!important}',
+    '#grV2.gr-modal-host{position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;min-width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;margin:0!important;transform:none!important;box-sizing:border-box!important;z-index:2147483500!important;isolation:isolate!important}',
     '#grV2 #g2-modal{position:fixed!important;z-index:2147483647!important;isolation:isolate!important;transform:none!important}',
     '#grV2 #g2-modal .g2-modal-card,#grV2 #g2-modal .g2-dialog,#grV2 #g2-modal .g2-modal-content{position:relative!important;z-index:2147483647!important}',
     '#grV2:not(.match) #g2-screen>:not(#grOfflineHome){display:none!important}',
