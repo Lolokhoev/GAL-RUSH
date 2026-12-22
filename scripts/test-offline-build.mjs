@@ -17,8 +17,8 @@ test('RuStore build attaches only the game engine, bounded AI and one simple off
   assert.ok(attach.includes('viewport-fit=cover'),'web and Android builds must opt into full safe-area viewport');
   assert.ok(attach.includes('gal-rush-offline-boot-guard'),'offline build must hide the uninitialized game screen before first paint');
   assert.ok(attach.includes('#grV2{visibility:hidden!important}'),'offline boot guard must hide the original game UI until its launcher is ready');
-  assert.ok(attach.includes('<title>GAL RUSH 3.8.3</title>'),'offline Android title must match release version');
-  assert.ok(attach.includes('<span id="buildText">3.8.3</span>'),'visible offline build number must match the release version');
+  assert.ok(attach.includes('<title>GAL RUSH 3.8.4</title>'),'offline Android title must match release version');
+  assert.ok(attach.includes('<span id="buildText">3.8.4</span>'),'visible offline build number must match the release version');
 
   const capacitor=read('capacitor.config.ts');
   assert.match(capacitor,/SystemBars:\s*\{/);
@@ -51,6 +51,8 @@ test('Russia offline UI exposes only AI, local two-player and practice modes wit
   assert.ok(ui.includes('#grV2:not(.match){position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;'),'offline menu must pin the app root to the full viewport');
   assert.ok(ui.includes('#grV2:not(.match) #grOfflineHome{display:flex!important;position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;'),'offline menu must be pinned directly to the full viewport');
   assert.match(ui,/const syncHome = \(\) => \{\s*const inMatch/);
+  assert.ok(ui.includes("galrush:offline-restart-requested"),'returning home must request a clean offline app restart');
+  assert.ok(ui.includes("window.location.reload()"),'production return-to-home path must reload the WebView');
   assert.ok(ui.includes("root.classList.add('gr-modal-host')"),'offline modal host stacking layer is missing');
   assert.match(ui,/#grV2 #g2-modal\{position:fixed!important;z-index:2147483647!important/);
 });
@@ -66,7 +68,7 @@ test('AI engine uses one bounded action generation and never simulates recursive
   assert.match(ai,/candidates: 1/);
 });
 
-test('Android RuStore package has the 3.8.3 release identity, offline permissions and no production ad app id', () => {
+test('Android RuStore package has the 3.8.4 release identity, offline permissions and no production ad app id', () => {
   const debug=read('.github/workflows/android-offline-test.yml');
   const release=read('.github/workflows/android-release.yml');
   for(const source of [debug,release]) {
@@ -77,7 +79,7 @@ test('Android RuStore package has the 3.8.3 release identity, offline permission
   assert.match(debug,/ANDROID_VERSION_NAME:\s*'3\.8\.0'/);
   assert.match(debug,/ANDROID_VERSION_CODE:\s*'380'/);
   assert.match(release,/ANDROID_VERSION_NAME:\s*'3\.8\.3'/);
-  assert.match(release,/ANDROID_VERSION_CODE:\s*'383'/);
+  assert.match(release,/ANDROID_VERSION_CODE:\s*'384'/);
   const iconScript=read('scripts/apply-android-icon.py');
   assert.ok(iconScript.includes('gal_rush_launcher.png') && iconScript.includes('gal_rush_launcher_round.png'));
   assert.ok(release.includes('python3 scripts/apply-android-icon.py'));
