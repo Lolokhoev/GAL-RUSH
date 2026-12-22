@@ -82,6 +82,7 @@ window.GALRUSH_EXTENSION_API = {
     clearTimeout(cpuTimer);clearOnline();extensionPaused=false;extensionCpuTurnPending=false;
     gameMode='local';difficulty='normal';difficultySelect.value=difficulty;infiniteWallsMode=false;round=1;
     resetGame();
+    window.GALRUSH_EXPANSION?.refresh?.();
     if(!isHost){const x=you.x,y=you.y;you.x=cpu.x;you.y=cpu.y;cpu.x=x;cpu.y=y;draw();updateTurnUI();}
     modeModal.classList.add('hidden');helpModal.classList.add('hidden');window.GALRUSH_SOCIAL?.refreshReactions?.();
     return state==='playing'&&gameMode==='local'&&turn==='you';
@@ -158,6 +159,7 @@ window.GALRUSH_EXTENSION_API = {
     infiniteWallsMode=mode==='cpu'&&!!endless;
     round=1;
     resetGame();
+    window.GALRUSH_EXPANSION?.refresh?.();
     modeModal.classList.add('hidden');
     helpModal.classList.add('hidden');
     window.GALRUSH_SOCIAL?.refreshReactions?.();
