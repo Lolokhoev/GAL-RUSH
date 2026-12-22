@@ -15,21 +15,16 @@ const useAdMob = !!configuredAdMobId || !releaseBuild;
 const appId = configuredAdMobId || 'ca-app-pub-3940256099942544~3347511713';
 let manifest = fs.readFileSync(manifestPath, 'utf8');
 if (offlineBuild) {
-  // Remove declarations inherited from the template before adding manifest-merger
-  // removal markers for transitive Android libraries.
-  for (const permission of ['android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE']) {
-    const escaped = permission.replace(/[.*+?^${}()|[\]\\]/g, '\\if (offlineBuild) {
-  // Remove internet/network permissions even if a transitive Android SDK declares them.');
-    manifest = manifest.replace(new RegExp('<uses-permission\\\\b(?=[^>]*android:name=["\\\\']' + escaped + '["\\\\'])[^>]*/?>\\\\s*', 'g'), '');
-  }
-  // Remove internet/network permissions even if a transitive Android SDK declares them.
+  // Remove template permissions before adding merger rules for transitive Android SDK declarations.
+  manifest = manifest.replace(/<uses-permission\\b(?=[^>]*android:name="android\\.permission\\.INTERNET")[^>]*\\/>\\s*/g, '');
+  manifest = manifest.replace(/<uses-permission\\b(?=[^>]*android:name="android\\.permission\\.ACCESS_NETWORK_STATE")[^>]*\\/>\\s*/g, '');
   if (!manifest.includes('xmlns:tools=')) {
-    manifest = manifest.replace(/<manifest\b/, '<manifest xmlns:tools="http://schemas.android.com/tools"');
+    manifest = manifest.replace(/<manifest\\b/, '<manifest xmlns:tools="http://schemas.android.com/tools"');
   }
   for (const permission of ['android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE']) {
     const marker = 'android:name="' + permission + '" tools:node="remove"';
     if (!manifest.includes(marker)) {
-      manifest = manifest.replace('</manifest>', '    <uses-permission ' + marker + ' />\n</manifest>');
+      manifest = manifest.replace('</manifest>', '    <uses-permission ' + marker + ' />\\n</manifest>');
     }
   }
 }
