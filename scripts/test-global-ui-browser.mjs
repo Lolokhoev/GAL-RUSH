@@ -83,7 +83,7 @@ const injected = `<script>
       if (!secondModeModal) throw new Error('Quick Match did not reopen the mode picker after replay history closed.');
       click('#gr36ModeModal [data-gr36-start="ai"]');
       await wait(220);
-      if (!root.classList.contains('match')) throw new Error('AI match did not start from the mode picker after closing replay history.');
+      if (!root.classList.contains('match')) { const matchState=window.GALRUSH_EXTENSION_API?.getMatchState?.(); const toast=document.getElementById('gr36Toast'); throw new Error('AI match did not start after replay close. state='+JSON.stringify(matchState)+' rootClass='+root.className+' pickerPresent='+!!document.getElementById('gr36ModeModal')+' competitionOpen='+!!document.getElementById('gr32-modal')?.classList.contains('open')+' toast='+(toast?.textContent||'')); }
       const hint = document.getElementById('gr36Hint');
       if (!hint || !hint.classList.contains('visible')) throw new Error('Tactical hint control did not appear during a match.');
       hint.click();
