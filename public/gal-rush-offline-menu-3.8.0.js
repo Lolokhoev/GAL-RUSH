@@ -250,13 +250,13 @@
     }, true);
     syncHome();
     window.GALRUSH_OFFLINE_MENU = Object.freeze({
-      version: '3.8.2',
+      version: '3.8.3',
       start,
       getDifficulty: () => selectedDifficulty,
       getModes: () => ['ai', 'local', 'practice']
     });
     window.GALRUSH_RELEASE = Object.assign({}, window.GALRUSH_RELEASE || {}, {
-      version: '3.8.2',
+      version: '3.8.3',
       edition: 'russia-offline',
       features: ['ai-match', 'local-two-player', 'free-practice', 'four-ai-difficulties']
     });
