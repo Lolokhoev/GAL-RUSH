@@ -35,7 +35,17 @@ const injected = `<script>
       const runtime = api.getMatchState();
       const board = document.getElementById('boardWrap');
       const social = window.GALRUSH_SOCIAL;
+      const overlays = window.GALRUSH_OVERLAYS;
       const reactionButtons = document.querySelectorAll('#grsReactions .emoji').length;
+      const settingsModal=root.querySelector('#g2-modal');
+      settingsModal?.classList.add('open');
+      overlays?.refresh?.();
+      const modalStackRaised=!!overlays&&root.classList.contains('gr-modal-host')&&
+        Number.parseInt(getComputedStyle(root).zIndex,10)>=2147483000&&
+        Number.parseInt(getComputedStyle(settingsModal).zIndex,10)>=2147483000;
+      settingsModal?.classList.remove('open');
+      overlays?.refresh?.();
+      const modalHostReleased=!root.classList.contains('gr-modal-host');
       const fixture = document.createElement('div');
       fixture.style.cssText='position:fixed;inset:20px;z-index:100;background:#fff;padding:24px';
       fixture.innerHTML='<div><h2>ПАРТИЯ ЗАВЕРШЕНА</h2><button>РЕВАНШ</button></div>';
@@ -53,11 +63,11 @@ const injected = `<script>
         board.getBoundingClientRect().width > 250 &&
         root.getBoundingClientRect().width > 250 &&
         getComputedStyle(root).display !== 'none' &&
-        !!social && reactionButtons === 13 &&
+        !!social && reactionButtons === 13 && modalStackRaised && modalHostReleased &&
         resultLayerRaised && boardHiddenForResult && boardRestored &&
         errors.length === 0;
       report({passed,menuVersion:root.dataset.version,hasLegacyOverlay:!!document.getElementById('grMainMenu'),setupModalStillOpen:!!root.querySelector('#g2-modal.open'),
-        boardWidth:board?.getBoundingClientRect().width||0,reactionButtons,resultLayerRaised,boardHiddenForResult,boardRestored,runtime,errors});
+        boardWidth:board?.getBoundingClientRect().width||0,reactionButtons,modalStackRaised,modalHostReleased,resultLayerRaised,boardHiddenForResult,boardRestored,runtime,errors});
     } catch (error) {
       report({passed:false,error:String(error && error.stack || error),errors});
     }
@@ -99,9 +109,9 @@ try {
   const dom = result.stdout || '';
   const state = dom.match(/data-gr-e2e-state="([^"]*)"/)?.[1] || 'not reported';
   if (!dom.includes('data-gr-e2e-start="passed"')) {
-    throw new Error('GAL RUSH 3.3.0 match/result/reaction browser test failed in Chrome. State: ' + state + '\\n' + (result.stderr || ''));
+    throw new Error('GAL RUSH 3.4.0 modal/match/result/reaction browser test failed in Chrome. State: ' + state + '\\n' + (result.stderr || ''));
   }
-  console.log('Browser E2E passed: light menu → Quick Game → expert match → 13 reactions → result overlay hide/restore.');
+  console.log('Browser E2E passed: light menu → Quick Game → expert match → 13 reactions → modal stack → result overlay hide/restore.');
   console.log('Runtime state: ' + state);
 } finally {
   preview.kill('SIGTERM');
