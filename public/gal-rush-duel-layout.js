@@ -26,7 +26,7 @@
     '@media(max-height:760px){#grV2.match .g2-match-head{flex-basis:34px!important;min-height:34px!important}#grV2.match .neo-match-meta{flex-basis:27px!important;min-height:27px!important}#grV2.match .g2-player{flex-basis:38px!important;min-height:38px!important}#grV2.match .g2-turn{flex-basis:31px!important;min-height:31px!important}#grV2.match .g2-controls{flex-basis:40px!important;min-height:40px!important}#grV2.match .g2-controls button{min-height:38px!important}}',
     '@media(max-width:380px){#grV2.match .g2-app{padding-left:7px!important;padding-right:7px!important}#grV2.match .g2-match-head{gap:4px!important}#grV2.match .g2-match-head button{min-width:29px!important;padding:0 5px!important}#grV2.match .g2-match-head .g2-surrender{min-width:50px!important;padding:0 6px!important}#grV2.match .g2-player{padding-left:8px!important;padding-right:8px!important}#grV2.match .g2-controls{gap:6px!important}}',
     '@supports not (height:100dvh){#grV2.match,#grV2.match .g2-app{height:100vh!important}}'
-  ].join('\\n');
+  ].join('');
   document.head.appendChild(style);
 
   let root = null;
