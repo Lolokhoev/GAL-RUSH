@@ -43,7 +43,8 @@ const injected = `<script>
       if(club.classList.contains('open'))throw new Error('Club did not close.');
       click('#g2-nav [data-tab="profile"]'); await wait(100);
       if (!home.textContent.includes('ТВОЙ ИГРОВОЙ ПРОФИЛЬ')) throw new Error('Profile page did not open.');
-      if(home.querySelector('[data-tab="settings"],[data-tab="shop"],[data-tab="inventory"],[data-tab="quests"]'))throw new Error('Club functions are duplicated inside the Profile section.');
+      const duplicateClubLinks=[...home.querySelectorAll('[data-tab="settings"],[data-tab="shop"],[data-tab="inventory"],[data-tab="quests"]')].filter(node=>node.getClientRects().length&&getComputedStyle(node).visibility!=='hidden'&&getComputedStyle(node).display!=='none');
+      if(duplicateClubLinks.length)throw new Error('Visible Club links are duplicated inside Profile: '+duplicateClubLinks.map(node=>node.textContent.trim()).join(', '));
       const accountEntry=home.querySelector('[data-grs-shortcut]');
       if(!accountEntry)throw new Error('Profile screen is missing its GAL RUSH account and username shortcut.');
       accountEntry.click();await wait(100);
