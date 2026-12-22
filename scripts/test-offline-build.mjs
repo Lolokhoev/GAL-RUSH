@@ -13,6 +13,7 @@ test('RuStore build attaches only the game engine, bounded AI and one simple off
     assert.ok(attach.includes(name),'script removal list or exclusion check is missing '+name);
   }
   assert.ok(attach.includes('const allowedOfflineScripts = new Set(['));
+  assert.ok(attach.includes('gal-rush-duel-layout.js'),'offline build must attach safe-area-aware match layout');
   assert.ok(attach.includes('allowedOfflineScripts.has(file) ? tag :'));
   const offline = attach.slice(attach.indexOf('const tags = offlineBuild ? ['),attach.indexOf('] : ['));
   for(const name of ['gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-art-patch.js','gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js']) assert.ok(offline.includes(name));
