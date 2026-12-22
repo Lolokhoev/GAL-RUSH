@@ -83,7 +83,7 @@ window.GALRUSH_EXTENSION_API = {
     gameMode='local';difficulty='normal';difficultySelect.value=difficulty;infiniteWallsMode=false;round=1;
     resetGame();
     if(!isHost){const x=you.x,y=you.y;you.x=cpu.x;you.y=cpu.y;cpu.x=x;cpu.y=y;draw();updateTurnUI();}
-    modeModal.classList.add('hidden');helpModal.classList.add('hidden');
+    modeModal.classList.add('hidden');helpModal.classList.add('hidden');window.GALRUSH_SOCIAL?.refreshReactions?.();
     return state==='playing'&&gameMode==='local'&&turn==='you';
   },
   setOnlineTurn(owner){
@@ -160,6 +160,7 @@ window.GALRUSH_EXTENSION_API = {
     resetGame();
     modeModal.classList.add('hidden');
     helpModal.classList.add('hidden');
+    window.GALRUSH_SOCIAL?.refreshReactions?.();
     return state==='playing'&&gameMode===mode&&turn==='you';
   },
   openOnlineSetup(){
