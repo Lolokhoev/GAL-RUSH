@@ -5,6 +5,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const EMOJIS=['😂','🥲','🤝','👍','🔥','🤭','🫣','💔','🫂','⏳','🤔','🤫','😡'];
 const ALLOWED=new Set(EMOJIS), ACTIVE_KEY='galrush_social_active_room_v1';
 let sb=null,session=null,profile=null,root=null,screen=null,modal=null,room=null,roomChannel=null,reactionChannel=null;
+let backendState='loading',backendError='';
+const PENDING_USERNAME_KEY='galrush_pending_username_v1';
 let activeTab='profile',friends=[],invites=[],boardStarted=false,appliedActions=0,finishSent=false,toastTimer=0;
 const css=[
 '#grsOpen{min-height:34px;padding:0 10px;border:1px solid #dce6f3;border-radius:11px;background:#fff;color:#245fc4;font-size:10px;font-weight:950}',
@@ -24,19 +26,55 @@ const css=[
 '@media(max-width:410px){#grsModal{padding-left:5px;padding-right:5px}#grsModal .panel{border-radius:16px}#grsModal .body{padding:8px}#grsModal .card{padding:10px}#grsReactions .tray{grid-template-columns:repeat(7,30px);gap:3px;padding:5px}#grsReactions .emoji{width:30px;height:30px;font-size:16px}}'
 ].join('\n');
 function toast(message){let el=$('#grsToast');if(!el){el=document.createElement('div');el.id='grsToast';document.body.appendChild(el)}el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2700)}
-async function initBackend(){
- const cfg=window.GALRUSH_BACKEND_CONFIG||{},create=window.supabase?.createClient;if(!cfg.url||!cfg.publishableKey||typeof create!=='function')return;
- try{sb=create(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  const {data,error}=await sb.auth.getSession();if(error)throw error;session=data.session||null;
-  sb.auth.onAuthStateChange((_event,next)=>{session=next;profile=null;if(session?.user)setTimeout(loadProfile,0);else render()});
-  if(session?.user)await loadProfile();
- }catch(e){console.warn('GAL RUSH social backend unavailable:',e?.message||e)}
+function loadScript(src){
+ return new Promise((resolve,reject)=>{
+  const existing=[...document.scripts].find(x=>x.src===src);
+  if(existing){if(window.supabase?.createClient)return resolve();existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return}
+  const script=document.createElement('script');script.src=src;script.async=true;
+  script.onload=resolve;script.onerror=()=>reject(new Error('SDK script load failed'));document.head.appendChild(script);
+ });
 }
-async function rpc(name,args={}){if(!sb||!session?.user)throw new Error('Сначала войди в аккаунт GAL RUSH.');const {data,error}=await sb.rpc(name,args);if(error)throw error;return data}
-async function loadProfile(){if(!session?.user||!sb)return;try{profile=await rpc('ensure_social_profile',{p_username:null});await refreshLists();render()}catch(e){toast(e.message)}}
+async function initBackend(){
+ backendState='loading';backendError='';
+ try{
+  const cfg=window.GALRUSH_BACKEND_CONFIG||{};
+  if(!cfg.url||!cfg.publishableKey)throw new Error('Не найдены настройки аккаунта GAL RUSH.');
+  if(typeof window.supabase?.createClient!=='function'){
+   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js')}catch{}
+  }
+  if(typeof window.supabase?.createClient!=='function'){
+   try{await loadScript('https://unpkg.com/@supabase/supabase-js@2.120.1/dist/umd/supabase.js')}catch{}
+  }
+  const create=window.supabase?.createClient;
+  if(typeof create!=='function')throw new Error('Не удалось загрузить модуль аккаунтов. Проверь интернет и нажми «Повторить».');
+  sb=create(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data,error}=await sb.auth.getSession();if(error)throw error;session=data.session||null;
+  sb.auth.onAuthStateChange((_event,next)=>{session=next;if(session?.user)setTimeout(()=>loadProfile(),0);else{profile=null;render()}});
+  backendState='ready';
+  if(session?.user)await loadProfile();else render();
+ }catch(e){backendState='error';backendError=e?.message||'Ошибка подключения к аккаунтам.';console.warn('GAL RUSH social backend unavailable:',backendError);render()}
+}
+async function rpc(name,args={}){if(!sb||backendState!=='ready')throw new Error(backendError||'Сервис аккаунтов ещё подключается. Нажми «Повторить».');if(!session?.user)throw new Error('Сначала войди в аккаунт GAL RUSH.');const {data,error}=await sb.rpc(name,args);if(error)throw error;return data}
+async function loadProfile(){
+ if(!session?.user||!sb)return;
+ try{
+  const pending=localStorage.getItem(PENDING_USERNAME_KEY);
+  profile=await rpc('ensure_social_profile',{p_username:pending||null});
+  if(pending&&profile?.username===pending)localStorage.removeItem(PENDING_USERNAME_KEY);
+  await refreshLists();render();
+ }catch(e){toast(e.message);render()}
+}
 async function refreshLists(){if(!session?.user)return;const [f,i]=await Promise.all([sb.rpc('list_social_friends'),sb.rpc('list_my_room_invites')]);if(!f.error)friends=f.data||[];if(!i.error)invites=i.data||[]}
 function stat(label,value){return '<div class="shopitem"><small>'+label+'</small><b style="font-size:18px">'+esc(value)+'</b></div>'}
-function loginMarkup(){return '<article class="card"><h3>АККАУНТ GAL RUSH</h3><p>Аккаунт нужен для username, друзей, приглашений и онлайн-комнат. Матчи против ИИ остаются доступны без регистрации.</p><div class="field"><label>EMAIL</label><input id="grsEmail" type="email" placeholder="name@example.com" autocomplete="email"></div><div class="field"><label>ПАРОЛЬ</label><input id="grsPassword" type="password" minlength="8" placeholder="Не менее 8 символов" autocomplete="current-password"></div><div class="field"><label>USERNAME ДЛЯ НОВОГО АККАУНТА</label><input id="grsUsername" maxlength="16" placeholder="например, gal_player"></div><div class="btnrow"><button class="btn primary" data-grs-login>ВОЙТИ</button><button class="btn soft" data-grs-signup>СОЗДАТЬ АККАУНТ</button></div><p class="muted">Username: 3–16 символов, латинские буквы, цифры и _. Email другим игрокам не показывается.</p></article>'}
+function loginMarkup(){
+ const status=backendState==='loading'
+  ? '<div class="notice">Подключаем безопасный сервис аккаунтов…</div>'
+  : backendState==='error'
+    ? '<div class="notice error">'+esc(backendError||'Сервис аккаунтов временно недоступен.')+'<div class="btnrow"><button class="btn primary" data-grs-retry-backend>ПОВТОРИТЬ ПОДКЛЮЧЕНИЕ</button></div></div>'
+    : '<div class="notice success">Сервис аккаунтов подключён. Для друзей и онлайн-комнат создай отдельный игровой аккаунт.</div>';
+ const disabled=backendState!=='ready'?' disabled':'';
+ return '<article class="card"><h3>АККАУНТ GAL RUSH</h3>'+status+'<p>Аккаунт нужен для username, друзей, приглашений и онлайн-комнат. Матчи против ИИ доступны без регистрации.</p><div class="field"><label>EMAIL</label><input id="grsEmail" type="email" placeholder="name@example.com" autocomplete="email"></div><div class="field"><label>ПАРОЛЬ</label><input id="grsPassword" type="password" minlength="8" placeholder="Не менее 8 символов" autocomplete="current-password"></div><div class="field"><label>USERNAME ДЛЯ НОВОГО АККАУНТА</label><input id="grsUsername" maxlength="16" placeholder="например, gal_player"></div><div class="btnrow"><button class="btn primary" data-grs-login'+disabled+'>ВОЙТИ</button><button class="btn soft" data-grs-signup'+disabled+'>СОЗДАТЬ АККАУНТ</button></div><p class="muted">Username: 3–16 символов, латинские буквы, цифры и _. Email другим игрокам не показывается. Если включено подтверждение email, сначала подтверди адрес, затем войди с тем же email.</p></article>';
+}
 function profileMarkup(){const p=profile||{};return '<article class="card"><h3>ПРОФИЛЬ ИГРОКА</h3><div class="rowitem"><div class="avatar">'+esc(p.avatar||'♟')+'</div><div class="rowcopy"><b>@'+esc(p.username||'')+'</b><small>'+esc(p.nickname||'Игрок')+' · рейтинг '+(Number(p.rating)||500)+'</small></div></div><div class="field"><label>ТВОЙ USERNAME</label><input id="grsChangeUsername" maxlength="16" value="'+esc(p.username||'')+'"></div><div class="btnrow"><button class="btn primary" data-grs-save-username>СОХРАНИТЬ ИМЯ</button><button class="btn" data-grs-refresh>ОБНОВИТЬ</button></div><p class="muted">По этому имени другие игроки смогут найти тебя и отправить заявку в друзья.</p></article><article class="card"><h3>СТАТИСТИКА</h3><div class="shopgrid">'+stat('Матчи',p.matches||0)+stat('Победы',p.wins||0)+stat('Поражения',p.losses||0)+stat('Опыт',p.xp||0)+'</div></article><article class="card"><h3>ВНУТРЕННИЕ ПОКУПКИ</h3><div class="notice">Покупки за реальные деньги — <b>СКОРО</b>. Сейчас GAL RUSH развивается за счёт рекламы. Игровые предметы за GC доступны в магазине.</div></article><article class="card"><button class="btn" data-grs-signout>ВЫЙТИ ИЗ АККАУНТА</button></article>'}
 function friendsMarkup(){const rows=friends.map(f=>{const incoming=f.relationship==='pending'&&f.direction==='incoming';const actions=incoming?'<button class="btn primary" data-grs-accept="'+esc(f.username)+'">ПРИНЯТЬ</button><button class="btn" data-grs-decline="'+esc(f.username)+'">ОТКЛОНИТЬ</button>':f.relationship==='accepted'?'<button class="btn soft" data-grs-invite="'+esc(f.username)+'">ИГРАТЬ</button><button class="btn" data-grs-remove="'+esc(f.username)+'">УДАЛИТЬ</button>':'<small>ОЖИДАЕТ ОТВЕТА</small>';return '<div class="rowitem"><div class="avatar">'+esc(f.avatar||'♟')+'</div><div class="rowcopy"><b>@'+esc(f.username)+'</b><small>'+esc(f.nickname||'Игрок')+' · '+(f.relationship==='accepted'?'В друзьях':incoming?'Заявка в друзья':'Заявка отправлена')+'</small></div><div class="btnrow">'+actions+'</div></div>'}).join('');
  return '<article class="card"><h3>ДОБАВИТЬ ИГРОКА</h3><p>Введи точный username.</p><div class="field"><label>USERNAME</label><input id="grsFriendSearch" maxlength="16" placeholder="например, gal_player"></div><div class="btnrow"><button class="btn primary" data-grs-add-friend>ОТПРАВИТЬ ЗАЯВКУ</button><button class="btn" data-grs-refresh>ОБНОВИТЬ</button></div></article><article class="card"><h3>ДРУЗЬЯ И ЗАЯВКИ</h3>'+(rows||'<p>Пока нет друзей и входящих заявок. Найди игрока по username выше.</p>')+'</article><article class="card"><h3>ПРИГЛАШЕНИЯ В ИГРУ</h3>'+(invites.length?invites.map(x=>'<div class="rowitem"><div class="avatar">♜</div><div class="rowcopy"><b>Комната от друга</b><small>Код '+esc(x.invite_code)+'</small></div><button class="btn primary" data-grs-join-invite="'+esc(x.invite_code)+'">ПРИНЯТЬ</button></div>').join(''):'<p>Новых приглашений нет.</p>')+'</article>'}
@@ -45,8 +83,25 @@ function shopMarkup(){return '<article class="card"><h3>МАГАЗИН GAL RUSH<
 function render(){if(!modal)return;const body=$('.body',modal);$$('.tab',modal).forEach(t=>t.classList.toggle('active',t.dataset.tab===activeTab));if(!session?.user)body.innerHTML=loginMarkup();else if(!profile?.username)body.innerHTML='<article class="card"><h3>ПРОФИЛЬ НЕ ЗАГРУЖЕН</h3><button class="btn primary" data-grs-refresh>ПОВТОРИТЬ</button></article>';else body.innerHTML=activeTab==='friends'?friendsMarkup():activeTab==='rooms'?roomsMarkup():activeTab==='shop'?shopMarkup():profileMarkup()}
 function open(tab='profile'){activeTab=tab;modal?.classList.add('open');render();if(session?.user)refreshLists().then(render)}
 function close(){modal?.classList.remove('open')}
-async function doLogin(){const email=$('#grsEmail',modal)?.value.trim(),password=$('#grsPassword',modal)?.value||'';if(!email||!password)return toast('Укажи email и пароль.');const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)return toast(error.message);session=data.session;await loadProfile();open(activeTab);toast('Вход выполнен.')}
-async function doSignup(){const email=$('#grsEmail',modal)?.value.trim(),password=$('#grsPassword',modal)?.value||'',username=$('#grsUsername',modal)?.value.trim().toLowerCase();if(!email||password.length<8||! /^[a-z0-9_]{3,16}$/.test(username||''))return toast('Проверь email, пароль и username.');const {data,error}=await sb.auth.signUp({email,password});if(error)return toast(error.message);session=data.session||null;if(!session)return toast('Аккаунт создан. Подтверди email, затем войди.');try{profile=await rpc('ensure_social_profile',{p_username:username});open(activeTab)}catch(e){toast(e.message)}}
+async function doLogin(){
+ if(!sb||backendState!=='ready')return toast(backendError||'Сервис аккаунтов ещё подключается.');
+ const email=$('#grsEmail',modal)?.value.trim(),password=$('#grsPassword',modal)?.value||'';
+ if(!email||!password)return toast('Укажи email и пароль.');
+ const {data,error}=await sb.auth.signInWithPassword({email,password});
+ if(error)return toast(error.message);
+ session=data.session;await loadProfile();open(activeTab);toast('Вход выполнен.');
+}
+async function doSignup(){
+ if(!sb||backendState!=='ready')return toast(backendError||'Сервис аккаунтов ещё подключается.');
+ const email=$('#grsEmail',modal)?.value.trim(),password=$('#grsPassword',modal)?.value||'',username=$('#grsUsername',modal)?.value.trim().toLowerCase();
+ if(!email||password.length<8||! /^[a-z0-9_]{3,16}$/.test(username||''))return toast('Проверь email, пароль и username.');
+ localStorage.setItem(PENDING_USERNAME_KEY,username);
+ const {data,error}=await sb.auth.signUp({email,password});
+ if(error){localStorage.removeItem(PENDING_USERNAME_KEY);return toast(error.message)}
+ session=data.session||null;
+ if(!session)return toast('Аккаунт создан. Подтверди email по ссылке из письма, затем войди. Выбранный username сохранён.');
+ try{profile=await rpc('ensure_social_profile',{p_username:username});localStorage.removeItem(PENDING_USERNAME_KEY);open(activeTab)}catch(e){toast(e.message)}
+}
 async function saveUsername(){const username=$('#grsChangeUsername',modal)?.value.trim().toLowerCase()||'';try{profile=await rpc('ensure_social_profile',{p_username:username});toast('Username сохранён.');render()}catch(e){toast(e.message)}}
 async function addFriend(){const u=$('#grsFriendSearch',modal)?.value.trim().replace(/^@/,'').toLowerCase()||'';if(!u)return toast('Введи username.');try{await rpc('send_friend_request',{p_username:u});toast('Заявка отправлена.');await refreshLists();render()}catch(e){toast(e.message)}}
 async function inviteFriend(username){try{room=await rpc('create_online_room',{p_invited_username:username});localStorage.setItem(ACTIVE_KEY,room.id);subscribeRoom();activeTab='rooms';render();toast('Комната создана. Приглашение появится у друга.')}catch(e){toast(e.message)}}
@@ -68,7 +123,7 @@ function updateReactionBar(){const inMatch=api()?.getMatchState?.().state==='pla
 function fixResultLayer(){const candidates=$$('body *').filter(el=>{if(el.id==='grsModal'||el.id==='grsToast'||el.id==='grsReactions'||el.classList?.contains('grs-bubble'))return false;const t=(el.innerText||el.textContent||'').toUpperCase();if(!t.includes('ПАРТИЯ ЗАВЕРШЕНА')||!t.includes('РЕВАНШ'))return false;const st=getComputedStyle(el);return st.display!=='none'&&st.visibility!=='hidden'&&el.getClientRects().length>0});const board=$('#boardWrap');if(candidates.length){candidates.sort((a,b)=>(a.innerText||a.textContent).length-(b.innerText||b.textContent).length);let layer=candidates[0];for(let i=0;i<5&&layer.parentElement;i++){if(['fixed','absolute'].includes(getComputedStyle(layer).position))break;layer=layer.parentElement}if(getComputedStyle(layer).position==='static')layer.style.position='relative';if(layer.style.zIndex!=='15000')layer.style.zIndex='15000';if(layer.style.isolation!=='isolate')layer.style.isolation='isolate';if(board&&board.style.visibility!=='hidden'){if(board.dataset.grsPriorVisibility===undefined)board.dataset.grsPriorVisibility=board.style.visibility||'';board.style.visibility='hidden'}document.body.classList.add('grs-result-open')}else{if(board&&board.style.visibility==='hidden'){board.style.visibility=board.dataset.grsPriorVisibility||'';delete board.dataset.grsPriorVisibility}document.body.classList.remove('grs-result-open')}}
 function attach(){root=$('#grV2');if(!root||root.dataset.grsInstalled)return !!root;screen=$('#g2-screen',root);if(!screen)return false;root.dataset.grsInstalled='1';const st=document.createElement('style');st.id='grs-style';st.textContent=css;document.head.appendChild(st);modal=document.createElement('div');modal.id='grsModal';modal.innerHTML='<section class="panel" role="dialog" aria-modal="true" aria-label="Социальный центр GAL RUSH"><header class="head"><div class="mark">G</div><div class="headcopy"><b>GAL RUSH SOCIAL</b><small>Профиль · друзья · онлайн-комнаты</small></div><button class="close" type="button" data-grs-close aria-label="Закрыть">×</button></header><nav class="tabs"><button class="tab active" data-tab="profile">ПРОФИЛЬ</button><button class="tab" data-tab="friends">ДРУЗЬЯ</button><button class="tab" data-tab="rooms">ОНЛАЙН</button></nav><main class="body"></main></section>';document.body.appendChild(modal);
  document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data-grs-close]')||t===modal){close();return}const tab=t.closest('[data-tab]');if(tab&&modal.contains(tab)){activeTab=tab.dataset.tab;await refreshLists();render();return}
- if(t.closest('[data-grs-login]')){await doLogin();return}if(t.closest('[data-grs-signup]')){await doSignup();return}if(t.closest('[data-grs-save-username]')){await saveUsername();return}if(t.closest('[data-grs-add-friend]')){await addFriend();return}
+ if(t.closest('[data-grs-retry-backend]')){await initBackend();return}if(t.closest('[data-grs-login]')){await doLogin();return}if(t.closest('[data-grs-signup]')){await doSignup();return}if(t.closest('[data-grs-save-username]')){await saveUsername();return}if(t.closest('[data-grs-add-friend]')){await addFriend();return}
  if(t.closest('[data-grs-refresh]')){await refreshLists();if(session?.user)await loadProfile();else render();return}if(t.closest('[data-grs-signout]')){await sb?.auth.signOut();session=null;profile=null;friends=[];invites=[];room=null;unsubscribeRoom();render();return}
  const inv=t.closest('[data-grs-invite]');if(inv){await inviteFriend(inv.dataset.grsInvite);return}const ac=t.closest('[data-grs-accept]');if(ac){try{await rpc('answer_friend_request',{p_requester_username:ac.dataset.grsAccept,p_accept:true});await refreshLists();render()}catch(x){toast(x.message)}return}
  const de=t.closest('[data-grs-decline]');if(de){try{await rpc('answer_friend_request',{p_requester_username:de.dataset.grsDecline,p_accept:false});await refreshLists();render()}catch(x){toast(x.message)}return}
@@ -84,7 +139,7 @@ function attach(){root=$('#grV2');if(!root||root.dataset.grsInstalled)return !!r
  const ro=new MutationObserver(fixResultLayer);ro.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style']});ro.observe(document.body,{childList:true,subtree:true});
  document.addEventListener('pointerup',e=>{if(room?.status==='playing'&&e.target.closest('#boardWrap')&&api()?.getMatchState?.().turn!=='you'){e.stopImmediatePropagation();e.preventDefault()}},true);
  
- window.GALRUSH_SOCIAL={open,close,onLocalAction,finishMatch,fixResultLayer,refreshReactions:updateReactionBar,getRoom:()=>room?{id:room.id,code:room.invite_code,status:room.status}:null,get status(){return sb?'backend-ready':'backend-unavailable'}};
+ window.GALRUSH_SOCIAL={open,close,onLocalAction,finishMatch,fixResultLayer,refreshReactions:updateReactionBar,getRoom:()=>room?{id:room.id,code:room.invite_code,status:room.status}:null,get status(){return backendState},get backendError(){return backendError}};
  initBackend().then(restoreRoom).catch(()=>{});return true}
 if(!attach()){document.addEventListener('DOMContentLoaded',attach,{once:true});const watcher=new MutationObserver(()=>{if(attach())watcher.disconnect()});watcher.observe(document.documentElement,{childList:true,subtree:true})}
 })();
