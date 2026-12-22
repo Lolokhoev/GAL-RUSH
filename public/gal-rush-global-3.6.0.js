@@ -563,6 +563,7 @@ function ensureHomeReplayLink() {
   link.className = 'gr36-replay-link';
   link.dataset.gr36Replays = '1';
   link.innerHTML = '<span aria-hidden="true">↻</span><span>Повторы партий</span><i>›</i>';
+  link.addEventListener('click', event => { event.preventDefault(); openReplayHistory(); });
   progress.insertAdjacentElement('afterend',link);
 }
 function ensureHintButton() {
