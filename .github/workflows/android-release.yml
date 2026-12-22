@@ -10,8 +10,8 @@ jobs:
       ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
       ANDROID_RELEASE_BUILD: 'true'
       ANDROID_OFFLINE_BUILD: 'true'
-      ANDROID_VERSION_NAME: '3.8.2'
-      ANDROID_VERSION_CODE: '382'
+      ANDROID_VERSION_NAME: '3.8.3'
+      ANDROID_VERSION_CODE: '383'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -93,7 +93,7 @@ jobs:
             -file upload_certificate.pem
       - uses: actions/upload-artifact@v4
         with:
-          name: gal-rush-3.8.2-russia-offline-android-release
+          name: gal-rush-3.8.3-russia-offline-android-release
           path: |
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk
