@@ -44,8 +44,8 @@ try {
   if (result.status !== 0) throw new Error(result.stderr || 'Chrome exited with ' + result.status);
   const dom = result.stdout || '';
   const state = dom.match(/data-gr38-state="([^"]*)"/)?.[1] || 'not reported';
-  if (!dom.includes('data-gr38-result="passed"')) throw new Error('GAL RUSH 3.8.0 offline browser test failed. State: ' + state + '\\n' + (result.stderr || ''));
-  console.log('GAL RUSH 3.8.0 offline browser test passed: minimal menu, all three modes, four difficulties and mobile board size. ' + state);
+  if (!dom.includes('data-gr38-result="passed"')) throw new Error('GAL RUSH 3.8.3 offline browser test failed. State: ' + state + '\\n' + (result.stderr || ''));
+  console.log('GAL RUSH 3.8.3 offline browser test passed: minimal menu, all three modes, four difficulties and mobile board size. ' + state);
 } finally {
   preview.kill('SIGTERM');
   try { unlinkSync(e2ePath); } catch {}
