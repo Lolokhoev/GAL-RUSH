@@ -4,6 +4,17 @@ const htmlPath = new URL('../index.html', import.meta.url);
 let html = readFileSync(htmlPath, 'utf8');
 const offlineBuild = process.env.GALRUSH_OFFLINE_BUILD === 'true';
 
+const viewportMeta = html.match(/<meta\b(?=[^>]*name=["']viewport["'])[^>]*>/i)?.[0];
+if (!viewportMeta) throw new Error('GAL RUSH viewport meta tag is missing.');
+if (!/viewport-fit=cover/i.test(viewportMeta)) {
+  const fittedViewport = viewportMeta.replace(/content=(["'])(.*?)\1/i, (_, quote, value) =>
+    'content=' + quote + value + ', viewport-fit=cover' + quote
+  );
+  if (fittedViewport === viewportMeta) throw new Error('GAL RUSH viewport content attribute is missing.');
+  html = html.replace(viewportMeta, fittedViewport);
+}
+
+
 const obsolete = [
   '<script src="./gal-rush-home-2.9.js" defer></script>',
   '<script src="./gal-rush-home-3.0.js" defer></script>',
@@ -56,7 +67,7 @@ if (offlineBuild) {
   html = html.replace(/<meta[^>]+http-equiv=["']?refresh[^>]*>/gi, '');
   const allowedOfflineScripts = new Set([
     'gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-art-patch.js',
-    'gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js'
+    'gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js','gal-rush-duel-layout.js'
   ]);
   html = html.replace(/<script\b[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi, (tag, src) => {
     const file = String(src).split('/').pop().split('?')[0];
@@ -74,7 +85,8 @@ const tags = offlineBuild ? [
   '<script src="./gal-rush-art-patch.js" defer></script>',
   '<script src="./gal-rush-ai-2.4.js" defer></script>',
   '<script>window.GALRUSH_OFFLINE_BUILD=true;</script>',
-  '<script src="./gal-rush-offline-menu-3.8.0.js" defer></script>'
+  '<script src="./gal-rush-offline-menu-3.8.0.js" defer></script>',
+  '<script src="./gal-rush-duel-layout.js" defer></script>'
 ] : [
   '<script src="./gal-rush-quoridor-core.js" defer></script>',
   '<script src="./gal-rush-2.js" defer></script>',
@@ -87,7 +99,8 @@ const tags = offlineBuild ? [
   '<script src="./gal-rush-social-3.3.0.js" defer></script>',
   '<script src="./gal-rush-overlays-3.4.0.js" defer></script>',
   '<script src="./gal-rush-ui-3.5.0.js" defer></script>',
-  '<script src="./gal-rush-global-3.6.0.js" defer></script>'
+  '<script src="./gal-rush-global-3.6.0.js" defer></script>',
+  '<script src="./gal-rush-duel-layout.js" defer></script>'
 ];
 
 const missing = tags.filter(tag => !html.includes(tag));
