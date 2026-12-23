@@ -48,7 +48,7 @@
     { id: 'first_match', title: 'Первый шаг', description: 'Заверши первую партию.', icon: 'Ⅰ' },
     { id: 'first_win', title: 'Первая победа', description: 'Победи компьютер.', icon: '★' },
     { id: 'expert_win', title: 'Эксперт', description: 'Победи ИИ на экспертной сложности.', icon: '◆' },
-    { id: 'five_wins', title: 'Серия побед', description: 'Одержи пять побед над ИИ.', icon: 'Ⅴ' },
+    { id: 'five_wins', title: 'Серия побед', description: 'Одержи пять побед подряд над ИИ.', icon: 'Ⅴ' },
     { id: 'ten_matches', title: 'Ветеран', description: 'Заверши десять партий.', icon: 'Ⅹ' }
   ];
   const save = () => {
@@ -59,7 +59,7 @@
       ['first_match', stats.matches >= 1],
       ['first_win', stats.aiWins >= 1],
       ['expert_win', stats.expertWins >= 1],
-      ['five_wins', stats.aiWins >= 5],
+      ['five_wins', stats.bestStreak >= 5],
       ['ten_matches', stats.matches >= 10]
     ];
     const unlocked = new Set(stats.unlocked);
