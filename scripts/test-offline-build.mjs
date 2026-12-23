@@ -69,7 +69,7 @@ test('AI engine uses one bounded action generation and never simulates recursive
   assert.match(ai,/candidates: 1/);
 });
 
-test('Android RuStore package has the 3.8.4 release identity, offline permissions and no production ad app id', () => {
+test('Android RuStore package has the 3.9.0 release identity, offline permissions and no production ad app id', () => {
   const debug=read('.github/workflows/android-offline-test.yml');
   const release=read('.github/workflows/android-release.yml');
   for(const source of [debug,release]) {
@@ -93,7 +93,7 @@ test('Android RuStore package has the 3.8.4 release identity, offline permission
   assert.ok(android.includes('windowSplashScreenBackground'));
   assert.ok(android.includes('GAL_RUSH_BOOT_BACKGROUND'));
   const browserTest=read('scripts/test-offline-menu-browser.mjs');
-  assert.ok(browserTest.includes('Pressing PLAY after returning from a match did not reopen the mode menu.'));
+  assert.ok(browserTest.includes('Pressing PLAY after returning from a match did not reopen the mode menu.') && browserTest.includes('The offline progress screen did not render all achievements.'));
 
   assert.match(debug,/gal-rush-3\.8\.0-russia-offline-test-apk/);
   assert.match(release,/gal-rush-3\.9\.0-russia-offline-android-release/);
