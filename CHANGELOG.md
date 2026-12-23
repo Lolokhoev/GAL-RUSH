@@ -4,7 +4,7 @@
 
 ### Added
 - Added a fully offline player progress screen with completed-match statistics, AI win rate, best win streak, local duels and practice counts.
-- Added five local achievements: first match, first AI win, expert victory, five AI wins and ten completed matches.
+- Added five local achievements: first match, first AI win, expert victory, five consecutive AI wins and ten completed matches.
 - Added progress entry points to the main landing screen and mode-selection screen.
 - Finished match results are recorded locally on the device; no account, analytics, network request or advertising SDK is used by this feature.
 
