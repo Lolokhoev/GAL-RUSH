@@ -46,6 +46,12 @@
     '#grV2 #grOfflineHome .gr38-modecopy strong{display:block;font-size:16px;line-height:1.2;font-weight:950}',
     '#grV2 #grOfflineHome .gr38-modecopy small{display:block;margin-top:5px;color:#7c8da5;font-size:12px;line-height:1.35}',
     '#grV2 #grOfflineHome .gr38-mode.primary .gr38-modecopy small{color:#e5efff}',
+    '#grV2 #grOfflineHome .gr38-progress{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:11px 14px;border:1px solid #dfe7f2;border-radius:17px;background:#ffffff;color:#1d334f;text-align:left;box-shadow:0 6px 16px #204a800c}',
+    '#grV2 #grOfflineHome .gr38-progress-icon{display:grid;place-items:center;width:39px;height:39px;flex:none;border-radius:12px;background:#eaf2ff;color:#286bdd;font-size:20px;font-weight:1000}',
+    '#grV2 #grOfflineHome .gr38-progress-copy{flex:1;min-width:0}',
+    '#grV2 #grOfflineHome .gr38-progress-copy strong{display:block;font-size:13px;font-weight:950}',
+    '#grV2 #grOfflineHome .gr38-progress-copy small{display:block;margin-top:3px;color:#8291a6;font-size:10px;line-height:1.35}',
+    '#grV2 #grOfflineHome .gr38-progress-arrow{color:#8da0b7;font-size:22px}',
     '#grV2 #grOfflineHome .gr38-arrow{font-size:25px;font-weight:500;opacity:.65}',
     '#grV2 #grOfflineHome .gr38-note{margin-top:auto;padding-top:10px;color:#8796aa;font-size:11px;line-height:1.5;text-align:center}',
     '#grV2 #grOfflineHome .gr38-status{min-height:17px;color:#b44747;font-size:12px;line-height:1.4;text-align:center}',
@@ -97,7 +103,7 @@
       '<button type="button" class="gr38-mode primary" data-mode="ai"><span class="gr38-icon" aria-hidden="true">♟</span><span class="gr38-modecopy"><strong>Против компьютера</strong><small>Выбери сложность и сыграй против ИИ</small></span><span class="gr38-arrow" aria-hidden="true">›</span></button>',
       '<button type="button" class="gr38-mode" data-mode="local"><span class="gr38-icon" aria-hidden="true">♙</span><span class="gr38-modecopy"><strong>Два игрока</strong><small>По очереди на одном устройстве</small></span><span class="gr38-arrow" aria-hidden="true">›</span></button>',
       '<button type="button" class="gr38-mode" data-mode="practice"><span class="gr38-icon" aria-hidden="true">∞</span><span class="gr38-modecopy"><strong>Тренировка</strong><small>Практика без ограничения барьеров</small></span><span class="gr38-arrow" aria-hidden="true">›</span></button>',
-      '</div></section><div class="gr38-status" role="status" aria-live="polite"></div><p class="gr38-note">Работает без регистрации и подключения к интернету.</p>'
+      '</div></section><button type="button" class="gr38-progress" data-offline-progress><span class="gr38-progress-icon" aria-hidden="true">★</span><span class="gr38-progress-copy"><strong>Мой прогресс</strong><small>Статистика и достижения</small></span><span class="gr38-progress-arrow" aria-hidden="true">›</span></button><div class="gr38-status" role="status" aria-live="polite"></div><p class="gr38-note">Работает без регистрации и подключения к интернету.</p>'
     ].join('');
   }
 
@@ -176,7 +182,7 @@
     landing = document.createElement('main');
     landing.id = 'grOfflineLanding';
     landing.setAttribute('aria-label','GAL RUSH — главное меню');
-    landing.innerHTML = '<img class="gr-start-icon" src="./icons/icon.svg" alt="GAL RUSH"><div class="gr-start-title">GAL RUSH</div><div class="gr-start-sub">TACTICAL STRATEGY</div><p class="gr-start-desc">Продумывай ходы, ставь препятствия и опереди соперника. Твоя стратегия — твоя победа.</p><button class="gr-start-play" type="button" data-offline-play>ИГРАТЬ</button><button class="gr-start-secondary" type="button" data-offline-rules>КАК ИГРАТЬ</button><div class="gr-start-foot">ОФЛАЙН · БЕЗ РЕГИСТРАЦИИ</div>';
+    landing.innerHTML = '<img class="gr-start-icon" src="./icons/icon.svg" alt="GAL RUSH"><div class="gr-start-title">GAL RUSH</div><div class="gr-start-sub">TACTICAL STRATEGY</div><p class="gr-start-desc">Продумывай ходы, ставь препятствия и опереди соперника. Твоя стратегия — твоя победа.</p><button class="gr-start-play" type="button" data-offline-play>ИГРАТЬ</button><button class="gr-start-secondary" type="button" data-offline-rules>КАК ИГРАТЬ</button><button class="gr-start-secondary" type="button" data-offline-progress>МОЙ ПРОГРЕСС</button><div class="gr-start-foot">ОФЛАЙН · БЕЗ РЕГИСТРАЦИИ</div>';
     document.body.appendChild(landing);
     splash = document.createElement('div');
     splash.id = 'grOfflineSplash';
@@ -184,6 +190,10 @@
     document.body.appendChild(splash);
     setTimeout(() => { splash?.classList.add('hide'); setTimeout(() => splash?.remove(), 650); }, 1750);
     landing.addEventListener('click', event => {
+      if (event.target.closest('[data-offline-progress]')) {
+        window.GALRUSH_OFFLINE_PROGRESS?.open?.();
+        return;
+      }
       if (event.target.closest('[data-offline-play]')) {
         landingOpen = false;
         syncHome();
@@ -200,6 +210,10 @@
     home.style.display = 'none';
     home.setAttribute('aria-hidden','true');
     home.addEventListener('click', event => {
+      if (event.target.closest('[data-offline-progress]')) {
+        window.GALRUSH_OFFLINE_PROGRESS?.open?.();
+        return;
+      }
       const level = event.target.closest('[data-level]');
       if (level && !busy) {
         selectedDifficulty = level.dataset.level;
@@ -263,16 +277,23 @@
       }
     }, true);
     syncHome();
+    const refreshProgressSummary = () => {
+      const summary = window.GALRUSH_OFFLINE_PROGRESS?.getSummary?.();
+      const copy = home?.querySelector('[data-offline-progress] .gr38-progress-copy small');
+      if (summary && copy) copy.textContent = summary.matches + ' партий · ' + summary.unlockedAchievements + ' достижений';
+    };
+    window.addEventListener('galrush:progress-updated', refreshProgressSummary);
+    refreshProgressSummary();
     window.GALRUSH_OFFLINE_MENU = Object.freeze({
-      version: '3.8.4',
+      version: '3.9.0',
       start,
       getDifficulty: () => selectedDifficulty,
       getModes: () => ['ai', 'local', 'practice']
     });
     window.GALRUSH_RELEASE = Object.assign({}, window.GALRUSH_RELEASE || {}, {
-      version: '3.8.4',
+      version: '3.9.0',
       edition: 'russia-offline',
-      features: ['ai-match', 'local-two-player', 'free-practice', 'four-ai-difficulties']
+      features: ['ai-match', 'local-two-player', 'free-practice', 'four-ai-difficulties', 'local-progress', 'achievements']
     });
     return true;
   }
