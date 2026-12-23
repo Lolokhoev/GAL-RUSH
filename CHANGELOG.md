@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.9.0] - 2026-12-23
+
+### Added
+- Added a fully offline player progress screen with completed-match statistics, AI win rate, best win streak, local duels and practice counts.
+- Added five local achievements: first match, first AI win, expert victory, five AI wins and ten completed matches.
+- Added progress entry points to the main landing screen and mode-selection screen.
+- Finished match results are recorded locally on the device; no account, analytics, network request or advertising SDK is used by this feature.
+
+### Compatibility
+- Preserved the existing AI, same-device local duel, free-practice modes and the 3.8.4 return-to-menu WebView reset.
+- Android Russia offline release identity: versionName 3.9.0, versionCode 390.
+
 ## [3.8.4] - 2026-12-23
 
 ### Fixed
