@@ -2,7 +2,7 @@
 
 ## 3.9.0 — Offline progress and achievements
 - Added a local progress screen with completed matches, AI wins, win rate, best streak, local duels and practice sessions.
-- Added five achievements with unlock conditions based on completed matches and AI victories.
+- Added five achievements with unlock conditions based on completed matches, AI victories and a five-win streak.
 - Progress is stored on the device only; no account, internet connection or analytics service is required.
 - Added access to progress from the launch screen and the game-mode menu.
 - Android Russia offline release identity: versionName 3.9.0, versionCode 390.
