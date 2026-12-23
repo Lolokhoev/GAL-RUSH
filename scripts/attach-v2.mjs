@@ -79,15 +79,15 @@ if (offlineBuild) {
   html = html.replace(/<meta[^>]+http-equiv=["']?refresh[^>]*>/gi, '');
   const allowedOfflineScripts = new Set([
     'gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-art-patch.js',
-    'gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js','gal-rush-duel-layout.js'
+    'gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js','gal-rush-offline-progress-3.9.0.js','gal-rush-duel-layout.js'
   ]);
   html = html.replace(/<script\b[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi, (tag, src) => {
     const file = String(src).split('/').pop().split('?')[0];
     return allowedOfflineScripts.has(file) ? tag : '';
   });
   // Keep the entire main game-runtime inline script intact.
-  html = html.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH 3.8.4</title>');
-  html = html.replace(/<span id="buildText">[^<]*<\/span>/, '<span id="buildText">3.8.4</span>');
+  html = html.replace(/<title>[^<]*<\/title>/i, '<title>GAL RUSH 3.9.0</title>');
+  html = html.replace(/<span id="buildText">[^<]*<\/span>/, '<span id="buildText">3.9.0</span>');
 
 }
 
@@ -97,6 +97,7 @@ const tags = offlineBuild ? [
   '<script src="./gal-rush-art-patch.js" defer></script>',
   '<script src="./gal-rush-ai-2.4.js" defer></script>',
   '<script>window.GALRUSH_OFFLINE_BUILD=true;</script>',
+  '<script src="./gal-rush-offline-progress-3.9.0.js" defer></script>',
   '<script src="./gal-rush-offline-menu-3.8.0.js" defer></script>',
   '<script src="./gal-rush-duel-layout.js" defer></script>'
 ] : [
@@ -130,6 +131,7 @@ if (offlineBuild) {
     if (html.includes(forbidden)) throw new Error('Offline RuStore HTML still includes an unwanted feature: ' + forbidden);
   }
   if (!html.includes('gal-rush-offline-menu-3.8.0.js')) throw new Error('Minimal offline menu is missing.');
+  if (!html.includes('gal-rush-offline-progress-3.9.0.js')) throw new Error('Offline progress and achievements are missing.');
 }
 writeFileSync(htmlPath, html, 'utf8');
-console.log('Attached GAL RUSH ' + (offlineBuild ? 'animated Russia offline 3.8.4' : 'full web') + ' runtime.');
+console.log('Attached GAL RUSH ' + (offlineBuild ? 'Russia offline 3.9.0' : 'full web') + ' runtime.');
