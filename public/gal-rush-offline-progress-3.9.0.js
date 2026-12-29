@@ -44,7 +44,7 @@
       }
       base.unlocked = Array.isArray(raw.unlocked) ? raw.unlocked.filter(id => typeof id === 'string').slice(0, 20) : [];
       base.dailyLastCompletedDate = typeof raw.dailyLastCompletedDate === 'string' ? raw.dailyLastCompletedDate : null;
-      base.dailyCompletedDates = Array.isArray(raw.dailyCompletedDates) ? raw.dailyCompletedDates.filter(value => typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)).slice(-90) : [];
+      base.dailyCompletedDates = Array.isArray(raw.dailyCompletedDates) ? raw.dailyCompletedDates.filter(value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)).slice(-90) : [];
       base.updatedAt = typeof raw.updatedAt === 'string' ? raw.updatedAt : null;
       return base;
     } catch {
