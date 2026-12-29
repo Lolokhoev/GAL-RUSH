@@ -52,7 +52,23 @@ jobs:
         run: npx cap sync android
       - name: Build debug APK for device testing
         working-directory: android
-        run: ./gradlew assembleDebug
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            log_file="$(mktemp)"
+            if ./gradlew --no-daemon --max-workers=2 assembleDebug 2>&1 | tee "$log_file"; then
+              rm -f "$log_file"
+              exit 0
+            fi
+            status=${PIPESTATUS[0]}
+            if ! grep -q '429' "$log_file" || [ "$attempt" -eq 3 ]; then
+              rm -f "$log_file"
+              exit "$status"
+            fi
+            echo "Maven Central returned HTTP 429; retrying in 20 seconds ($attempt/3)."
+            rm -f "$log_file"
+            sleep 20
+          done
       - name: Verify merged APK manifest is fully offline
         run: node scripts/check-android-offline-manifest.mjs
       - uses: actions/upload-artifact@v4
