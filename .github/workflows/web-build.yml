@@ -26,6 +26,8 @@ permissions:
 jobs:
   build-web:
     runs-on: ubuntu-latest
+    env:
+      GALRUSH_OFFLINE_BUILD: 'true'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -42,14 +44,10 @@ jobs:
       - name: Set up headless Chrome
         uses: browser-actions/setup-chrome@v1
         id: setup-chrome
-      - name: Test GAL RUSH 3.9 web game, settings and board in Chrome
-        run: npm run test:web-experience
+      - name: Test unified offline game in Chrome (same runtime as Android APK)
+        run: npm run test:offline-browser
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
-      - name: Prepare GameMonetize package without PWA service worker
-        run: npm run prepare:gamemonetize
-      - name: Verify GameMonetize package
-        run: npm run test:gamemonetize
       - name: Deploy pull request preview to Cloudflare Pages
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
