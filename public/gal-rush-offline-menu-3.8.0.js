@@ -284,7 +284,7 @@
     const refreshProgressSummary = () => {
       const summary = window.GALRUSH_OFFLINE_PROGRESS?.getSummary?.();
       const copy = home?.querySelector('[data-offline-progress] .gr38-progress-copy small');
-      if (summary && copy) copy.textContent = summary.matches + ' партий · ' + summary.unlockedAchievements + ' достижений';
+      if (summary && copy) copy.textContent = (summary.rank?.title || 'Новичок') + ' · ' + summary.xp + ' XP · ' + summary.unlockedAchievements + ' достижений';
     };
     window.addEventListener('galrush:progress-updated', refreshProgressSummary);
     refreshProgressSummary();
