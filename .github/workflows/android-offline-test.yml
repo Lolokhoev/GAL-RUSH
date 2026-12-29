@@ -14,8 +14,8 @@ jobs:
       GALRUSH_OFFLINE_BUILD: 'true'
       ANDROID_RELEASE_BUILD: 'true'
       ANDROID_OFFLINE_BUILD: 'true'
-      ANDROID_VERSION_NAME: '3.8.0'
-      ANDROID_VERSION_CODE: '380'
+      ANDROID_VERSION_NAME: '3.9.0'
+      ANDROID_VERSION_CODE: '390'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -52,12 +52,28 @@ jobs:
         run: npx cap sync android
       - name: Build debug APK for device testing
         working-directory: android
-        run: ./gradlew assembleDebug
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            log_file="$(mktemp)"
+            if ./gradlew --no-daemon --max-workers=2 assembleDebug 2>&1 | tee "$log_file"; then
+              rm -f "$log_file"
+              exit 0
+            fi
+            status=${PIPESTATUS[0]}
+            if ! grep -q '429' "$log_file" || [ "$attempt" -eq 3 ]; then
+              rm -f "$log_file"
+              exit "$status"
+            fi
+            echo "Maven Central returned HTTP 429; retrying in 20 seconds ($attempt/3)."
+            rm -f "$log_file"
+            sleep 20
+          done
       - name: Verify merged APK manifest is fully offline
         run: node scripts/check-android-offline-manifest.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: gal-rush-3.8.0-russia-offline-test-apk
+          name: gal-rush-3.9.0-russia-offline-test-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30

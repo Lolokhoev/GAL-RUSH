@@ -14,6 +14,7 @@ test('RuStore build attaches only the game engine, bounded AI and one simple off
   }
   assert.ok(attach.includes('const allowedOfflineScripts = new Set(['));
   assert.ok(attach.includes('gal-rush-offline-progress-3.9.0.js'),'offline build must attach local progress and achievements');
+  assert.ok(attach.includes('gal-rush-daily-challenge-4.0.0.js'),'offline build must attach daily challenges');
   assert.ok(attach.includes('gal-rush-duel-layout.js'),'offline build must attach safe-area-aware match layout');
   assert.ok(attach.includes('viewport-fit=cover'),'web and Android builds must opt into full safe-area viewport');
   assert.ok(attach.includes('gal-rush-offline-boot-guard'),'offline build must hide the uninitialized game screen before first paint');
@@ -30,7 +31,7 @@ test('RuStore build attaches only the game engine, bounded AI and one simple off
   assert.ok(layout.includes('var(--safe-area-inset-bottom,0px)'),'Android SystemBars bottom inset fallback is missing');
   assert.ok(attach.includes('allowedOfflineScripts.has(file) ? tag :'));
   const offline = attach.slice(attach.indexOf('const tags = offlineBuild ? ['),attach.indexOf('] : ['));
-  for(const name of ['gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-art-patch.js','gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js','gal-rush-offline-progress-3.9.0.js']) assert.ok(offline.includes(name));
+  for(const name of ['gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-art-patch.js','gal-rush-ai-2.4.js','gal-rush-offline-progress-3.9.0.js','gal-rush-daily-challenge-4.0.0.js','gal-rush-offline-menu-3.8.0.js']) assert.ok(offline.includes(name));
   for(const name of ['social','competitive','season-pass','global-3.6.0','supabase','expansion','ads.js']) assert.ok(!offline.includes(name));
 });
 
@@ -58,15 +59,28 @@ test('Russia offline UI exposes only AI, local two-player and practice modes wit
   assert.match(ui,/#grV2 #g2-modal\{position:fixed!important;z-index:2147483647!important/);
 });
 
-test('AI engine uses one bounded action generation and never simulates recursive replies', () => {
+test('AI engine uses bounded tactical lookahead with mobile-safe limits', () => {
   const ai=read('public/gal-rush-ai-2.4.js');
   assert.match(ai,/generateActions\('cpu'\)/);
-  assert.ok(!ai.includes('simulateAction('));
-  assert.ok(!ai.includes('evaluatePosition('));
-  assert.match(ai,/candidates: 4/);
-  assert.match(ai,/candidates: 3/);
-  assert.match(ai,/candidates: 2/);
-  assert.match(ai,/candidates: 1/);
+  assert.match(ai,/simulateAction\('cpu',\s*candidate\.action/);
+  assert.match(ai,/lookahead: 0/);
+  assert.match(ai,/lookahead: 1/);
+  assert.match(ai,/lookahead: 2/);
+  assert.match(ai,/lookahead: 3/);
+  assert.match(ai,/replies: 4/);
+  assert.ok(!ai.includes('simulateAction(\'you\''),'AI must not recursively simulate the opponent reply.');
+});
+
+test('offline game runtime actually routes CPU decisions through the new AI module', () => {
+  const attach = read('scripts/attach-v2.mjs');
+  const runtime = read('scripts/restore-index.mjs');
+  const ai = read('public/gal-rush-ai-2.4.js');
+
+  assert.ok(attach.includes("'gal-rush-ai-2.4.js'"), 'offline script allowlist must retain the AI module');
+  assert.ok(attach.includes("'<script src=\"./gal-rush-ai-2.4.js\" defer></script>'"), 'offline startup must load the AI module');
+  assert.ok(runtime.includes('window.GALRUSH_AI_SEARCH?.choose?.({difficulty:roundDifficulty||\'normal\',generateActions,simulateAction,evaluatePosition})'), 'CPU turn must delegate to the new AI search module');
+  assert.ok(ai.includes('host.GALRUSH_AI_SEARCH = Object.freeze({'), 'AI search module must expose the expected runtime API');
+  assert.ok(runtime.includes('return searched;'), 'game runtime must use the selected AI action when available');
 });
 
 test('Android RuStore package has the 3.9.0 release identity, offline permissions and no production ad app id', () => {
@@ -77,8 +91,9 @@ test('Android RuStore package has the 3.9.0 release identity, offline permission
     assert.match(source,/ANDROID_OFFLINE_BUILD:\s*'true'/);
     assert.ok(source.includes('check-android-offline-manifest.mjs'));
   }
-  assert.match(debug,/ANDROID_VERSION_NAME:\s*'3\.8\.0'/);
-  assert.match(debug,/ANDROID_VERSION_CODE:\s*'380'/);
+  assert.match(debug,/ANDROID_VERSION_NAME:\s*'3\.9\.0'/);
+  assert.match(debug,/ANDROID_VERSION_CODE:\s*'390'/);
+  assert.match(debug,/gal-rush-3\.9\.0-russia-offline-test-apk/);
   assert.match(release,/ANDROID_VERSION_NAME:\s*'3\.9\.0'/);
   assert.match(release,/ANDROID_VERSION_CODE:\s*'390'/);
   const iconScript=read('scripts/apply-android-icon.py');
@@ -95,7 +110,7 @@ test('Android RuStore package has the 3.9.0 release identity, offline permission
   const browserTest=read('scripts/test-offline-menu-browser.mjs');
   assert.ok(browserTest.includes('Pressing PLAY after returning from a match did not reopen the mode menu.') && browserTest.includes('The offline progress screen did not render all achievements.'));
 
-  assert.match(debug,/gal-rush-3\.8\.0-russia-offline-test-apk/);
+  assert.match(debug,/gal-rush-3\.9\.0-russia-offline-test-apk/);
   assert.match(release,/gal-rush-3\.9\.0-russia-offline-android-release/);
 });
 
@@ -108,12 +123,33 @@ test('offline progress stores finished match statistics and achievements locally
   }
   assert.ok(!progress.includes('fetch(') && !progress.includes('XMLHttpRequest') && !progress.includes('WebSocket'),'offline progress must not use network APIs');
   assert.ok(menu.includes('data-offline-progress'),'offline menus must expose the progress screen');
-  assert.ok(runtime.includes('window.GALRUSH_OFFLINE_PROGRESS?.recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty,endless:infiniteWallsMode})'),'finished matches must be recorded by the game runtime');
+  assert.ok(menu.includes('startDailyChallenge: (level, id) =>'),'offline menu must launch a daily challenge at its required difficulty');
+  const daily=read('public/gal-rush-daily-challenge-4.0.0.js');
+  for(const token of ['getToday','activate:id','getActiveId','data-gr-daily-open','ПРИНЯТЬ ВЫЗОВ','150','startDailyChallenge']) assert.ok(daily.includes(token),'daily challenge module is missing '+token);
+  assert.ok(progress.includes('rankForXP') && progress.includes('dailyBestStreak') && progress.includes('xp_1000'),'offline progress must include XP ranks and daily streaks');
+  assert.ok(runtime.includes('window.GALRUSH_OFFLINE_PROGRESS?.recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty,endless:infiniteWallsMode,challengeId:window.GALRUSH_DAILY_CHALLENGE?.getActiveId?.()||null})'),'finished matches must be recorded by the game runtime with daily challenge context');
 });
 
 test('offline privacy policy accurately describes local-only data and no ads or payments', () => {
   const policy=read('public/privacy-policy-russia-offline.html');
   for(const token of ['GAL RUSH Russia Offline','не содержит регистрации','не запрашивает доступ к интернету','нет рекламы и платных покупок','сохраняться во внутреннем хранилище']) {
     assert.ok(policy.includes(token),'offline privacy statement missing: '+token);
+  }
+});
+
+
+test('browser preview and Android APK use the exact same offline game runtime', () => {
+  const web = read('.github/workflows/web-build.yml');
+  const android = read('.github/workflows/android-offline-test.yml');
+  assert.match(web, /GALRUSH_OFFLINE_BUILD:\s*'true'/, 'browser preview must enable the same offline build mode as Android');
+  assert.match(android, /GALRUSH_OFFLINE_BUILD:\s*'true'/, 'Android must enable the offline build mode');
+  assert.ok(web.includes('npm run test:offline-browser'), 'browser preview must run the same offline browser E2E suite');
+  assert.ok(android.includes('node scripts/test-offline-menu-browser.mjs'), 'Android build must run the offline browser E2E suite');
+  assert.ok(!web.includes('npm run test:web-experience'), 'the separate web-only game implementation must not be used in the preview');
+  assert.ok(!web.includes('prepare:gamemonetize'), 'the parity preview must not switch to a different ad-enabled package');
+  const attach = read('scripts/attach-v2.mjs');
+  const offlineScripts = attach.slice(attach.indexOf('const tags = offlineBuild ? ['), attach.indexOf('] : ['));
+  for (const script of ['gal-rush-offline-menu-3.8.0.js','gal-rush-offline-progress-3.9.0.js','gal-rush-daily-challenge-4.0.0.js','gal-rush-duel-layout.js']) {
+    assert.ok(offlineScripts.includes(script), 'shared browser and Android runtime is missing ' + script);
   }
 });
