@@ -79,6 +79,7 @@ test('Android RuStore package has the 3.9.0 release identity, offline permission
   }
   assert.match(debug,/ANDROID_VERSION_NAME:\s*'3\.9\.0'/);
   assert.match(debug,/ANDROID_VERSION_CODE:\s*'390'/);
+  assert.match(debug,/gal-rush-3\.9\.0-russia-offline-test-apk/);
   assert.match(release,/ANDROID_VERSION_NAME:\s*'3\.9\.0'/);
   assert.match(release,/ANDROID_VERSION_CODE:\s*'390'/);
   const iconScript=read('scripts/apply-android-icon.py');
