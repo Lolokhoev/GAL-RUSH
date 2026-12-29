@@ -37,7 +37,9 @@ jobs:
         run: npm run restore
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Validate source
+      - name: Validate full source before creating the offline parity build
+        env:
+          GALRUSH_OFFLINE_BUILD: ''
         run: npm run validate
       - name: Build website
         run: npm run build
