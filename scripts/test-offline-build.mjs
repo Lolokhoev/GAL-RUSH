@@ -14,6 +14,7 @@ test('RuStore build attaches only the game engine, bounded AI and one simple off
   }
   assert.ok(attach.includes('const allowedOfflineScripts = new Set(['));
   assert.ok(attach.includes('gal-rush-offline-progress-3.9.0.js'),'offline build must attach local progress and achievements');
+  assert.ok(attach.includes('gal-rush-daily-challenge-4.0.0.js'),'offline build must attach daily challenges');
   assert.ok(attach.includes('gal-rush-duel-layout.js'),'offline build must attach safe-area-aware match layout');
   assert.ok(attach.includes('viewport-fit=cover'),'web and Android builds must opt into full safe-area viewport');
   assert.ok(attach.includes('gal-rush-offline-boot-guard'),'offline build must hide the uninitialized game screen before first paint');
@@ -122,7 +123,11 @@ test('offline progress stores finished match statistics and achievements locally
   }
   assert.ok(!progress.includes('fetch(') && !progress.includes('XMLHttpRequest') && !progress.includes('WebSocket'),'offline progress must not use network APIs');
   assert.ok(menu.includes('data-offline-progress'),'offline menus must expose the progress screen');
-  assert.ok(runtime.includes('window.GALRUSH_OFFLINE_PROGRESS?.recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty,endless:infiniteWallsMode})'),'finished matches must be recorded by the game runtime');
+  assert.ok(menu.includes('startDailyChallenge: (level, id) =>'),'offline menu must launch a daily challenge at its required difficulty');
+  const daily=read('public/gal-rush-daily-challenge-4.0.0.js');
+  for(const token of ['getToday','activate:id','getActiveId','data-gr-daily-open','ПРИНЯТЬ ВЫЗОВ','150','startDailyChallenge']) assert.ok(daily.includes(token),'daily challenge module is missing '+token);
+  assert.ok(progress.includes('rankForXP') && progress.includes('dailyBestStreak') && progress.includes('xp_1000'),'offline progress must include XP ranks and daily streaks');
+  assert.ok(runtime.includes('window.GALRUSH_OFFLINE_PROGRESS?.recordResult?.({winner:who,mode:gameMode,difficulty:roundDifficulty,endless:infiniteWallsMode,challengeId:window.GALRUSH_DAILY_CHALLENGE?.getActiveId?.()||null})'),'finished matches must be recorded by the game runtime with daily challenge context');
 });
 
 test('offline privacy policy accurately describes local-only data and no ads or payments', () => {
