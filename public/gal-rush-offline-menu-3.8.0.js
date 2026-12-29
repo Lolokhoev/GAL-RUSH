@@ -4,6 +4,7 @@
 
   const difficultyNames = {easy:'Лёгкая',normal:'Средняя',hard:'Сложная',expert:'Эксперт'};
   let root = null, screen = null, home = null, landing = null, splash = null, landingOpen = true, selectedDifficulty = 'normal', busy = false, rootObserver = null;
+  let dailyLaunchPending = false;
 
   const style = document.createElement('style');
   style.id = 'galrush-offline-menu-380-style';
@@ -123,6 +124,9 @@
   }
   function start(mode) {
     if (busy) return false;
+    const isDailyLaunch = dailyLaunchPending;
+    dailyLaunchPending = false;
+    if (!isDailyLaunch) window.GALRUSH_DAILY_CHALLENGE?.clearActive?.();
     const v2 = window.GALRUSH_V2_API;
     const modal = root?.querySelector('#g2-modal');
     if (!v2 || typeof v2.getState !== 'function' || !modal) {
@@ -287,13 +291,24 @@
     window.GALRUSH_OFFLINE_MENU = Object.freeze({
       version: '3.9.0',
       start,
+      startDailyChallenge: (level, id) => {
+        if (!window.GALRUSH_DAILY_CHALLENGE?.activate?.(id)) return false;
+        selectedDifficulty = Object.prototype.hasOwnProperty.call(difficultyNames, level) ? level : 'normal';
+        updateDifficulty();
+        dailyLaunchPending = true;
+        const started = start('ai');
+        dailyLaunchPending = false;
+        if (!started) window.GALRUSH_DAILY_CHALLENGE?.clearActive?.();
+        return started;
+      },
+      setDifficulty: level => { if (!Object.prototype.hasOwnProperty.call(difficultyNames, level) || busy) return false; selectedDifficulty = level; updateDifficulty(); return true; },
       getDifficulty: () => selectedDifficulty,
       getModes: () => ['ai', 'local', 'practice']
     });
     window.GALRUSH_RELEASE = Object.assign({}, window.GALRUSH_RELEASE || {}, {
       version: '3.9.0',
       edition: 'russia-offline',
-      features: ['ai-match', 'local-two-player', 'free-practice', 'four-ai-difficulties', 'local-progress', 'achievements']
+      features: ['ai-match', 'local-two-player', 'free-practice', 'four-ai-difficulties', 'local-progress', 'achievements', 'daily-challenges', 'xp-ranks']
     });
     return true;
   }
