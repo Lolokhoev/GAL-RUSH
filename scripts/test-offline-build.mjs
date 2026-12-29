@@ -136,3 +136,20 @@ test('offline privacy policy accurately describes local-only data and no ads or 
     assert.ok(policy.includes(token),'offline privacy statement missing: '+token);
   }
 });
+
+
+test('browser preview and Android APK use the exact same offline game runtime', () => {
+  const web = read('.github/workflows/web-build.yml');
+  const android = read('.github/workflows/android-offline-test.yml');
+  assert.match(web, /GALRUSH_OFFLINE_BUILD:\s*'true'/, 'browser preview must enable the same offline build mode as Android');
+  assert.match(android, /GALRUSH_OFFLINE_BUILD:\s*'true'/, 'Android must enable the offline build mode');
+  assert.ok(web.includes('npm run test:offline-browser'), 'browser preview must run the same offline browser E2E suite');
+  assert.ok(android.includes('node scripts/test-offline-menu-browser.mjs'), 'Android build must run the offline browser E2E suite');
+  assert.ok(!web.includes('npm run test:web-experience'), 'the separate web-only game implementation must not be used in the preview');
+  assert.ok(!web.includes('prepare:gamemonetize'), 'the parity preview must not switch to a different ad-enabled package');
+  const attach = read('scripts/attach-v2.mjs');
+  const offlineScripts = attach.slice(attach.indexOf('const tags = offlineBuild ? ['), attach.indexOf('] : ['));
+  for (const script of ['gal-rush-offline-menu-3.8.0.js','gal-rush-offline-progress-3.9.0.js','gal-rush-daily-challenge-4.0.0.js','gal-rush-duel-layout.js']) {
+    assert.ok(offlineScripts.includes(script), 'shared browser and Android runtime is missing ' + script);
+  }
+});
