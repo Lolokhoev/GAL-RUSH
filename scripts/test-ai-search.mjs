@@ -96,6 +96,31 @@ test('null simulation result safely falls back to the immediate candidate score'
   assert.equal(selected.id, 'strong');
 });
 
+
+test('thrown simulation errors fall back to the immediate candidate score', () => {
+  const selected = Search.choose({
+    difficulty: 'hard',
+    generateActions(owner) {
+      return owner === 'cpu'
+        ? [{id:'best',score:90},{id:'other',score:70}]
+        : [{id:'reply',score:-20}];
+    },
+    simulateAction() {
+      throw new Error('simulation unavailable');
+    }
+  });
+  assert.equal(selected.id, 'best');
+});
+
+test('missing simulation support preserves normal legal-action selection', () => {
+  const selected = Search.choose({
+    difficulty: 'expert',
+    generateActions: owner => owner === 'cpu' ? makeActions() : [],
+    random: () => 0
+  });
+  assert.equal(selected.id, 'action-0');
+});
+
 test('search returns null when no legal action exists', () => {
   assert.equal(Search.choose({difficulty:'expert',generateActions:()=>[]}),null);
 });
