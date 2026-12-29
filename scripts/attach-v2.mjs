@@ -79,7 +79,7 @@ if (offlineBuild) {
   html = html.replace(/<meta[^>]+http-equiv=["']?refresh[^>]*>/gi, '');
   const allowedOfflineScripts = new Set([
     'gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-art-patch.js',
-    'gal-rush-ai-2.4.js','gal-rush-offline-progress-3.9.0.js','gal-rush-daily-challenge-4.0.0.js','gal-rush-offline-menu-3.8.0.js','gal-rush-offline-progress-3.9.0.js','gal-rush-duel-layout.js'
+    'gal-rush-ai-2.4.js','gal-rush-offline-progress-3.9.0.js','gal-rush-daily-challenge-4.0.0.js','gal-rush-offline-menu-3.8.0.js','gal-rush-duel-layout.js'
   ]);
   html = html.replace(/<script\b[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi, (tag, src) => {
     const file = String(src).split('/').pop().split('?')[0];
