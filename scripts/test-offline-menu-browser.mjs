@@ -24,7 +24,16 @@ const injected = `<script>\n(() => {\n  const errors = [];\n  let restartRequest
       }
       if (!progress.getAchievements().some(item => item.id === 'expert_win' && item.unlocked)) throw new Error('The expert victory achievement was not unlocked.');
       const progressPanel = progress.open();
-      if (!progressPanel || !progressPanel.querySelector('.grp-achievements') || progressPanel.querySelectorAll('.grp-achievement').length !== 5) throw new Error('The offline progress screen did not render all achievements.');
+      if (!progressPanel || !progressPanel.querySelector('.grp-achievements') || progressPanel.querySelectorAll('.grp-achievement').length !== 11) throw new Error('The offline progress screen did not render all achievements.');
+      const daily = window.GALRUSH_DAILY_CHALLENGE;
+      if (!daily || daily.version !== '4.0.0' || typeof daily.getToday !== 'function') throw new Error('Daily challenge module did not initialize.');
+      if (!document.querySelector('[data-gr-daily-open]')) throw new Error('Daily challenge card is missing from the launcher.');
+      const todayChallenge = daily.getToday();
+      const beforeDaily = progress.getSummary();
+      progress.recordResult({winner:'you',mode:'cpu',difficulty:todayChallenge.difficulty,endless:false,challengeId:todayChallenge.id});
+      const afterDaily = progress.getSummary();
+      if (afterDaily.dailyCompleted !== beforeDaily.dailyCompleted + 1 || afterDaily.xp <= beforeDaily.xp || !progress.getAchievements().some(item => item.id === 'daily_first' && item.unlocked)) throw new Error('Daily challenge completion did not grant XP and progress.');
+      if (typeof window.GALRUSH_OFFLINE_MENU.startDailyChallenge !== 'function') throw new Error('Daily challenge cannot start from the game menu.');
       progressPanel.querySelector('[data-progress-close]').click();
       if (document.getElementById('grOfflineProgressPanel')) throw new Error('The offline progress screen did not close.');
       landing.querySelector('[data-offline-play]').click();
