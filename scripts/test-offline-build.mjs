@@ -31,7 +31,7 @@ test('RuStore build attaches only the game engine, bounded AI and one simple off
   assert.ok(layout.includes('var(--safe-area-inset-bottom,0px)'),'Android SystemBars bottom inset fallback is missing');
   assert.ok(attach.includes('allowedOfflineScripts.has(file) ? tag :'));
   const offline = attach.slice(attach.indexOf('const tags = offlineBuild ? ['),attach.indexOf('] : ['));
-  for(const name of ['gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-art-patch.js','gal-rush-ai-2.4.js','gal-rush-offline-menu-3.8.0.js','gal-rush-offline-progress-3.9.0.js']) assert.ok(offline.includes(name));
+  for(const name of ['gal-rush-quoridor-core.js','gal-rush-2.js','gal-rush-art-patch.js','gal-rush-ai-2.4.js','gal-rush-offline-progress-3.9.0.js','gal-rush-daily-challenge-4.0.0.js','gal-rush-offline-menu-3.8.0.js']) assert.ok(offline.includes(name));
   for(const name of ['social','competitive','season-pass','global-3.6.0','supabase','expansion','ads.js']) assert.ok(!offline.includes(name));
 });
 
