@@ -15,7 +15,7 @@ const injected = `<script>\n(() => {\n  const errors = [];\n  let restartRequest
       const icon = landing.querySelector('img.gr-start-icon');
       if (!icon || !icon.getAttribute('src')?.includes('icons/icon.svg') || !icon.complete || !icon.naturalWidth) throw new Error('The new GAL RUSH icon is missing or failed to load in the main menu.');
       const progress = window.GALRUSH_OFFLINE_PROGRESS;
-      if (!progress || progress.version !== '3.9.0') throw new Error('Offline progress module did not initialize.');
+      if (!progress || progress.version !== '4.0.0') throw new Error('Offline progress module did not initialize.');
       const progressBefore = progress.getSummary();
       progress.recordResult({winner:'you', mode:'cpu', difficulty:'expert', endless:false});
       const progressAfter = progress.getSummary();
