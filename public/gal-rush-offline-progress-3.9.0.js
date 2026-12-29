@@ -110,6 +110,7 @@
     rank: rankForXP(stats.xp),
     dailyCompleted: stats.dailyCompleted,
     dailyCurrentStreak: stats.dailyCurrentStreak,
+    dailyCompletedDates: [...stats.dailyCompletedDates],
     dailyBestStreak: stats.dailyBestStreak,
     aiMatches: stats.aiMatches,
     aiWins: stats.aiWins,
