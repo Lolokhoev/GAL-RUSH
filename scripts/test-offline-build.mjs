@@ -58,15 +58,16 @@ test('Russia offline UI exposes only AI, local two-player and practice modes wit
   assert.match(ui,/#grV2 #g2-modal\{position:fixed!important;z-index:2147483647!important/);
 });
 
-test('AI engine uses one bounded action generation and never simulates recursive replies', () => {
+test('AI engine uses bounded tactical lookahead with mobile-safe limits', () => {
   const ai=read('public/gal-rush-ai-2.4.js');
   assert.match(ai,/generateActions\('cpu'\)/);
-  assert.ok(!ai.includes('simulateAction('));
-  assert.ok(!ai.includes('evaluatePosition('));
-  assert.match(ai,/candidates: 4/);
-  assert.match(ai,/candidates: 3/);
-  assert.match(ai,/candidates: 2/);
-  assert.match(ai,/candidates: 1/);
+  assert.match(ai,/simulateAction\('cpu',candidate\.action/);
+  assert.match(ai,/lookahead: 0/);
+  assert.match(ai,/lookahead: 1/);
+  assert.match(ai,/lookahead: 2/);
+  assert.match(ai,/lookahead: 3/);
+  assert.match(ai,/replies: 4/);
+  assert.ok(!ai.includes('simulateAction(\'you\''),'AI must not recursively simulate the opponent reply.');
 });
 
 test('Android RuStore package has the 3.9.0 release identity, offline permissions and no production ad app id', () => {
