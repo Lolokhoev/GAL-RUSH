@@ -56,7 +56,9 @@ function choose(options = {}) {
       } catch {
         worstReply = null;
       }
-      candidate.score = Number.isFinite(Number(worstReply))
+      const hasReplyScore = worstReply !== null && worstReply !== undefined &&
+        Number.isFinite(Number(worstReply));
+      candidate.score = hasReplyScore
         ? candidate.immediate * 0.35 + Number(worstReply) * 0.65
         : candidate.immediate;
     }
