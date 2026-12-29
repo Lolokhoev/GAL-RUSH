@@ -70,6 +70,18 @@ test('AI engine uses bounded tactical lookahead with mobile-safe limits', () => 
   assert.ok(!ai.includes('simulateAction(\'you\''),'AI must not recursively simulate the opponent reply.');
 });
 
+test('offline game runtime actually routes CPU decisions through the new AI module', () => {
+  const attach = read('scripts/attach-v2.mjs');
+  const runtime = read('scripts/restore-index.mjs');
+  const ai = read('public/gal-rush-ai-2.4.js');
+
+  assert.ok(attach.includes("'gal-rush-ai-2.4.js'"), 'offline script allowlist must retain the AI module');
+  assert.ok(attach.includes("'<script src=\"./gal-rush-ai-2.4.js\" defer></script>'"), 'offline startup must load the AI module');
+  assert.ok(runtime.includes('window.GALRUSH_AI_SEARCH?.choose?.({difficulty:roundDifficulty||\'normal\',generateActions,simulateAction,evaluatePosition})'), 'CPU turn must delegate to the new AI search module');
+  assert.ok(ai.includes('host.GALRUSH_AI_SEARCH = Object.freeze({'), 'AI search module must expose the expected runtime API');
+  assert.ok(runtime.includes('return searched;'), 'game runtime must use the selected AI action when available');
+});
+
 test('Android RuStore package has the 3.9.0 release identity, offline permissions and no production ad app id', () => {
   const debug=read('.github/workflows/android-offline-test.yml');
   const release=read('.github/workflows/android-release.yml');
