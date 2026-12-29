@@ -80,6 +80,22 @@ test('lookahead can reject an attractive move that allows a strong reply', () =>
   assert.equal(selected.id, 'safe');
 });
 
+
+test('null simulation result safely falls back to the immediate candidate score', () => {
+  const selected = Search.choose({
+    difficulty: 'hard',
+    generateActions(owner) {
+      return owner === 'cpu'
+        ? [{id:'strong',score:100},{id:'weaker',score:80}]
+        : [{id:'reply',score:0}];
+    },
+    simulateAction(owner, action, evaluate) {
+      return action.id === 'strong' ? null : evaluate();
+    }
+  });
+  assert.equal(selected.id, 'strong');
+});
+
 test('search returns null when no legal action exists', () => {
   assert.equal(Search.choose({difficulty:'expert',generateActions:()=>[]}),null);
 });
