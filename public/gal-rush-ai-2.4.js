@@ -67,7 +67,9 @@ function choose(options = {}) {
   pool.sort((a, b) => (Number.isFinite(b.score) ? b.score : b.immediate) -
     (Number.isFinite(a.score) ? a.score : a.immediate));
   if (profile.random && pool.length > 1) {
-    const index = Math.min(pool.length - 1, Math.max(0, Math.floor(random() * pool.length)));
+    const sample = Number(random());
+    const normalized = Number.isFinite(sample) ? Math.min(1, Math.max(0, sample)) : 0;
+    const index = Math.min(pool.length - 1, Math.floor(normalized * pool.length));
     return pool[index].action;
   }
   return pool[0]?.action || candidates[0];
