@@ -25,6 +25,7 @@ const injected = `<script>
   const waitForBoard = async (timeout=1800) => {
     const started = Date.now();
     while (Date.now() - started < timeout) {
+      window.dispatchEvent(new Event('resize'));
       const state = window.GALRUSH_WEB_EXPERIENCE?.getState?.();
       const board = state?.board;
       if (board && Number.isFinite(board.x) && Number.isFinite(board.y) && Number.isFinite(board.cell) && board.cell > 0) return state;
