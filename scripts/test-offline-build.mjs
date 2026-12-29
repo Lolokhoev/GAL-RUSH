@@ -96,7 +96,7 @@ test('Android RuStore package has the 3.9.0 release identity, offline permission
   const browserTest=read('scripts/test-offline-menu-browser.mjs');
   assert.ok(browserTest.includes('Pressing PLAY after returning from a match did not reopen the mode menu.') && browserTest.includes('The offline progress screen did not render all achievements.'));
 
-  assert.match(debug,/gal-rush-3\.8\.0-russia-offline-test-apk/);
+  assert.match(debug,/gal-rush-3\.9\.0-russia-offline-test-apk/);
   assert.match(release,/gal-rush-3\.9\.0-russia-offline-android-release/);
 });
 
