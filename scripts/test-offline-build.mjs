@@ -61,7 +61,7 @@ test('Russia offline UI exposes only AI, local two-player and practice modes wit
 test('AI engine uses bounded tactical lookahead with mobile-safe limits', () => {
   const ai=read('public/gal-rush-ai-2.4.js');
   assert.match(ai,/generateActions\('cpu'\)/);
-  assert.match(ai,/simulateAction\('cpu',candidate\.action/);
+  assert.match(ai,/simulateAction\('cpu',\s*candidate\.action/);
   assert.match(ai,/lookahead: 0/);
   assert.match(ai,/lookahead: 1/);
   assert.match(ai,/lookahead: 2/);
