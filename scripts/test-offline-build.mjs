@@ -77,8 +77,8 @@ test('Android RuStore package has the 3.9.0 release identity, offline permission
     assert.match(source,/ANDROID_OFFLINE_BUILD:\s*'true'/);
     assert.ok(source.includes('check-android-offline-manifest.mjs'));
   }
-  assert.match(debug,/ANDROID_VERSION_NAME:\s*'3\.8\.0'/);
-  assert.match(debug,/ANDROID_VERSION_CODE:\s*'380'/);
+  assert.match(debug,/ANDROID_VERSION_NAME:\s*'3\.9\.0'/);
+  assert.match(debug,/ANDROID_VERSION_CODE:\s*'390'/);
   assert.match(release,/ANDROID_VERSION_NAME:\s*'3\.9\.0'/);
   assert.match(release,/ANDROID_VERSION_CODE:\s*'390'/);
   const iconScript=read('scripts/apply-android-icon.py');
