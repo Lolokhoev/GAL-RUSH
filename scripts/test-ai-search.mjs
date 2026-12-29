@@ -121,6 +121,24 @@ test('missing simulation support preserves normal legal-action selection', () =>
   assert.equal(selected.id, 'action-0');
 });
 
+
+test('invalid random samples safely select a valid candidate', () => {
+  for (const random of [() => Number.NaN, () => -5, () => 5]) {
+    const selected = Search.choose({
+      difficulty: 'easy',
+      generateActions: () => makeActions(),
+      random
+    });
+    assert.ok(makeActions(4).some(action => action.id === selected.id));
+  }
+  const fallback = Search.choose({
+    difficulty: 'easy',
+    generateActions: () => makeActions(),
+    random: () => Number.NaN
+  });
+  assert.equal(fallback.id, 'action-0');
+});
+
 test('search returns null when no legal action exists', () => {
   assert.equal(Search.choose({difficulty:'expert',generateActions:()=>[]}),null);
 });
