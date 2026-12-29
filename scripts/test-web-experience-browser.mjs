@@ -22,6 +22,16 @@ const injected = `<script>
     document.documentElement.dataset.webExperienceState = JSON.stringify(state);
     document.documentElement.dataset.webExperience = state.passed ? 'passed' : 'failed';
   };
+  const waitForBoard = async (timeout=1800) => {
+    const started = Date.now();
+    while (Date.now() - started < timeout) {
+      const state = window.GALRUSH_WEB_EXPERIENCE?.getState?.();
+      const board = state?.board;
+      if (board && Number.isFinite(board.x) && Number.isFinite(board.y) && Number.isFinite(board.cell) && board.cell > 0) return state;
+      await wait(40);
+    }
+    throw new Error('Board geometry did not initialize in time: ' + JSON.stringify(window.GALRUSH_WEB_EXPERIENCE?.getState?.()));
+  };
   const startMode = async (mode, difficulty, obstacle) => {
     click('[data-open-wizard]');
     await wait(40);
@@ -34,7 +44,7 @@ const injected = `<script>
     click('[data-obstacle-choice="' + obstacle + '"]');
     click('[data-start-game]');
     await wait(120);
-    const state = window.GALRUSH_WEB_EXPERIENCE.getState();
+    const state = await waitForBoard();
     if (!state || state.status !== 'playing' || state.mode !== mode || state.difficulty !== difficulty || state.infinite !== (obstacle === 'infinite')) {
       throw new Error('Game setup mismatch: ' + JSON.stringify(state));
     }
