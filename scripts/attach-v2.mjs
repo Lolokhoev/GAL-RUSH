@@ -20,17 +20,17 @@ if (offlineBuild) {
 if (yandexBuild) {
   // Yandex Games requires its own platform SDK and does not permit third-party
   // ad SDKs in the uploaded game package.
-  html = html.replace(/<script\\b[^>]*src=["'][^"']*gal-rush-ads-config\\.js["'][^>]*>\\s*<\\/script>/gi, '');
-  html = html.replace(/<script\\b[^>]*src=["'][^"']*gal-rush-ads\\.js["'][^>]*>\\s*<\\/script>/gi, '');
-  html = html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, tag => {
-    const body = tag.replace(/^<script\\b[^>]*>/i, '').replace(/<\\/script>$/i, '');
+  html = html.replace(/<script\b[^>]*src=["'][^"']*gal-rush-ads-config\.js["'][^>]*>\s*<\/script>/gi, '');
+  html = html.replace(/<script\b[^>]*src=["'][^"']*gal-rush-ads\.js["'][^>]*>\s*<\/script>/gi, '');
+  html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, tag => {
+    const body = tag.replace(/^<script\b[^>]*>/i, '').replace(/<\/script>$/i, '');
     return body.includes('navigator.serviceWorker.register') ? '' : tag;
   });
-  html = html.replace(/<link\\b[^>]*rel=["']?manifest["']?[^>]*>/gi, '');
+  html = html.replace(/<link\b[^>]*rel=["']?manifest["']?[^>]*>/gi, '');
   const headEnd = html.toLowerCase().lastIndexOf('</head>');
   if (headEnd < 0) throw new Error('Yandex SDK insertion point is missing: </head> not found.');
   const sdkTag = '<script src="/sdk.js" defer></script>';
-  if (!html.includes(sdkTag)) html = html.slice(0, headEnd) + '\\n' + sdkTag + '\\n' + html.slice(headEnd);
+  if (!html.includes(sdkTag)) html = html.slice(0, headEnd) + '\n' + sdkTag + '\n' + html.slice(headEnd);
 }
 
 const viewportMeta = html.match(/<meta\b(?=[^>]*name=["']viewport["'])[^>]*>/i)?.[0];
