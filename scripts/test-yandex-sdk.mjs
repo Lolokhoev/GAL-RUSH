@@ -4,6 +4,8 @@ import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 
 const adapterSource = readFileSync(new URL('../public/gal-rush-yandex-sdk.js', import.meta.url), 'utf8');
+const webExperienceSource = readFileSync(new URL('../public/gal-rush-web-experience.js', import.meta.url), 'utf8');
+const competitiveSource = readFileSync(new URL('../public/gal-rush-competitive-3.2.0.js', import.meta.url), 'utf8');
 
 function createHarness() {
   let loadingReady = 0;
@@ -129,6 +131,7 @@ test('Yandex adapter uses signed server validation, platform ads and permanent p
   harness.fullscreenCallbacks.onOpen();
   harness.fullscreenCallbacks.onClose(true);
   assert.equal(await fullscreen, true);
+  assert.equal(window.GALRUSH_ADS.showAdBreak(), false, 'a second interstitial inside the 90-second cooldown must be suppressed');
 
   let rewardWasGrantedInCallback = false;
   const rewarded = window.GALRUSH_ADS.showRewardedAd({
@@ -155,6 +158,13 @@ test('Yandex adapter uses signed server validation, platform ads and permanent p
   assert.equal(verificationCall.options.headers.Authorization, 'Bearer test-user-jwt');
   assert.equal(verificationCall.options.headers.apikey, 'sb_publishable_test');
   assert.ok(harness.refreshCount >= 2, 'server entitlements should be refreshed after signed restore and purchase');
+});
+
+test('Yandex fullscreen ads are triggered only when the player starts a rematch', () => {
+  assert.match(webExperienceSource, /if\(window\.GALRUSH_PLATFORM\?\.isYandexGames&&ads\?\.enabled&&typeof ads\.showAdBreak==='function'\)/);
+  assert.match(webExperienceSource, /await ads\.showAdBreak\(\)/);
+  assert.match(competitiveSource, /window\.GALRUSH_PLATFORM\?\.isYandexGames[\s\S]{0,100}platformAdsReady/);
+  assert.match(adapterSource, /FULLSCREEN_MIN_INTERVAL_MS = 90_000/);
 });
 
 test('Yandex build has its own SDK entry and excludes third-party ad adapters from the archive', () => {
