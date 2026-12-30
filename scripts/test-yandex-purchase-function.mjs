@@ -17,6 +17,7 @@ const helperSource = functionSource
   .replace('async function verifyYandexSignature(signature: string, secret: string)', 'async function verifyYandexSignature(signature, secret)')
   .replace('function extractPurchases(data: unknown): Array<Record<string, unknown>>', 'function extractPurchases(data)')
   .replace(/\(item\): item is Record<string, unknown> =>/g, '(item) =>')
+  .replace(/\(value\): value is Record<string, unknown> =>/g, '(value) =>')
   .replace('const item = data as Record<string, unknown>;', 'const item = data;')
   .replace('function productDetails(item: Record<string, unknown>)', 'function productDetails(item)')
   .replace('item.product as Record<string, unknown>', 'item.product')
