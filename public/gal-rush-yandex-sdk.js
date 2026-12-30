@@ -91,7 +91,7 @@
     if (!config.url || !config.publishableKey) return { ok: false, reason: 'backend-unavailable' };
 
     try {
-      const response = await fetch(config.url.replace(/\\/+$/, '') + '/functions/v1/galrush-yandex-purchase', {
+      const response = await fetch(config.url.replace(/\/+$/, '') + '/functions/v1/galrush-yandex-purchase', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
