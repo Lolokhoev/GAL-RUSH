@@ -202,7 +202,7 @@ function openSettings(){settingsWasPaused=!el('[data-pause-modal]').hidden;resum
 function closeSettings(){el('[data-settings-modal]').hidden=true;if(settingsWasPaused)el('[data-pause-modal]').hidden=false;else if(resumeAfterSettings){paused=false;if(game&&game.turn===1)botTimer=setTimeout(botTurn,settings.animations?220:70)}settingsWasPaused=false;resumeAfterSettings=false}
 function exitMatch(){clearTimeout(botTimer);game=null;paused=false;el('[data-pause-modal]').hidden=true;el('[data-result-modal]').hidden=true;showScreen('home')}
 function toggleAction(action){if(!game||game.turn!==0||game.status!=='playing')return;game.action=action;el('[data-action-mode="move"]').classList.toggle('active',action==='move');el('[data-action-mode="wall"]').classList.toggle('active',action==='wall');el('.gw-wall-tools').hidden=action!=='wall';setStatus(action==='move'?'Выбери подсвеченную клетку для хода.':'Выбери место на поле для препятствия.');drawBoard()}
-app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
 if(b.hasAttribute('data-open-wizard')){startWizard();sound('move')}
 if(b.hasAttribute('data-open-settings')||b.hasAttribute('data-match-settings'))openSettings();
 if(b.hasAttribute('data-close-settings'))closeSettings();
@@ -218,7 +218,13 @@ if(b.hasAttribute('data-theme-choice')){settings.theme=b.dataset.themeChoice;sav
 if(b.hasAttribute('data-pause')){paused=true;clearTimeout(botTimer);el('[data-pause-modal]').hidden=false}
 if(b.hasAttribute('data-resume')){paused=false;el('[data-pause-modal]').hidden=true;if(game&&game.turn===1)botTimer=setTimeout(botTurn,settings.animations?220:70)}
 if(b.hasAttribute('data-exit-match'))exitMatch();
-if(b.hasAttribute('data-restart'))beginGame();
+if(b.hasAttribute('data-restart')){
+  const ads=window.GALRUSH_ADS;
+  if(window.GALRUSH_PLATFORM?.isYandexGames&&ads?.enabled&&typeof ads.showAdBreak==='function'){
+    try{await ads.showAdBreak()}catch(error){console.warn('GAL RUSH could not show the between-match ad:',error)}
+  }
+  beginGame();
+}
 if(b.hasAttribute('data-action-mode'))toggleAction(b.dataset.actionMode);
 if(b.hasAttribute('data-orientation')){game.orientation=b.dataset.orientation;app.querySelectorAll('[data-orientation]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.orientation===game.orientation)));setStatus(game.orientation==='h'?'Горизонтальное препятствие':'Вертикальное препятствие')}
 });
