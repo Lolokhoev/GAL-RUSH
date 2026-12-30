@@ -91,7 +91,7 @@ test('Yandex signed getPurchases payload supports multiple permanent products', 
   const purchases = sandbox.__yandexTest.extractPurchases(decoded.data);
   assert.equal(purchases.length, 2);
   assert.deepEqual(
-    purchases.map(item => sandbox.__yandexTest.productDetails(item).productKey),
+    Array.from(purchases, item => sandbox.__yandexTest.productDetails(item).productKey),
     ['no_ads', 'season_pass']
   );
 });
