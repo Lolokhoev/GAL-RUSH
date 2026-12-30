@@ -471,6 +471,7 @@
       sb=create(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
       const {data}=await sb.auth.getSession();
       session=data?.session||null;
+      document.dispatchEvent(new CustomEvent('galrush:session-updated'));
       sb.auth.onAuthStateChange((_event,next)=>{session=next;document.dispatchEvent(new CustomEvent('galrush:session-updated'));refreshEntitlements().catch(()=>{});});
       await refreshEntitlements();
     } catch(error) {
@@ -486,6 +487,7 @@
     const {data:result,error}=await sb.auth.signUp({email,password});
     if (error) return setMessage(error.message,'error');
     session=result.session||null;
+    if (session) document.dispatchEvent(new CustomEvent('galrush:session-updated'));
     if (!session) return setMessage('Аккаунт создан. Подтверди email по письму, затем войди.','success');
     await refreshEntitlements();
     setMessage('Аккаунт создан и подключён. Покупки можно восстановить через вход.','success');
@@ -498,6 +500,7 @@
     const {data:result,error}=await sb.auth.signInWithPassword({email,password});
     if (error) return setMessage(error.message,'error');
     session=result.session||null;
+    document.dispatchEvent(new CustomEvent('galrush:session-updated'));
     await refreshEntitlements();
     setMessage('Вход выполнен. Покупки и профиль синхронизированы.','success');
   }
