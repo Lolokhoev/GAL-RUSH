@@ -42,10 +42,10 @@ jobs:
         run: npm run build
         env:
           GALRUSH_YANDEX_BUILD: 'true'
-      - name: Test Yandex Games SDK integration
-        run: npm run test:yandex
       - name: Prepare upload package
         run: node scripts/prepare-yandex.mjs
+      - name: Test Yandex Games SDK and final package
+        run: npm run test:yandex
       - name: Create ZIP archive
         run: cd dist && zip -qr ../gal-rush-yandex-games.zip .
       - uses: actions/upload-artifact@v4
