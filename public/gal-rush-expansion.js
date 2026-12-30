@@ -136,7 +136,7 @@ function yandexOffer(productKey,title,description){
 function yandexCommerceMarkup(){
  if(!window.GALRUSH_PLATFORM?.isYandexGames)return '';
  return '<section class="grx-yandex-commerce"><div class="section">ПОКУПКИ ЯНДЕКС ИГР</div>'+
-  yandexOffer('no_ads','Без межматчевой рекламы','Убирает полноэкранные объявления между матчами. Добровольное видео за бонус остаётся.')+
+  yandexOffer('no_ads','Без межматчевой рекламы','Убирает межматчевые объявления, которые вызывает игра. Стартовый блок Яндекс Игр и добровольное видео за бонус остаются.')+
   yandexOffer('season_pass','Премиум-пропуск','Открывает премиальные награды всех 30 уровней сезона.')+
   '</section>';
 }
