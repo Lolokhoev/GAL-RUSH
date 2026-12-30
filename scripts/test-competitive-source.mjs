@@ -53,6 +53,8 @@ test('purchase UI and checkout endpoint require account-linked, fixed product ke
   assert.ok(webhook.includes('verifyStripeSignature'));
   assert.ok(webhook.includes('line_items'));
   assert.ok(webhook.includes('apply_stripe_entitlement'));
-  assert.ok(season.includes('data-gr31-buy="no_ads"'));
-  assert.ok(season.includes('data-gr31-buy="season_pass"'));
+  assert.ok(season.includes("purchaseButtonMarkup('no_ads'"));
+  assert.ok(season.includes("purchaseButtonMarkup('season_pass'"));
+  assert.ok(season.includes("data-gr31-buy=\"'+productKey+'\""));
+  assert.ok(season.includes("GALRUSH_PURCHASES?.purchase?.(key)"));
 });
