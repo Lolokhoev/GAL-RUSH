@@ -27,3 +27,7 @@ No paid build service or paid SDK subscription is required in this repository. S
 
 ## Production blockers
 A public app listing in a supported store, AdMob readiness review, verified account, valid privacy policy and consent configuration are prerequisites for full production ad serving. The Supabase migration is not deployed; production currency must not rely on localStorage.
+
+## Yandex Games build
+
+A separate Yandex Games package is built by `.github/workflows/yandex-games-build.yml`. It uses the official Yandex SDK for full-screen and rewarded ads and supports two permanent in-app products: `no_ads` and `season_pass`. The package removes the GameMonetize adapter and PWA service worker; default web and Android builds remain separate. See [docs/YANDEX_GAMES_SETUP_RU.md](docs/YANDEX_GAMES_SETUP_RU.md) for console setup, legal eligibility, testing and known client-side payment limitations.

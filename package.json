@@ -21,7 +21,8 @@
     "test:android-signing": "node scripts/test-android-release-signing.mjs",
     "test:offline-build": "node scripts/test-offline-build.mjs",
     "test:offline-browser": "node scripts/test-offline-menu-browser.mjs",
-    "test:web-experience": "node scripts/test-web-experience-browser.mjs"
+    "test:web-experience": "node scripts/test-web-experience-browser.mjs",
+    "test:yandex": "node --test scripts/test-yandex-*.mjs"
   },
   "dependencies": {
     "@capacitor-community/admob": "9.1.0",

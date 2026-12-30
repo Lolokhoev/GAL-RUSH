@@ -3,6 +3,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const htmlPath = new URL('../index.html', import.meta.url);
 let html = readFileSync(htmlPath, 'utf8');
 const offlineBuild = process.env.GALRUSH_OFFLINE_BUILD === 'true';
+const yandexBuild = process.env.GALRUSH_YANDEX_BUILD === 'true';
+if (offlineBuild && yandexBuild) throw new Error('Choose either the offline Android build or the Yandex Games build.');
+
+
 
 if (offlineBuild) {
   // Hide the original game UI before the first WebView paint. The offline
@@ -15,6 +19,21 @@ if (offlineBuild) {
   }
 }
 
+if (yandexBuild) {
+  // Yandex Games requires its own platform SDK and does not permit third-party
+  // ad SDKs in the uploaded game package.
+  html = html.replace(/<script\b[^>]*src=["'][^"']*gal-rush-ads-config\.js["'][^>]*>\s*<\/script>/gi, '');
+  html = html.replace(/<script\b[^>]*src=["'][^"']*gal-rush-ads\.js["'][^>]*>\s*<\/script>/gi, '');
+  html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, tag => {
+    const body = tag.replace(/^<script\b[^>]*>/i, '').replace(/<\/script>$/i, '');
+    return body.includes('navigator.serviceWorker.register') ? '' : tag;
+  });
+  html = html.replace(/<link\b[^>]*rel=["']?manifest["']?[^>]*>/gi, '');
+  const headEnd = html.toLowerCase().lastIndexOf('</head>');
+  if (headEnd < 0) throw new Error('Yandex SDK insertion point is missing: </head> not found.');
+  const sdkTag = '<script src="/sdk.js" defer></script>';
+  if (!html.includes(sdkTag)) html = html.slice(0, headEnd) + '\n' + sdkTag + '\n' + html.slice(headEnd);
+}
 
 const viewportMeta = html.match(/<meta\b(?=[^>]*name=["']viewport["'])[^>]*>/i)?.[0];
 if (!viewportMeta) throw new Error('GAL RUSH viewport meta tag is missing.');
@@ -109,6 +128,7 @@ const tags = offlineBuild ? [
   '<script src="./gal-rush-backend-config.js" defer></script>',
   '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1" defer></script>',
   '<script src="./gal-rush-competitive-3.2.0.js" defer></script>',
+  ...(yandexBuild ? ['<script src="./gal-rush-yandex-sdk.js" defer></script>'] : []),
   '<script src="./gal-rush-social-3.3.0.js" defer></script>',
   '<script src="./gal-rush-overlays-3.4.0.js" defer></script>',
   '<script src="./gal-rush-ui-3.5.0.js" defer></script>',
@@ -126,6 +146,13 @@ if (missing.length) {
 if (!tags.every(tag => html.includes(tag))) {
   throw new Error('GAL RUSH runtime scripts could not be attached.');
 }
+if (yandexBuild) {
+  for (const forbidden of ['gal-rush-ads.js','gal-rush-ads-config.js','gamemonetize.com/sdk.js','navigator.serviceWorker.register','window.SDK_OPTIONS']) {
+    if (html.includes(forbidden)) throw new Error('Yandex Games HTML still contains a third-party ad or service-worker reference: ' + forbidden);
+  }
+  if (!html.includes('<script src="/sdk.js" defer></script>')) throw new Error('Yandex Games SDK is not included from /sdk.js.');
+  if (!html.includes('gal-rush-yandex-sdk.js')) throw new Error('Yandex Games monetization adapter is missing.');
+}
 if (offlineBuild) {
   for (const forbidden of ['gal-rush-social-3.3.0.js','gal-rush-backend-config.js','supabase-js','gal-rush-expansion.js','gal-rush-global-3.6.0.js','gal-rush-season-pass-3.1.0.js','GALRUSH_ADS','SDK_OPTIONS','gamemonetize.com/sdk.js','navigator.serviceWorker.register']) {
     if (html.includes(forbidden)) throw new Error('Offline RuStore HTML still includes an unwanted feature: ' + forbidden);
@@ -134,4 +161,4 @@ if (offlineBuild) {
   if (!html.includes('gal-rush-offline-progress-3.9.0.js')) throw new Error('Offline progress and achievements are missing.');
 }
 writeFileSync(htmlPath, html, 'utf8');
-console.log('Attached GAL RUSH ' + (offlineBuild ? 'Russia offline 3.9.0' : 'full web') + ' runtime.');
+console.log('Attached GAL RUSH ' + (offlineBuild ? 'Russia offline 3.9.0' : yandexBuild ? 'Yandex Games 3.9.0' : 'full web') + ' runtime.');

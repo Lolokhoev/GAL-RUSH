@@ -47,6 +47,7 @@ const css=[
 '#grxHub .item{display:flex;gap:8px;align-items:center;padding:9px;border:1px solid #d5ffb526;border-radius:12px;background:#103139;margin-bottom:7px}#grxHub .item-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:10px;background:#d9ff9117;color:#d9ff91;font-size:20px}#grxHub .item-copy{min-width:0;flex:1}#grxHub .item-copy b{font-size:10px}#grxHub .item-copy p{font-size:8px;color:#a8c9bb;line-height:1.35;margin:3px 0}#grxHub .item-copy small{color:#d9ff91;font-size:8px;font-weight:900}#grxHub .item .btn{flex:none;min-width:76px;padding:7px 5px}',
 '#grxHub .setting{display:flex;align-items:center;gap:10px;padding:10px 3px;border-bottom:1px solid #d5ffb51c}#grxHub .setting-copy{flex:1;min-width:0}#grxHub .setting-copy b{font-size:10px}#grxHub .setting-copy small{display:block;color:#a8c9bb;font-size:8px;line-height:1.35;margin-top:3px}#grxHub .switch{width:40px;height:23px;flex:none;accent-color:#caff8d}',
 '#grxHub .foot{padding:9px;border-top:1px solid #d8ffe51a;color:#87ab9e;font-size:8px;text-align:center}',
+'#grxHub .grx-yandex-commerce{display:grid;gap:7px;margin:10px 0 12px;padding:10px;border:1px solid #b9d1ef;border-radius:13px;background:#edf4fc;color:#243b58}#grxHub .grx-yandex-commerce .section{color:#627994;margin:0}#grxHub .grx-yandex-offer{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid #d7e2f0;border-radius:10px;background:#fff}#grxHub .grx-yandex-offer-copy{min-width:0;flex:1}#grxHub .grx-yandex-offer-copy b{display:block;color:#233b5a;font-size:10px}#grxHub .grx-yandex-offer-copy small{display:block;margin:4px 0;color:#7a8da4;font-size:8px;line-height:1.35}#grxHub .grx-yandex-price{display:flex;align-items:center;gap:4px;color:#315b91;font-size:9px;font-weight:900}#grxHub .grx-yandex-price img{width:14px;height:14px;object-fit:contain}#grxHub .grx-yandex-offer .btn{min-width:76px}#grxHub .grx-yandex-reward{display:flex;align-items:center;gap:10px;margin:8px 0 12px;padding:12px;border:1px solid #d9e5f4;border-radius:13px;background:linear-gradient(135deg,#f8fbff,#edf4fc);color:#294260}#grxHub .grx-yandex-reward-icon{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:11px;background:#dceaff;color:#2464b1;font-size:19px}#grxHub .grx-yandex-reward-copy{min-width:0;flex:1}#grxHub .grx-yandex-reward-copy b{display:block;font-size:10px}#grxHub .grx-yandex-reward-copy small{display:block;margin-top:3px;color:#71849b;font-size:8px;line-height:1.35}#grxHub .grx-yandex-reward .btn{white-space:nowrap}',
 'body.grx-reduced-motion *,body.grx-reduced-motion *:before,body.grx-reduced-motion *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}',
 'body.grx-high-contrast .app,body.grx-high-contrast .board-wrap,body.grx-high-contrast .player-card{outline:1px solid #efffe7!important;outline-offset:1px}body.grx-large-controls .action,body.grx-large-controls .top-btn,body.grx-large-controls .icon-btn{min-height:42px!important;font-size:11px!important}',
 'body[data-gr-theme=theme_aurora]{filter:hue-rotate(10deg) saturate(1.12)}body[data-gr-theme=theme_midnight] .app{background:linear-gradient(145deg,#07141e,#111c2c)!important}body[data-gr-theme=theme_ember] .app{background:linear-gradient(145deg,#321d20,#10242a)!important}body[data-gr-theme=theme_royal] .app{background:linear-gradient(145deg,#251b3b,#10242a)!important}body[data-gr-theme=theme_nebula] .app{background:linear-gradient(145deg,#11152d,#20244a)!important}body[data-gr-theme=theme_crimson] .app{background:linear-gradient(145deg,#351923,#152438)!important}body[data-gr-theme=theme_forest] .app{background:linear-gradient(145deg,#102b27,#1c3b35)!important}body[data-gr-theme=theme_sand] .app{background:linear-gradient(145deg,#4a3421,#253445)!important}',
@@ -112,6 +113,37 @@ function renderOverview(){
  '</div><div class="club-feature-row"><button class="btn primary" data-action="competition">Открыть центр миссий</button><button class="btn" data-action="season">Сезонный пропуск</button></div>'+
  '<p class="club-footnote">Игровая валюта и косметика пока хранятся на этом устройстве. Реальные покупки отключены.</p>';
 }
+function escapeStoreText(value){
+ return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function yandexPrice(product){
+ if(!product)return 'Товар не настроен в Консоли Яндекс Игр';
+ let icon='';
+ try{
+  const uri=typeof product.getPriceCurrencyImage==='function'?product.getPriceCurrencyImage('small'):'';
+  if(typeof uri==='string'&&/^https:\/\//i.test(uri))icon='<img src="'+escapeStoreText(uri)+'" alt="" loading="lazy">';
+ }catch{}
+ return icon+'<span>'+escapeStoreText(product.price||'Цена недоступна')+'</span>';
+}
+function yandexOffer(productKey,title,description){
+ const api=window.GALRUSH_PURCHASES;
+ const product=api?.getProduct?.(productKey)||null;
+ const owned=!!api?.has?.(productKey);
+ const ready=!!api?.isAvailable?.(productKey);
+ const button=owned?'КУПЛЕНО':ready?'КУПИТЬ':'НЕ НАСТРОЕНО';
+ return '<article class="grx-yandex-offer"><div class="grx-yandex-offer-copy"><b>'+title+'</b><small>'+description+'</small><div class="grx-yandex-price">'+yandexPrice(product)+'</div></div><button class="btn '+(ready&&!owned?'primary':'')+'" type="button" data-yandex-purchase="'+productKey+'" '+(owned||!ready?'disabled':'')+'>'+button+'</button></article>';
+}
+function yandexCommerceMarkup(){
+ if(!window.GALRUSH_PLATFORM?.isYandexGames)return '';
+ return '<section class="grx-yandex-commerce"><div class="section">ПОКУПКИ ЯНДЕКС ИГР</div>'+
+  yandexOffer('no_ads','Без межматчевой рекламы','Убирает межматчевые объявления, которые вызывает игра. Стартовый блок Яндекс Игр и добровольное видео за бонус остаются.')+
+  yandexOffer('season_pass','Премиум-пропуск','Открывает премиальные награды всех 30 уровней сезона.')+
+  '</section>';
+}
+function yandexRewardMarkup(){
+ if(!window.GALRUSH_PLATFORM?.isYandexGames||typeof window.GALRUSH_ADS?.showRewardedAd!=='function')return '';
+ return '<article class="grx-yandex-reward"><span class="grx-yandex-reward-icon">▶</span><span class="grx-yandex-reward-copy"><b>Получить 30 GAL COINS</b><small>Добровольный просмотр видео. Награда начисляется только после подтверждения Яндекс Игр.</small></span><button class="btn primary" type="button" data-yandex-reward>Смотреть</button></article>';
+}
 function renderStore(){
  const cats=Object.keys(groups).map(k=>'<button class="cat '+(k===activeCategory?'active':'')+'" data-category="'+k+'">'+groups[k]+'</button>').join('');
  const ownedCount=catalog.filter(i=>data.owned.includes(i.id)).length;
@@ -123,6 +155,7 @@ function renderStore(){
   return '<article class="item"><div class="item-icon">'+i.icon+'</div><div class="item-copy"><b>'+i.name+'</b><p>'+i.desc+'</p><small>'+i.rarity+'</small><span class="item-badge '+rarityClass+'">'+(equipped?'АКТИВНО':own?'В КОЛЛЕКЦИИ':'ДОСТУПНО')+'</span></div><button class="btn '+(own?'':'primary')+'" data-item="'+i.id+'" '+(equipped?'disabled':'')+'>'+label+'</button></article>'
  }).join('');
  return '<section class="club-store-hero"><div><b>СОБЕРИ СВОЙ СТИЛЬ</b><small>Предметы меняют оформление, но не влияют на силу игрока.</small></div><strong>◈ '+balance()+' GC</strong></section>'+
+ yandexCommerceMarkup()+yandexRewardMarkup()+
  '<div class="store-filter"><button class="'+(storeFilter==='all'?'active':'')+'" data-store-filter="all">Все предметы <b>'+catalog.length+'</b></button><button class="'+(storeFilter==='owned'?'active':'')+'" data-store-filter="owned">Моя коллекция <b>'+ownedCount+'</b></button></div>'+
  '<div class="cats">'+cats+'</div>'+ (items||'<article class="card empty-collection"><b>В этой категории пока пусто</b><p>Сыграй ещё партии, получи GAL COINS и пополни коллекцию.</p><button class="btn primary" data-action="wallet">Как получить GC</button></article>')+
  '<article class="club-coming-soon"><div class="coming-kicker">В РАЗРАБОТКЕ</div><b>Премиум-предметы и наборы</b><p>Покупки за реальные деньги появятся после подключения российского платёжного сервиса. Сейчас оплата отключена, списаний нет.</p><span>СКОРО</span></article>';
@@ -199,7 +232,48 @@ function buy(id){
  }
  data.equipped[i.group]=id;save();apply();render();notify('Предмет применён: '+i.name)
 }
-root.addEventListener('click',e=>{
+root.addEventListener('click',async e=>{
+ const reward=e.target.closest('[data-yandex-reward]');
+ if(reward){
+  e.preventDefault();
+  if(reward.disabled)return;
+  reward.disabled=true;
+  let granted=false;
+  try{
+   const result=await window.GALRUSH_ADS?.showRewardedAd?.({
+    placement:'club-store',rewardAmount:30,
+    onReward:()=>{granted=!!window.GALRUSH_EXTENSION_API?.grantCoins?.(30)}
+   });
+   if(granted)notify('Начислено 30 GAL COINS.');
+   else if(result?.earned)notify('Просмотр засчитан, но награду не удалось начислить.');
+   else notify('Просмотр не был засчитан. Награда не начислена.');
+  }catch(error){notify('Не удалось запустить рекламное видео.')}
+  render();
+  return;
+ }
+ const yandexPurchase=e.target.closest('[data-yandex-purchase]');
+ if(yandexPurchase){
+  e.preventDefault();
+  if(yandexPurchase.disabled)return;
+  yandexPurchase.disabled=true;
+  const result=await window.GALRUSH_PURCHASES?.purchase?.(yandexPurchase.dataset.yandexPurchase);
+  if(result?.ok)notify(result.alreadyOwned?'Покупка уже активна.':'Покупка успешно оформлена.');
+  else {
+   const messages={
+    'authentication-required':'Войди в аккаунт GAL RUSH, чтобы покупка сохранилась.',
+    'backend-unavailable':'Сервис сохранения покупок временно недоступен.',
+    'purchase-verification-not-configured':'Проверка покупок ещё не настроена владельцем игры.',
+    'invalid_purchase_signature':'Не удалось проверить подпись покупки.',
+    'purchase_token_already_used':'Этот платёж уже привязан к другому аккаунту.',
+    'already_owned':'Этот товар уже куплен на другом аккаунте.',
+    'entitlement-not-confirmed':'Покупка прошла, но доступ пока не подтверждён сервером.',
+    'product-not-configured':'Товар пока не добавлен в Консоль Яндекс Игр.'
+   };
+   notify(messages[result?.reason]||'Покупка не завершена. Повтори попытку.');
+  }
+  render();
+  return;
+ }
  const t=e.target.closest('[data-tab]'),c=e.target.closest('[data-category]'),i=e.target.closest('[data-item]'),a=e.target.closest('[data-action]'),filter=e.target.closest('[data-store-filter]');
  if(t){activeTab=t.dataset.tab;render()}if(c){activeCategory=c.dataset.category;render()}if(filter){storeFilter=filter.dataset.storeFilter;render()}if(i)buy(i.dataset.item);if(a)native(a.dataset.action);if(e.target===root)close()
 });
@@ -213,6 +287,8 @@ root.addEventListener('change',e=>{
 });
 $('grxClose').addEventListener('click',close);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('open'))close()});
+document.addEventListener('galrush:platform-ready',()=>{if(root.classList.contains('open')&&activeTab==='store')render()});
+document.addEventListener('galrush:entitlements-updated',()=>{if(root.classList.contains('open'))render()});
 window.GALRUSH_EXPANSION=Object.freeze({open,close,refresh:apply,getState:()=>({owned:[...data.owned],equipped:{...data.equipped},preferences:{...prefs}})});
 document.addEventListener('click',e=>{
  if(!prefs.vibration||!('vibrate'in navigator)||!e.target.closest('button'))return;
