@@ -258,7 +258,19 @@ root.addEventListener('click',async e=>{
   yandexPurchase.disabled=true;
   const result=await window.GALRUSH_PURCHASES?.purchase?.(yandexPurchase.dataset.yandexPurchase);
   if(result?.ok)notify(result.alreadyOwned?'Покупка уже активна.':'Покупка успешно оформлена.');
-  else notify(result?.reason==='product-not-configured'?'Товар пока не добавлен в Консоль Яндекс Игр.':'Покупка не завершена.');
+  else {
+   const messages={
+    'authentication-required':'Войди в аккаунт GAL RUSH, чтобы покупка сохранилась.',
+    'backend-unavailable':'Сервис сохранения покупок временно недоступен.',
+    'purchase-verification-not-configured':'Проверка покупок ещё не настроена владельцем игры.',
+    'invalid_purchase_signature':'Не удалось проверить подпись покупки.',
+    'purchase_token_already_used':'Этот платёж уже привязан к другому аккаунту.',
+    'already_owned':'Этот товар уже куплен на другом аккаунте.',
+    'entitlement-not-confirmed':'Покупка прошла, но доступ пока не подтверждён сервером.',
+    'product-not-configured':'Товар пока не добавлен в Консоль Яндекс Игр.'
+   };
+   notify(messages[result?.reason]||'Покупка не завершена. Повтори попытку.');
+  }
   render();
   return;
  }
