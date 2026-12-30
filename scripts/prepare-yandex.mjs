@@ -1,9 +1,15 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const dist = resolve('dist');
 const indexPath = resolve(dist, 'index.html');
 if (!existsSync(indexPath)) throw new Error('Yandex Games build is missing: dist/index.html');
+
+// Ensure the Yandex adapter is always included as a raw runtime asset.
+const adapterSource = resolve('public/gal-rush-yandex-sdk.js');
+const adapterOutput = resolve(dist, 'gal-rush-yandex-sdk.js');
+if (!existsSync(adapterSource)) throw new Error('Yandex SDK adapter source is missing: public/gal-rush-yandex-sdk.js');
+if (!existsSync(adapterOutput)) copyFileSync(adapterSource, adapterOutput);
 
 let html = readFileSync(indexPath, 'utf8');
 const forbiddenPatterns = [
