@@ -67,10 +67,11 @@ function createHarness() {
 }
 
 async function waitForReady(harness) {
-  for (let i = 0; i < 30 && !harness.window.GALRUSH_PLATFORM.ready; i++) {
+  for (let i = 0; i < 30 && (!harness.window.GALRUSH_PLATFORM.ready || !harness.window.GALRUSH_PLATFORM.paymentsReady); i++) {
     await new Promise(resolve => setTimeout(resolve, 5));
   }
   assert.equal(harness.window.GALRUSH_PLATFORM.ready, true, 'Yandex adapter should initialize');
+  assert.equal(harness.window.GALRUSH_PLATFORM.paymentsReady, true, 'Yandex payment catalog should initialize');
 }
 
 test('Yandex adapter uses platform ads, restores permanent products and preserves account helpers', async () => {
