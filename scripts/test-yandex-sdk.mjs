@@ -163,7 +163,7 @@ test('Yandex adapter uses signed server validation, platform ads and permanent p
 test('Yandex fullscreen ads are triggered only when the player starts a rematch', () => {
   assert.match(webExperienceSource, /if\(window\.GALRUSH_PLATFORM\?\.isYandexGames&&ads\?\.enabled&&typeof ads\.showAdBreak==='function'\)/);
   assert.match(webExperienceSource, /await ads\.showAdBreak\(\)/);
-  assert.match(competitiveSource, /window\.GALRUSH_PLATFORM\?\.isYandexGames[\s\S]{0,100}platformAdsReady/);
+  assert.match(competitiveSource, /const platformAdsReady = window\\.GALRUSH_PLATFORM\\?\\.isYandexGames/);
   assert.match(adapterSource, /FULLSCREEN_MIN_INTERVAL_MS = 90_000/);
 });
 
