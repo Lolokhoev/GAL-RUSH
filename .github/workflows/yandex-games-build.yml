@@ -1,0 +1,56 @@
+name: Build GAL RUSH for Yandex Games
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'source/**'
+      - 'scripts/**'
+      - 'src/**'
+      - 'package.json'
+      - 'vite.config.mjs'
+      - 'public/**'
+      - '.github/workflows/yandex-games-build.yml'
+  push:
+    branches: [main, 'feature/yandex-games-monetization']
+    paths:
+      - 'source/**'
+      - 'scripts/**'
+      - 'src/**'
+      - 'package.json'
+      - 'vite.config.mjs'
+      - 'public/**'
+      - '.github/workflows/yandex-games-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-yandex-games:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate existing GAL RUSH project
+        run: npm run validate
+      - name: Build Yandex Games version
+        run: npm run build
+        env:
+          GALRUSH_YANDEX_BUILD: 'true'
+      - name: Test Yandex Games SDK integration
+        run: npm run test:yandex
+      - name: Prepare upload package
+        run: node scripts/prepare-yandex.mjs
+      - name: Create ZIP archive
+        run: cd dist && zip -qr ../gal-rush-yandex-games.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gal-rush-yandex-games
+          path: gal-rush-yandex-games.zip
+          if-no-files-found: error
+          retention-days: 14
