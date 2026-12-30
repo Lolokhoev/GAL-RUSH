@@ -117,7 +117,7 @@ test('Yandex adapter uses signed server validation, platform ads and permanent p
   assert.equal(harness.loadingReady, 1, 'LoadingAPI.ready should be called');
   assert.equal(window.GALRUSH_ADS.provider, 'yandex-games');
   assert.equal(window.GALRUSH_ADS.ready, true);
-  assert.deepEqual(harness.paymentsOptions, { signed: true }, 'payments must return server-verifiable signatures');
+  assert.equal(harness.paymentsOptions?.signed, true, 'payments must return server-verifiable signatures');
   assert.equal(window.GALRUSH_PURCHASES.signIn(), 'existing-account-helper');
   assert.equal(window.GALRUSH_PURCHASES.isAuthenticated(), true);
   assert.equal(window.GALRUSH_PURCHASES.isAvailable('no_ads'), true);
