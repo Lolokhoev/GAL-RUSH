@@ -17,6 +17,8 @@
   let entitlements = {};
   let gameplayPaused = false;
   let fullscreenInFlight = false;
+  let lastFullscreenAt = 0;
+  const FULLSCREEN_MIN_INTERVAL_MS = 90_000;
   let rewardedInFlight = false;
 
   window.GALRUSH_PLATFORM = platform;
@@ -211,6 +213,7 @@
 
   function showFullscreenAd() {
     if (!platform.adsReady || !ysdk?.adv?.showFullscreenAdv || entitlements.no_ads || fullscreenInFlight) return false;
+    if (Date.now() - lastFullscreenAt < FULLSCREEN_MIN_INTERVAL_MS) return false;
     fullscreenInFlight = true;
     return new Promise(resolve => {
       let settled = false;
@@ -228,6 +231,7 @@
         ysdk.adv.showFullscreenAdv({
           callbacks: {
             onOpen: () => {
+              lastFullscreenAt = Date.now();
               window.GALRUSH_ADS.lastStatus = 'fullscreen-open';
               pauseGameplay();
             },
