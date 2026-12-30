@@ -457,7 +457,10 @@
   }
   function applyNoAds() {
     if (window.GALRUSH_ADS) {
-      window.GALRUSH_ADS.enabled=entitlements.no_ads ? false : baseAdsEnabled;
+      const platformAdsReady = window.GALRUSH_PLATFORM?.isYandexGames
+        ? !!window.GALRUSH_PLATFORM.adsReady
+        : baseAdsEnabled;
+      window.GALRUSH_ADS.enabled=entitlements.no_ads ? false : platformAdsReady;
       window.GALRUSH_ADS.lastStatus=entitlements.no_ads ? 'entitled-no-ads' : (window.GALRUSH_ADS.ready ? 'ready' : window.GALRUSH_ADS.lastStatus);
     }
     document.documentElement.dataset.galrushNoAds=entitlements.no_ads?'1':'0';
