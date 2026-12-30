@@ -49,14 +49,14 @@
     try { ysdk?.features?.GameplayAPI?.start?.(); } catch {}
   }
 
-  function applyNoAds() {
+  function applyNoAds({ notify = true } = {}) {
     const ownsNoAds = !!entitlements.no_ads;
     if (window.GALRUSH_ADS) {
       window.GALRUSH_ADS.enabled = !!platform.adsReady && !ownsNoAds;
       window.GALRUSH_ADS.lastStatus = ownsNoAds ? 'entitled-no-ads' : (platform.adsReady ? 'ready' : 'sdk-unavailable');
     }
     document.documentElement?.setAttribute?.('data-galrush-no-ads', ownsNoAds ? '1' : '0');
-    dispatch('galrush:entitlements-updated', { ...entitlements });
+    if (notify) dispatch('galrush:entitlements-updated', { ...entitlements });
   }
 
   function getBaseSession() {
@@ -71,7 +71,7 @@
           no_ads: !!stored.no_ads,
           season_pass: !!stored.season_pass
         };
-        applyNoAds();
+        applyNoAds({ notify: false });
         return true;
       }
     } catch (error) {
@@ -368,7 +368,7 @@
   }
 
   document.addEventListener('galrush:entitlements-updated', () => {
-    if (syncBackendEntitlements()) applyNoAds();
+    syncBackendEntitlements();
   });
   document.addEventListener('galrush:session-updated', () => { refreshPurchases().catch(() => {}); });
 
