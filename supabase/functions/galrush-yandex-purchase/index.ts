@@ -105,7 +105,8 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const publishableKey = Deno.env.get("SUPABASE_ANON_KEY")
     || readDefaultKey("SUPABASE_PUBLISHABLE_KEYS");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+  const legacyServiceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceKey = legacyServiceRoleKey
     || Deno.env.get("SUPABASE_SECRET_KEY")
     || readDefaultKey("SUPABASE_SECRET_KEYS");
   const yandexSecret = Deno.env.get("YAGAMES_PURCHASE_SECRET");
@@ -157,6 +158,9 @@ Deno.serve(async (req: Request) => {
     if (!purchaseToken || purchaseToken.length > 512) {
       return json({ error: "missing_purchase_token" }, 400);
     }
+    if (typeof item.errorCode === "string" && item.errorCode.trim()) {
+      return json({ error: "purchase_provider_error" }, 409);
+    }
 
     if (typeof developerPayload === "string" && developerPayload.length) {
       try {
@@ -172,13 +176,16 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    const rpcHeaders: Record<string, string> = {
+      apikey: serviceKey,
+      "Content-Type": "application/json",
+    };
+    // Legacy service_role keys are JWTs. New sb_secret_ keys are API keys,
+    // not JWTs, and Supabase explicitly requires apikey-only authentication.
+    if (legacyServiceRoleKey) rpcHeaders.Authorization = `Bearer ${legacyServiceRoleKey}`;
     const rpcResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/apply_yandex_entitlement`, {
       method: "POST",
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        "Content-Type": "application/json",
-      },
+      headers: rpcHeaders,
       body: JSON.stringify({
         p_user_id: userId,
         p_product_key: productKey,
