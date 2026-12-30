@@ -24,10 +24,9 @@ if (yandexBuild) {
   // ad SDKs in the uploaded game package.
   html = html.replace(/<script\b[^>]*src=["'][^"']*gal-rush-ads-config\.js["'][^>]*>\s*<\/script>/gi, '');
   html = html.replace(/<script\b[^>]*src=["'][^"']*gal-rush-ads\.js["'][^>]*>\s*<\/script>/gi, '');
-  html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, tag => {
-    const body = tag.replace(/^<script\b[^>]*>/i, '').replace(/<\/script>$/i, '');
-    return body.includes('navigator.serviceWorker.register') ? '' : tag;
-  });
+  // Disable only registration, not the whole inline script: the same
+  // script contains the persistent GAL RUSH wallet bridge and game APIs.
+  html = html.replace(/navigator\\.serviceWorker\\.register/g, '(() => Promise.resolve())');
   html = html.replace(/<link\b[^>]*rel=["']?manifest["']?[^>]*>/gi, '');
   const headEnd = html.toLowerCase().lastIndexOf('</head>');
   if (headEnd < 0) throw new Error('Yandex SDK insertion point is missing: </head> not found.');
