@@ -26,7 +26,7 @@ if (yandexBuild) {
   html = html.replace(/<script\b[^>]*src=["'][^"']*gal-rush-ads\.js["'][^>]*>\s*<\/script>/gi, '');
   // Disable only registration, not the whole inline script: the same
   // script contains the persistent GAL RUSH wallet bridge and game APIs.
-  html = html.replace(/navigator\\.serviceWorker\\.register/g, '(() => Promise.resolve())');
+  html = html.replace(/navigator\.serviceWorker\.register/g, '(() => Promise.resolve())');
   html = html.replace(/<link\b[^>]*rel=["']?manifest["']?[^>]*>/gi, '');
   const headEnd = html.toLowerCase().lastIndexOf('</head>');
   if (headEnd < 0) throw new Error('Yandex SDK insertion point is missing: </head> not found.');
