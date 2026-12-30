@@ -158,7 +158,7 @@ function renderStore(){
  yandexCommerceMarkup()+yandexRewardMarkup()+
  '<div class="store-filter"><button class="'+(storeFilter==='all'?'active':'')+'" data-store-filter="all">Все предметы <b>'+catalog.length+'</b></button><button class="'+(storeFilter==='owned'?'active':'')+'" data-store-filter="owned">Моя коллекция <b>'+ownedCount+'</b></button></div>'+
  '<div class="cats">'+cats+'</div>'+ (items||'<article class="card empty-collection"><b>В этой категории пока пусто</b><p>Сыграй ещё партии, получи GAL COINS и пополни коллекцию.</p><button class="btn primary" data-action="wallet">Как получить GC</button></article>')+
- '<article class="club-coming-soon"><div class="coming-kicker">В РАЗРАБОТКЕ</div><b>Премиум-предметы и наборы</b><p>Покупки за реальные деньги появятся после подключения российского платёжного сервиса. Сейчас оплата отключена, списаний нет.</p><span>СКОРО</span></article>';
+ (window.GALRUSH_PLATFORM?.isYandexGames ? '' : '<article class="club-coming-soon"><div class="coming-kicker">В РАЗРАБОТКЕ</div><b>Премиум-предметы и наборы</b><p>Покупки за реальные деньги появятся после подключения российского платёжного сервиса. Сейчас оплата отключена, списаний нет.</p><span>СКОРО</span></article>');
 }
 function renderStats(){
  const p=profile(),s=p.stats||{},m=Number(s.matches)||0,w=Number(s.wins)||0;
