@@ -59,21 +59,77 @@
     dispatch('galrush:entitlements-updated', { ...entitlements });
   }
 
+  function getBaseSession() {
+    try { return basePurchaseApi?.getSession?.() || null; } catch { return null; }
+  }
+
+  function syncBackendEntitlements() {
+    try {
+      const stored = basePurchaseApi?.getEntitlements?.();
+      if (stored && typeof stored === 'object') {
+        entitlements = {
+          no_ads: !!stored.no_ads,
+          season_pass: !!stored.season_pass
+        };
+        applyNoAds();
+        return true;
+      }
+    } catch (error) {
+      console.warn('GAL RUSH entitlement sync failed:', error);
+    }
+    return false;
+  }
+
+  async function verifySignedPurchases(signature) {
+    if (typeof signature !== 'string' || !signature) {
+      return { ok: false, reason: 'signed-purchase-missing' };
+    }
+    const session = getBaseSession();
+    const accessToken = session?.access_token;
+    const config = window.GALRUSH_BACKEND_CONFIG || {};
+    if (!accessToken) return { ok: false, reason: 'authentication-required' };
+    if (!config.url || !config.publishableKey) return { ok: false, reason: 'backend-unavailable' };
+
+    try {
+      const response = await fetch(config.url.replace(/\\/+$/, '') + '/functions/v1/galrush-yandex-purchase', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: config.publishableKey,
+          Authorization: 'Bearer ' + accessToken
+        },
+        body: JSON.stringify({ signature })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result?.ok !== true) {
+        return { ok: false, reason: result?.error || 'purchase-verification-failed', status: response.status };
+      }
+      return { ok: true, result };
+    } catch (error) {
+      return { ok: false, reason: 'purchase-verification-unavailable', message: String(error?.message || error) };
+    }
+  }
+
   async function refreshPurchases() {
     if (!payments || typeof payments.getPurchases !== 'function') return false;
-    try {
-      const purchases = await payments.getPurchases();
-      if (!Array.isArray(purchases)) throw new Error('Yandex Games returned an invalid purchases list.');
-      const next = { no_ads: false, season_pass: false };
-      for (const purchase of purchases) {
-        const productKey = String(purchase?.productID || '');
-        if (PRODUCT_KEYS.has(productKey)) next[productKey] = true;
-      }
-      entitlements = next;
+    const session = getBaseSession();
+    if (!session?.access_token) {
+      entitlements = { no_ads: false, season_pass: false };
       applyNoAds();
+      return false;
+    }
+    try {
+      const response = await payments.getPurchases();
+      const signature = typeof response === 'string' ? response : response?.signature;
+      if (typeof signature !== 'string' || !signature) throw new Error('Yandex Games did not return a signed purchase list.');
+      const verified = await verifySignedPurchases(signature);
+      if (!verified.ok) throw new Error(verified.reason);
+      await basePurchaseApi?.refresh?.();
+      syncBackendEntitlements();
       return true;
     } catch (error) {
       console.warn('GAL RUSH Yandex purchase restore failed:', error);
+      syncBackendEntitlements();
       return false;
     }
   }
@@ -99,22 +155,21 @@
       if (!payments || typeof payments.purchase !== 'function') return { ok: false, reason: 'payments-unavailable' };
       if (!catalog.some(item => item?.id === productKey)) return { ok: false, reason: 'product-not-configured' };
       if (entitlements[productKey]) return { ok: true, alreadyOwned: true };
+      if (!getBaseSession()?.access_token) return { ok: false, reason: 'authentication-required' };
 
       try {
         const result = await payments.purchase({
           id: productKey,
           developerPayload: JSON.stringify({ game: 'gal-rush', product_key: productKey })
         });
-        if (result?.productID && result.productID !== productKey) {
-          return { ok: false, reason: 'product-mismatch' };
-        }
-        // Both configured products are permanent entitlements. Do not consume
-        // their purchase tokens: consumePurchase is only for consumable items.
-        entitlements[productKey] = true;
-        await refreshPurchases();
+        const signature = typeof result === 'string' ? result : result?.signature;
+        const verified = await verifySignedPurchases(signature);
+        if (!verified.ok) return verified;
+
+        await basePurchaseApi?.refresh?.();
+        syncBackendEntitlements();
         if (!entitlements[productKey]) {
-          entitlements[productKey] = true;
-          applyNoAds();
+          return { ok: false, reason: 'entitlement-not-confirmed' };
         }
         return { ok: true };
       } catch (error) {
@@ -122,7 +177,8 @@
       }
     },
     signIn: undefined,
-    signUp: undefined
+    signUp: undefined,
+    isAuthenticated() { return !!getBaseSession()?.access_token; }
   };
 
   // Keep the existing account helpers, but make Yandex Games the only
@@ -147,6 +203,7 @@
   }
   if (typeof basePurchaseApi.signIn === 'function') purchaseApi.signIn = basePurchaseApi.signIn.bind(basePurchaseApi);
   if (typeof basePurchaseApi.signUp === 'function') purchaseApi.signUp = basePurchaseApi.signUp.bind(basePurchaseApi);
+  if (typeof basePurchaseApi.getSession === 'function') purchaseApi.getSession = basePurchaseApi.getSession.bind(basePurchaseApi);
   Object.defineProperty(purchaseApi, 'status', {
     enumerable: true,
     get() { return platform.paymentsReady ? 'yandex-ready' : 'yandex-payments-unavailable'; }
@@ -249,7 +306,7 @@
     }
 
     try {
-      ysdk = await window.YaGames.init({ signed: false });
+      ysdk = await window.YaGames.init();
       platform.isYandexGames = true;
       platform.adsReady = !!(ysdk.adv && typeof ysdk.adv.showFullscreenAdv === 'function' &&
         typeof ysdk.adv.showRewardedVideo === 'function');
@@ -275,7 +332,7 @@
 
       try {
         if (typeof ysdk.getPayments === 'function') {
-          payments = await ysdk.getPayments();
+          payments = await ysdk.getPayments({ signed: true });
         } else {
           payments = ysdk.payments || null;
         }
@@ -309,6 +366,11 @@
       dispatch('galrush:platform-unavailable', { platform: 'yandex-games' });
     }
   }
+
+  document.addEventListener('galrush:entitlements-updated', () => {
+    if (syncBackendEntitlements()) applyNoAds();
+  });
+  document.addEventListener('galrush:session-updated', () => { refreshPurchases().catch(() => {}); });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initialize, { once: true });
