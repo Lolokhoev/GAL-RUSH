@@ -11,6 +11,7 @@ on:
       - 'package.json'
       - 'vite.config.mjs'
       - 'public/**'
+      - 'supabase/**'
       - '.github/workflows/yandex-games-build.yml'
   push:
     branches: [main, 'feature/yandex-games-monetization']
@@ -21,6 +22,7 @@ on:
       - 'package.json'
       - 'vite.config.mjs'
       - 'public/**'
+      - 'supabase/**'
       - '.github/workflows/yandex-games-build.yml'
 
 permissions:
