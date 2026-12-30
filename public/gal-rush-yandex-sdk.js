@@ -251,14 +251,36 @@
     try {
       ysdk = await window.YaGames.init({ signed: false });
       platform.isYandexGames = true;
-      if (typeof ysdk.getPayments === 'function') {
-        try {
+      platform.adsReady = !!(ysdk.adv && typeof ysdk.adv.showFullscreenAdv === 'function' &&
+        typeof ysdk.adv.showRewardedVideo === 'function');
+      platform.ready = true;
+      window.GALRUSH_ADS.ready = platform.adsReady;
+      window.GALRUSH_ADS.enabled = platform.adsReady;
+      window.GALRUSH_ADS.lastStatus = platform.adsReady ? 'ready' : 'ads-unavailable';
+
+      if (typeof ysdk.on === 'function') {
+        ysdk.on('game_api_pause', pauseGameplay);
+        ysdk.on('game_api_resume', resumeGameplay);
+      }
+
+      // The game is playable now. Do not hold LoadingAPI.ready() on payment
+      // catalog/network requests; purchases can finish initializing in parallel.
+      if (ysdk.features?.LoadingAPI?.ready) ysdk.features.LoadingAPI.ready();
+      dispatch('galrush:platform-ready', {
+        platform: 'yandex-games',
+        adsReady: platform.adsReady,
+        paymentsReady: false,
+        products: []
+      });
+
+      try {
+        if (typeof ysdk.getPayments === 'function') {
           payments = await ysdk.getPayments();
-        } catch (error) {
-          console.warn('GAL RUSH Yandex payments initialization failed:', error);
+        } else {
+          payments = ysdk.payments || null;
         }
-      } else {
-        payments = ysdk.payments || null;
+      } catch (error) {
+        console.warn('GAL RUSH Yandex payments initialization failed:', error);
       }
 
       if (payments && typeof payments.getCatalog === 'function') {
@@ -271,22 +293,10 @@
         }
       }
 
-      platform.adsReady = !!(ysdk.adv && typeof ysdk.adv.showFullscreenAdv === 'function' &&
-        typeof ysdk.adv.showRewardedVideo === 'function');
       platform.paymentsReady = !!(payments && typeof payments.purchase === 'function' &&
         typeof payments.getPurchases === 'function' && typeof payments.getCatalog === 'function');
-      platform.ready = true;
-      window.GALRUSH_ADS.ready = platform.adsReady;
-      window.GALRUSH_ADS.enabled = platform.adsReady;
-      window.GALRUSH_ADS.lastStatus = platform.adsReady ? 'ready' : 'ads-unavailable';
-
-      if (typeof ysdk.on === 'function') {
-        ysdk.on('game_api_pause', pauseGameplay);
-        ysdk.on('game_api_resume', resumeGameplay);
-      }
-
       await refreshPurchases();
-      if (ysdk.features?.LoadingAPI?.ready) ysdk.features.LoadingAPI.ready();
+
       dispatch('galrush:platform-ready', {
         platform: 'yandex-games',
         adsReady: platform.adsReady,
