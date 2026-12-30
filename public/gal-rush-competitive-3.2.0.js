@@ -471,7 +471,7 @@
       sb=create(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
       const {data}=await sb.auth.getSession();
       session=data?.session||null;
-      sb.auth.onAuthStateChange((_event,next)=>{session=next;refreshEntitlements().catch(()=>{});});
+      sb.auth.onAuthStateChange((_event,next)=>{session=next;document.dispatchEvent(new CustomEvent('galrush:session-updated'));refreshEntitlements().catch(()=>{});});
       await refreshEntitlements();
     } catch(error) {
       sb=null;
@@ -616,6 +616,8 @@
       purchase,
       refresh:refreshEntitlements,
       signIn:signIn,signUp:signUp,
+      getSession:()=>session,
+      getEntitlements:()=>({...entitlements}),
       get status(){return sb?'backend-ready':'backend-unavailable';}
     };
     initSupabase().catch(()=>{});
