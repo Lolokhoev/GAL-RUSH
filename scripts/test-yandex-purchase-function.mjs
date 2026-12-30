@@ -8,11 +8,18 @@ const functionSource = readFileSync(
   new URL('../supabase/functions/galrush-yandex-purchase/index.ts', import.meta.url),
   'utf8'
 );
-const handlerStart = functionSource.indexOf('Deno.serve(');
-assert.ok(handlerStart > 0, 'Supabase Edge Function handler must exist');
+const helperStart = functionSource.indexOf('function decodeBase64(');
+const handlerStart = functionSource.indexOf('async function authenticateUser(');
+assert.ok(helperStart >= 0 && handlerStart > helperStart, 'Yandex signature helpers must exist');
 const helperSource = functionSource
-  .replace(/^import[^\n]*\n/, '')
-  .slice(0, handlerStart)
+  .slice(helperStart, handlerStart)
+  .replace('function decodeBase64(value: string): Uint8Array', 'function decodeBase64(value)')
+  .replace('async function verifyYandexSignature(signature: string, secret: string)', 'async function verifyYandexSignature(signature, secret)')
+  .replace('function extractPurchases(data: unknown): Array<Record<string, unknown>>', 'function extractPurchases(data)')
+  .replace(/\(item\): item is Record<string, unknown> =>/g, '(item) =>')
+  .replace('const item = data as Record<string, unknown>;', 'const item = data;')
+  .replace('function productDetails(item: Record<string, unknown>)', 'function productDetails(item)')
+  .replace('item.product as Record<string, unknown>', 'item.product')
   + '\nglobalThis.__yandexTest = { verifyYandexSignature, extractPurchases, productDetails };';
 
 const sandbox = {
