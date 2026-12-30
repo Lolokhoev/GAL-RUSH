@@ -1,28 +1,27 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
+import { readFileSync, existsSync } from 'node:fs';
 import test from 'node:test';
 
-const parts = Array.from({ length: 8 }, (_, index) =>
-  readFileSync(new URL('../public/gal-rush-2.8.0-0' + (index + 1) + '.txt', import.meta.url), 'utf8').trim()
-);
-const encoded = parts.join('');
-const source = gunzipSync(Buffer.from(encoded, 'base64')).toString('utf8');
+const restoreSource = readFileSync(new URL('./restore-index.mjs', import.meta.url), 'utf8');
 
-test('GAL RUSH core exposes the wallet credit method used by rewarded ads', () => {
-  const apiStart = source.indexOf('GALRUSH_EXTENSION_API');
-  assert.ok(apiStart >= 0, 'core extension API should be present');
-  const apiContexts = [];
-  let apiAt = -1;
-  while ((apiAt = source.indexOf('GALRUSH_EXTENSION_API', apiAt + 1)) >= 0 && apiContexts.length < 8) {
-    apiContexts.push(source.slice(Math.max(0, apiAt - 350), Math.min(source.length, apiAt + 1800)));
-  }
-  console.log('GALRUSH_EXTENSION_API source contexts:', JSON.stringify(apiContexts));
-  for (const token of ['spendCoins', 'addCoins', 'grantCoins', 'getWallet', 'wallet', 'coins', 'balance']) {
-    const positions = [];
-    let at = -1;
-    while ((at = source.indexOf(token, at + 1)) >= 0 && positions.length < 5) positions.push(at);
-    console.log('CORE_TOKEN', token, positions);
-  }
-  assert.ok(apiStart >= 0, 'core extension API should be present');
+test('GAL RUSH rewarded ads use the real persistent wallet credit method', () => {
+  const grantStart = restoreSource.indexOf('grantCoins(amount)');
+  assert.ok(grantStart >= 0, 'restored GAL RUSH wallet bridge must expose grantCoins(amount)');
+  const grantEnd = restoreSource.indexOf('\n  }\n};', grantStart);
+  const grantBody = restoreSource.slice(grantStart, grantEnd >= 0 ? grantEnd : grantStart + 1800);
+  assert.match(grantBody, /wallet\.coins\s*=\s*Math\.max\(0,Number\(wallet\.coins\)\s*\|\|\s*0\)\s*\+\s*value/);
+  assert.match(grantBody, /saveWallet\(\)/);
+  assert.match(grantBody, /renderEconomy\(\)/);
+  assert.match(readFileSync(new URL('../public/gal-rush-expansion.js', import.meta.url), 'utf8'),
+    /onReward:\(\)=>\{granted=!!window\.GALRUSH_EXTENSION_API\?\.grantCoins\?\.\(30\)\}/);
+});
+
+test('Yandex upload HTML contains the wallet API and removes the GameMonetize adapter', () => {
+  const htmlPath = new URL('../dist/index.html', import.meta.url);
+  if (!existsSync(htmlPath)) return;
+  const html = readFileSync(htmlPath, 'utf8');
+  assert.match(html, /grantCoins\(amount\)/);
+  assert.match(html, /wallet\.coins\s*=\s*Math\.max/);
+  assert.match(html, /renderEconomy\(\)/);
+  assert.doesNotMatch(html, /gamemonetize\.com|window\.SDK_OPTIONS|gal-rush-ads\.js|gal-rush-ads-config\.js/i);
 });
