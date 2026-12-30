@@ -6,23 +6,7 @@ const offlineBuild = process.env.GALRUSH_OFFLINE_BUILD === 'true';
 const yandexBuild = process.env.GALRUSH_YANDEX_BUILD === 'true';
 if (offlineBuild && yandexBuild) throw new Error('Choose either the offline Android build or the Yandex Games build.');
 
-const webTags = [
-  '<script src="./gal-rush-quoridor-core.js" defer></script>',
-  '<script src="./gal-rush-2.js" defer></script>',
-  '<script src="./gal-rush-art-patch.js" defer></script>',
-  '<script src="./gal-rush-home-3.0.2.js" defer></script>',
-  '<script src="./gal-rush-season-pass-3.1.0.js" defer></script>',
-  '<script src="./gal-rush-backend-config.js" defer></script>',
-  '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1" defer></script>',
-  '<script src="./gal-rush-competitive-3.2.0.js" defer></script>',
-  ...(yandexBuild ? ['<script src="./gal-rush-yandex-sdk.js" defer></script>'] : []),
-  '<script src="./gal-rush-social-3.3.0.js" defer></script>',
-  '<script src="./gal-rush-overlays-3.4.0.js" defer></script>',
-  '<script src="./gal-rush-ui-3.5.0.js" defer></script>',
-  '<script src="./gal-rush-global-3.6.0.js" defer></script>',
-  '<script src="./gal-rush-duel-layout.js" defer></script>',
-  '<script src="./gal-rush-web-experience.js" defer></script>'
-];
+
 
 if (offlineBuild) {
   // Hide the original game UI before the first WebView paint. The offline
@@ -126,7 +110,7 @@ if (offlineBuild) {
 
 }
 
-const offlineTags = [
+const tags = offlineBuild ? [
   '<script src="./gal-rush-quoridor-core.js" defer></script>',
   '<script src="./gal-rush-2.js" defer></script>',
   '<script src="./gal-rush-art-patch.js" defer></script>',
@@ -135,9 +119,23 @@ const offlineTags = [
   '<script src="./gal-rush-offline-progress-3.9.0.js" defer></script>',
   '<script src="./gal-rush-offline-menu-3.8.0.js" defer></script>',
   '<script src="./gal-rush-duel-layout.js" defer></script>'
+] : [
+  '<script src="./gal-rush-quoridor-core.js" defer></script>',
+  '<script src="./gal-rush-2.js" defer></script>',
+  '<script src="./gal-rush-art-patch.js" defer></script>',
+  '<script src="./gal-rush-home-3.0.2.js" defer></script>',
+  '<script src="./gal-rush-season-pass-3.1.0.js" defer></script>',
+  '<script src="./gal-rush-backend-config.js" defer></script>',
+  '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1" defer></script>',
+  '<script src="./gal-rush-competitive-3.2.0.js" defer></script>',
+  ...(yandexBuild ? ['<script src="./gal-rush-yandex-sdk.js" defer></script>'] : []),
+  '<script src="./gal-rush-social-3.3.0.js" defer></script>',
+  '<script src="./gal-rush-overlays-3.4.0.js" defer></script>',
+  '<script src="./gal-rush-ui-3.5.0.js" defer></script>',
+  '<script src="./gal-rush-global-3.6.0.js" defer></script>',
+  '<script src="./gal-rush-duel-layout.js" defer></script>',
+  '<script src="./gal-rush-web-experience.js" defer></script>'
 ];
-
-const tags = offlineBuild ? offlineTags : webTags;
 
 const missing = tags.filter(tag => !html.includes(tag));
 if (missing.length) {
