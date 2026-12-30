@@ -155,12 +155,22 @@ function purchaseButtonMarkup(productKey,defaultLabel){
         if (window.GALRUSH_PLATFORM?.isYandexGames && result && typeof result.then === 'function') {
           buy.disabled = true;
           result.then(outcome => {
-            const message = outcome?.ok ? 'Покупка успешно оформлена.' : 'Покупка не завершена. Проверь настройки товара в Консоли Яндекс Игр.';
+            const errors = {
+              'authentication-required':'Войди в аккаунт GAL RUSH, чтобы покупка сохранилась.',
+              'backend-unavailable':'Сервис сохранения покупок временно недоступен.',
+              'purchase-verification-not-configured':'Проверка покупок ещё не настроена владельцем игры.',
+              'invalid_purchase_signature':'Не удалось проверить подпись покупки.',
+              'purchase_token_already_used':'Этот платёж уже привязан к другому аккаунту.',
+              'already_owned':'Этот товар уже куплен на другом аккаунте.',
+              'entitlement-not-confirmed':'Покупка прошла, но доступ пока не подтверждён сервером.',
+              'product-not-configured':'Товар пока не добавлен в Консоль Яндекс Игр.'
+            };
+            const message = outcome?.ok ? 'Покупка успешно оформлена.' : (errors[outcome?.reason] || 'Покупка не завершена. Повтори попытку.');
+            render();
             const body = modal.querySelector('.gr31-body');
             const oldToast = body.querySelector('.gr31-toast'); oldToast?.remove();
             const toast = document.createElement('div'); toast.className = 'gr31-toast'; toast.textContent = message;
             body.appendChild(toast);
-            render();
           }).catch(() => setMessage('Не удалось завершить покупку. Попробуй ещё раз.', 'error'));
         }
         return;
