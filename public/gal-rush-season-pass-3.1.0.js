@@ -56,6 +56,19 @@
     @media(max-width:420px){#gr31-season-modal{padding:0}#gr31-season-modal .gr31-panel{height:100%;border-radius:0}#gr31-season-modal .gr31-body{padding:9px}#gr31-season-modal .gr31-hero{padding:12px}#gr31-season-modal .gr31-level{font-size:24px}#gr31-season-modal .gr31-premium{padding:10px}#gr31-season-modal .gr31-tier{padding:8px}#gr31-season-modal .gr31-reward{padding:7px}}
   `;
 
+function escapePurchaseText(value){
+ return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function purchaseButtonMarkup(productKey,defaultLabel){
+ const base='<button class="gr31-buy" type="button" data-gr31-buy="'+productKey+'"';
+ if(!window.GALRUSH_PLATFORM?.isYandexGames)return base+'>'+defaultLabel+'</button>';
+ const api=window.GALRUSH_PURCHASES;
+ if(api?.has?.(productKey))return '<button class="gr31-buy" type="button" disabled>КУПЛЕНО</button>';
+ const product=api?.getProduct?.(productKey);
+ if(!api?.isAvailable?.(productKey)||!product)return '<button class="gr31-buy" type="button" disabled>НЕ НАСТРОЕНО</button>';
+ return base+'>КУПИТЬ · '+escapePurchaseText(product.price||'')+'</button>';
+}
+
   function state() {
     try { return window.GALRUSH_SEASON_PASS_API?.getState?.() || null; }
     catch { return null; }
@@ -96,15 +109,20 @@
     const percent = s.level >= 30 ? 100 : Math.max(0, Math.min(100, (s.xpIntoLevel / 300) * 100));
     const progressLabel = s.level >= 30 ? 'СЕЗОН ПРОЙДЕН' : money(s.xpIntoLevel) + ' / 300 XP ДО СЛЕДУЮЩЕГО УРОВНЯ';
     const rows = Array.from({length:30}, (_, i) => rewardMarkup(i + 1, s)).join('');
+    const isYandex = !!window.GALRUSH_PLATFORM?.isYandexGames;
+    const premiumDescription = isYandex ? 'Дополнительная награда на каждом уровне. Оплата проводится через Яндекс Игры.' : 'Дополнительная награда на каждом уровне. Платный доступ пока не подключён.';
+    const noAdsDescription = isYandex ? 'Отключает межматчевые полноэкранные объявления. Добровольная видеореклама за бонус остаётся.' : 'Постоянное отключение рекламы после согласования с площадкой.';
+    const paymentExplanation = isYandex ? 'Покупки обрабатываются через платежную систему Яндекс Игр. Постоянные покупки восстанавливаются при запуске игры.' : 'Покупка открывается через защищённую страницу Stripe и выдаётся только после серверного подтверждения. В Android-версии Google Play потребуется отдельная интеграция Google Play Billing.';
+    const adExplanation = isYandex ? 'Полноэкранная реклама вызывается через SDK Яндекс Игр между матчами. Добровольные видео доступны отдельно за игровую награду.' : 'Обычная реклама GameMonetize продолжает показываться.';
     modal.querySelector('.gr31-body').innerHTML =
       '<section class="gr31-hero"><div class="gr31-kicker">GAL RUSH · ПЕРВЫЙ СЕЗОН</div><div class="gr31-hero-row"><div class="gr31-level">' + s.level + '<small> / 30 уровней</small></div><div class="gr31-xp">' + money(s.xp) + ' / 9 000 XP</div></div><div class="gr31-bar"><i style="width:' + percent + '%"></i></div><div class="gr31-kicker" style="margin-top:7px">' + progressLabel + '</div></section>' +
       '<div class="gr31-stats"><div class="gr31-stat"><small>УСКОРИТЕЛИ XP</small><b>' + s.boostMatches + ' матчей</b></div><div class="gr31-stat"><small>ЗАБРАНО БЕСПЛАТНЫХ НАГРАД</small><b>' + s.claimedFree.length + ' / 30</b></div></div>' +
-      '<section class="gr31-premium"><div class="gr31-premium-head"><span class="gr31-crown">♛</span><span><b>ПРЕМИУМ-ПРОПУСК</b><small>Дополнительная награда на каждом уровне. Платный доступ пока не подключён.</small></span></div>' +
-      '<div class="gr31-products"><article class="gr31-product"><b>ПРЕМИУМ-ПРОПУСК</b><small>Открывает весь премиум-трек этого сезона.</small><button class="gr31-buy" type="button" data-gr31-buy="season_pass">КУПИТЬ ПРОПУСК</button></article>' +
-      '<article class="gr31-product"><b>БЕЗ РЕКЛАМЫ</b><small>Постоянное отключение рекламы после согласования с площадкой.</small><button class="gr31-buy" type="button" data-gr31-buy="no_ads">ОТКРЫТЬ ОПЛАТУ</button></article></div>' +
-      '<p class="gr31-explain">Покупка открывается через защищённую страницу Stripe и выдаётся только после серверного подтверждения. В Android-версии Google Play потребуется отдельная интеграция Google Play Billing.</p></section>' +
+      '<section class="gr31-premium"><div class="gr31-premium-head"><span class="gr31-crown">♛</span><span><b>ПРЕМИУМ-ПРОПУСК</b><small>' + premiumDescription + '</small></span></div>' +
+      '<div class="gr31-products"><article class="gr31-product"><b>ПРЕМИУМ-ПРОПУСК</b><small>Открывает весь премиум-трек этого сезона.</small>' + purchaseButtonMarkup('season_pass','КУПИТЬ ПРОПУСК') + '</article>' +
+      '<article class="gr31-product"><b>БЕЗ РЕКЛАМЫ</b><small>' + noAdsDescription + '</small>' + purchaseButtonMarkup('no_ads','ОТКРЫТЬ ОПЛАТУ') + '</article></div>' +
+      '<p class="gr31-explain">' + paymentExplanation + '</p></section>' +
       '<div class="gr31-track-head"><b>30 УРОВНЕЙ НАГРАД</b><span>Матчи против ИИ дают сезонный XP</span></div><div class="gr31-list">' + rows + '</div>' +
-      '<div class="gr31-note">Прогресс первого сезона сохраняется на этом устройстве и включается в файл резервной копии профиля. Перенос между устройствами автоматически пока не работает. Обычная реклама GameMonetize продолжает показываться.</div>';
+      '<div class="gr31-note">Прогресс первого сезона сохраняется на этом устройстве и включается в файл резервной копии профиля. Перенос между устройствами автоматически пока не работает. ' + adExplanation + '</div>';
   }
   function open() {
     const modal = $('#gr31-season-modal', root);
@@ -131,7 +149,20 @@
       const buy = event.target.closest('[data-gr31-buy]');
       if (buy) {
         event.preventDefault();
-        window.GALRUSH_PURCHASES?.purchase?.(buy.dataset.gr31Buy);
+        if (buy.disabled) return;
+        const key = buy.dataset.gr31Buy;
+        const result = window.GALRUSH_PURCHASES?.purchase?.(key);
+        if (window.GALRUSH_PLATFORM?.isYandexGames && result && typeof result.then === 'function') {
+          buy.disabled = true;
+          result.then(outcome => {
+            const message = outcome?.ok ? 'Покупка успешно оформлена.' : 'Покупка не завершена. Проверь настройки товара в Консоли Яндекс Игр.';
+            const body = modal.querySelector('.gr31-body');
+            const oldToast = body.querySelector('.gr31-toast'); oldToast?.remove();
+            const toast = document.createElement('div'); toast.className = 'gr31-toast'; toast.textContent = message;
+            body.appendChild(toast);
+            render();
+          }).catch(() => setMessage('Не удалось завершить покупку. Попробуй ещё раз.', 'error'));
+        }
         return;
       }
       const premiumClaim = event.target.closest('[data-gr31-premium-claim]');
@@ -158,6 +189,7 @@
     });
     document.addEventListener('galrush:season-pass-updated', () => { if (modal.classList.contains('open')) render(); });
     document.addEventListener('galrush:entitlements-updated', () => { if (modal.classList.contains('open')) render(); });
+    document.addEventListener('galrush:platform-ready', () => { if (modal.classList.contains('open')) render(); });
     const observer = new MutationObserver(insertEntry); observer.observe(screen, {childList:true,subtree:true});
     insertEntry();
     window.GALRUSH_RELEASE = Object.assign({}, window.GALRUSH_RELEASE || {}, {features:[...(window.GALRUSH_RELEASE?.features || []),'season-pass-30-tiers','free-reward-claims','premium-track-with-server-entitlement']});
