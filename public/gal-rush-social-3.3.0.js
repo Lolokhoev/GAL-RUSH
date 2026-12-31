@@ -10,7 +10,7 @@ const PENDING_USERNAME_KEY='galrush_pending_username_v1';
 let activeTab='profile',friends=[],invites=[],boardStarted=false,appliedActions=0,finishSent=false,toastTimer=0;
 const css=[
 '#grsOpen{min-height:34px;padding:0 10px;border:1px solid #dce6f3;border-radius:11px;background:#fff;color:#245fc4;font-size:10px;font-weight:950}',
-'#grsModal{position:fixed;inset:0;z-index:16000;display:none;align-items:center;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;background:#10223cbf;backdrop-filter:blur(9px);font-family:inherit;color:#1b2f48}',
+'#grsModal{position:fixed;inset:0;z-index:2147483645;display:none;align-items:center;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;background:#10223cbf;backdrop-filter:blur(9px);font-family:inherit;color:#1b2f48}',
 '#grsModal.open{display:flex}#grsModal .panel{width:min(680px,100%);height:min(820px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid #dfe8f3;border-radius:20px;background:#f7f9fd;box-shadow:0 24px 80px #10233b55}',
 '#grsModal .head{display:flex;align-items:center;gap:10px;padding:13px 14px;background:#fff;border-bottom:1px solid #e6ecf4}#grsModal .mark{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:12px;background:linear-gradient(145deg,#347ff3,#1755bd);color:#fff;font-size:18px;font-weight:1000}',
 '#grsModal .headcopy{flex:1;min-width:0}#grsModal .headcopy b{display:block;font-size:12px;letter-spacing:1px}#grsModal .headcopy small{display:block;margin-top:3px;color:#8291a6;font-size:9px}#grsModal .close{width:34px;height:34px;border:1px solid #e4eaf2;border-radius:10px;background:#fff;color:#64758c;font-size:20px}',
@@ -102,21 +102,72 @@ async function doSignup(){
  if(!session)return toast('Аккаунт создан. Подтверди email по ссылке из письма, затем войди. Выбранный username сохранён.');
  try{profile=await rpc('ensure_social_profile',{p_username:username});localStorage.removeItem(PENDING_USERNAME_KEY);open(activeTab)}catch(e){toast(e.message)}
 }
+
+async function authenticateCredentials({mode='signin',email='',password='',username=''}={}){
+ email=String(email||'').trim().toLowerCase();password=String(password||'');username=String(username||'').trim().toLowerCase();
+ if(backendState!=='ready'||!sb){if(backendState!=='loading')await initBackend();if(!sb||backendState!=='ready')return{ok:false,reason:'backend-unavailable',message:backendError||'Сервис аккаунтов ещё подключается. Повтори попытку.'};}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return{ok:false,reason:'invalid-email',message:'Проверь адрес электронной почты.'};
+ if(password.length<8)return{ok:false,reason:'weak-password',message:'Пароль должен содержать минимум 8 символов.'};
+ try{
+  if(mode==='signup'){
+   if(!/^[a-z0-9_]{3,16}$/.test(username))return{ok:false,reason:'invalid-username',message:'Username: 3–16 символов, только латинские буквы, цифры и _.'};
+   localStorage.setItem(PENDING_USERNAME_KEY,username);
+   const {data,error}=await sb.auth.signUp({email,password});
+   if(error){localStorage.removeItem(PENDING_USERNAME_KEY);return{ok:false,reason:error.code||'signup-failed',message:authErrorMessage(error)};}
+   session=data.session||null;
+   if(!session){
+    if(Array.isArray(data.user?.identities)&&data.user.identities.length===0){localStorage.removeItem(PENDING_USERNAME_KEY);return{ok:false,reason:'already-registered',message:'Этот email уже зарегистрирован. Переключись на вход.'};}
+    return{ok:true,requiresEmailConfirmation:true,email};
+   }
+   document.dispatchEvent(new CustomEvent('galrush:session-updated'));
+   try{await loadProfile();}catch(e){return{ok:false,reason:'profile-setup-failed',message:'Аккаунт создан, но профиль не завершён: '+(e?.message||'ошибка сервера')};}
+   return{ok:true,user:session.user,username:profile?.username||username};
+  }
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error)return{ok:false,reason:error.code||'signin-failed',message:authErrorMessage(error)};
+  session=data.session||null;document.dispatchEvent(new CustomEvent('galrush:session-updated'));
+  await loadProfile();
+  return{ok:true,user:session?.user||data.user,username:profile?.username||null};
+ }catch(error){return{ok:false,reason:'auth-request-failed',message:authErrorMessage(error)};}
+}
+function authErrorMessage(error){
+ const raw=String(error?.message||error||'Не удалось выполнить запрос.');
+ const lower=raw.toLowerCase();
+ if(lower.includes('invalid login credentials'))return'Неверный email или пароль.';
+ if(lower.includes('email not confirmed'))return'Сначала подтверди email по ссылке из письма.';
+ if(lower.includes('user already registered'))return'Этот email уже зарегистрирован. Переключись на вход.';
+ if(lower.includes('signup is disabled')||lower.includes('signups not allowed'))return'Регистрация отключена в настройках сервиса аккаунтов.';
+ if(lower.includes('rate limit')||lower.includes('too many requests'))return'Слишком много попыток. Подожди немного и повтори.';
+ if(lower.includes('password should be at least'))return'Пароль слишком короткий. Используй минимум 8 символов.';
+ if(lower.includes('failed to fetch')||lower.includes('network'))return'Нет соединения с сервисом аккаунтов. Проверь интернет и VPN.';
+ return raw;
+}
+async function resendSignupConfirmation(email){
+ email=String(email||'').trim().toLowerCase();
+ if(!sb||backendState!=='ready')return{ok:false,message:backendError||'Сервис аккаунтов недоступен.'};
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return{ok:false,message:'Проверь адрес электронной почты.'};
+ try{const {error}=await sb.auth.resend({type:'signup',email});if(error)return{ok:false,message:authErrorMessage(error)};return{ok:true};}
+ catch(error){return{ok:false,message:authErrorMessage(error)};}
+}
+async function socialSignOut(){try{await sb?.auth.signOut({scope:'local'});session=null;profile=null;friends=[];invites=[];room=null;unsubscribeRoom();localStorage.removeItem(ACTIVE_KEY);document.dispatchEvent(new CustomEvent('galrush:session-updated'));return{ok:true};}catch(error){return{ok:false,message:authErrorMessage(error)};}}
+
 async function saveUsername(){const username=$('#grsChangeUsername',modal)?.value.trim().toLowerCase()||'';try{profile=await rpc('ensure_social_profile',{p_username:username});toast('Username сохранён.');render()}catch(e){toast(e.message)}}
 async function addFriend(){const u=$('#grsFriendSearch',modal)?.value.trim().replace(/^@/,'').toLowerCase()||'';if(!u)return toast('Введи username.');try{await rpc('send_friend_request',{p_username:u});toast('Заявка отправлена.');await refreshLists();render()}catch(e){toast(e.message)}}
 async function inviteFriend(username){try{room=await rpc('create_online_room',{p_invited_username:username});localStorage.setItem(ACTIVE_KEY,room.id);subscribeRoom();activeTab='rooms';render();toast('Комната создана. Приглашение появится у друга.')}catch(e){toast(e.message)}}
-async function createRoom(){try{room=await rpc('create_online_room',{p_invited_username:null});localStorage.setItem(ACTIVE_KEY,room.id);subscribeRoom();render();toast('Комната создана. Отправь код другу.')}catch(e){toast(e.message)}}
-async function joinCode(code){code=String(code||'').trim().toUpperCase();if(!code)return toast('Введи код комнаты.');try{room=await rpc('join_online_room',{p_code:code});localStorage.setItem(ACTIVE_KEY,room.id);subscribeRoom();await syncRoom(room);activeTab='rooms';render();toast('Подключение выполнено.')}catch(e){toast(e.message)}}
+async function createRoom(){try{room=await rpc('create_online_room',{p_invited_username:null});localStorage.setItem(ACTIVE_KEY,room.id);subscribeRoom();render();toast('Комната создана. Отправь код другу.');emitOnlineRoomUpdate();return{ok:true,room:getOnlineRoomSnapshot()}}catch(e){toast(e.message);return{ok:false,message:e.message}}}
+async function joinCode(code){code=String(code||'').trim().toUpperCase();if(!code)return{ok:false,message:'Введи код комнаты.'};try{room=await rpc('join_online_room',{p_code:code});localStorage.setItem(ACTIVE_KEY,room.id);subscribeRoom();await syncRoom(room);activeTab='rooms';render();toast('Подключение выполнено.');emitOnlineRoomUpdate();return{ok:true,room:getOnlineRoomSnapshot()}}catch(e){toast(e.message);return{ok:false,message:e.message}}}
 function unsubscribeRoom(){if(roomChannel&&sb)sb.removeChannel(roomChannel).catch(()=>{});if(reactionChannel&&sb)sb.removeChannel(reactionChannel).catch(()=>{});roomChannel=null;reactionChannel=null}
 function subscribeRoom(){if(!room||!sb)return;unsubscribeRoom();roomChannel=sb.channel('gr-room-'+room.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'online_rooms',filter:'id=eq.'+room.id},e=>syncRoom(e.new)).subscribe();reactionChannel=sb.channel('gr-reactions-'+room.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'online_room_reactions',filter:'room_id=eq.'+room.id},e=>{if(e.new.user_id!==session?.user?.id)showBubble(e.new.emoji)}).subscribe()}
 async function restoreRoom(){const id=localStorage.getItem(ACTIVE_KEY);if(!id||!sb||!session?.user)return;try{const {data,error}=await sb.from('online_rooms').select('*').eq('id',id).maybeSingle();if(!error&&data&&['waiting','playing'].includes(data.status)){room=data;subscribeRoom();if(data.status==='playing')await syncRoom(data)}}catch{}}
 function api(){return window.GALRUSH_EXTENSION_API||null}
 function startBoard(row){const a=api();if(!a||typeof a.applyOnlineAction!=='function'){toast('Сетевой модуль не загрузился. Обнови страницу.');return}if(!boardStarted){const ok=a.startOnlineMatch?.(row.host_user_id===session.user.id)??a.startMatch?.('local','normal',false);if(!ok){toast('Не удалось запустить онлайн-партию.');return}boardStarted=true;appliedActions=0;document.body.classList.remove('grs-result-open')}
  const actions=row.game_state?.actions||[];while(appliedActions<actions.length){const action=actions[appliedActions],owner=action.player_id===session.user.id?'you':'cpu';a.setOnlineTurn?.(owner);if(!a.applyOnlineAction({...action,owner})){toast('Не удалось восстановить историю ходов.');break}appliedActions++}a.setOnlineTurn?.(row.turn_user_id===session.user.id?'you':'cpu');if(row.status==='playing'){close();toast(row.host_user_id===session.user.id?'Соперник подключился. Ты ходишь первым.':'Ты подключился к партии.')}}
-async function syncRoom(row){if(!row||!room||row.id!==room.id)return;room=row;if(row.status==='playing')startBoard(row);if(row.status==='completed')toast('Онлайн-партия завершена.');if(row.status==='expired'){toast('Комната закрыта.');room=null;localStorage.removeItem(ACTIVE_KEY)}if(modal?.classList.contains('open'))render()}
-async function onLocalAction(action){if(!room||room.status!=='playing'||!session?.user||action?.owner!=='you')return;appliedActions++;const payload={type:action.type};if(action.type==='move')payload.to=action.to;if(action.type==='wall'){payload.center=action.center;payload.orientation=action.orientation}try{const data=await rpc('submit_online_action',{p_room_id:room.id,p_expected_version:Number(room.version)||0,p_action:payload});if(data?.version!==undefined)room={...room,...data}}catch(e){toast('Не удалось отправить ход: '+e.message)}}
-async function finishMatch(localWinner){if(!room||room.status!=='playing'||finishSent||localWinner!=='you')return;finishSent=true;try{room=await rpc('finish_online_room',{p_room_id:room.id,p_winner_user_id:session.user.id})}catch(e){finishSent=false;toast('Не удалось завершить комнату на сервере: '+e.message)}}
-async function leaveRoom(){if(!room)return;if(window.GALRUSH_SETTINGS?.get?.('confirmExit')!==false&&!window.confirm('Закрыть текущую онлайн-комнату?'))return;try{await rpc('leave_online_room',{p_room_id:room.id})}catch{}room=null;boardStarted=false;appliedActions=0;finishSent=false;localStorage.removeItem(ACTIVE_KEY);unsubscribeRoom();activeTab='rooms';render();toast('Комната закрыта.')}
+function getOnlineRoomSnapshot(){return room?{id:room.id,invite_code:room.invite_code,status:room.status,host_user_id:room.host_user_id,guest_user_id:room.guest_user_id,turn_user_id:room.turn_user_id,winner_user_id:room.winner_user_id,version:Number(room.version)||0,game_state:room.game_state||{actions:[]}}:null}
+function emitOnlineRoomUpdate(){document.dispatchEvent(new CustomEvent('galrush:online-room-updated',{detail:getOnlineRoomSnapshot()}))}
+async function syncRoom(row){if(!row||!room||row.id!==room.id)return;room=row;if(row.status==='playing'){if(typeof window.GALRUSH_WEB_EXPERIENCE?.applyOnlineRoom==='function')window.GALRUSH_WEB_EXPERIENCE.applyOnlineRoom(row,session?.user?.id);else startBoard(row)}if(row.status==='completed'){if(typeof window.GALRUSH_WEB_EXPERIENCE?.applyOnlineRoom==='function')window.GALRUSH_WEB_EXPERIENCE.applyOnlineRoom(row,session?.user?.id);toast('Онлайн-партия завершена.')}if(row.status==='expired'){toast('Комната закрыта.');room=null;localStorage.removeItem(ACTIVE_KEY)}if(modal?.classList.contains('open'))render();emitOnlineRoomUpdate()}
+async function onLocalAction(action){if(!room||room.status!=='playing'||!session?.user||action?.owner!=='you')return{ok:false,reason:'not-your-turn'};appliedActions++;const payload={type:action.type};if(action.type==='move')payload.to=action.to;if(action.type==='wall'){payload.center=action.center;payload.orientation=action.orientation}try{const data=await rpc('submit_online_action',{p_room_id:room.id,p_expected_version:Number(room.version)||0,p_action:payload});if(data?.version!==undefined){room={...room,...data};await syncRoom(room)}return{ok:true,room:getOnlineRoomSnapshot()}}catch(e){toast('Не удалось отправить ход: '+e.message);return{ok:false,reason:'send-failed',message:e.message}}}
+async function finishMatch(localWinner){if(!room||room.status!=='playing'||finishSent||localWinner!=='you')return{ok:false};finishSent=true;try{room=await rpc('finish_online_room',{p_room_id:room.id,p_winner_user_id:session.user.id});await syncRoom(room);return{ok:true}}catch(e){finishSent=false;toast('Не удалось завершить комнату на сервере: '+e.message);return{ok:false,message:e.message}}}
+async function leaveRoom(skipConfirm=false){if(!room)return{ok:true};if(!skipConfirm&&window.GALRUSH_SETTINGS?.get?.('confirmExit')!==false&&!window.confirm('Закрыть текущую онлайн-комнату?'))return{ok:false,reason:'cancelled'};try{await rpc('leave_online_room',{p_room_id:room.id})}catch{}room=null;boardStarted=false;appliedActions=0;finishSent=false;localStorage.removeItem(ACTIVE_KEY);unsubscribeRoom();activeTab='rooms';render();toast('Комната закрыта.');emitOnlineRoomUpdate();return{ok:true}}
 function showBubble(emoji){if(!ALLOWED.has(emoji))return;const el=document.createElement('div');el.className='grs-bubble';el.textContent=emoji;el.style.setProperty('--drift',(Math.round(Math.random()*80)-40)+'px');document.body.appendChild(el);setTimeout(()=>el.remove(),1400)}
 async function sendEmoji(emoji){showBubble(emoji);if(room&&room.status==='playing'&&sb&&session?.user){try{await rpc('send_online_reaction',{p_room_id:room.id,p_emoji:emoji})}catch(e){toast('Реакция не отправлена сопернику.')}}$('#grsReactions')?.classList.remove('open')}
 function updateReactionBar(){const inMatch=api()?.getMatchState?.().state==='playing';let bar=$('#grsReactions');if(!inMatch){bar?.remove();return}if(!bar){bar=document.createElement('div');bar.id='grsReactions';bar.innerHTML='<div class="tray">'+EMOJIS.map(e=>'<button class="emoji" type="button" data-grs-emoji="'+e+'" aria-label="Реакция '+e+'">'+e+'</button>').join('')+'</div><button class="toggle" type="button" aria-label="Реакции">☺</button>';document.body.appendChild(bar);bar.addEventListener('click',e=>{const b=e.target.closest('[data-grs-emoji]');if(b)sendEmoji(b.dataset.grsEmoji);else if(e.target.closest('.toggle'))bar.classList.toggle('open')})}bar.classList.add('visible')}
@@ -153,7 +204,7 @@ if(t.closest('[data-grs-signout]')){await sb?.auth.signOut();session=null;profil
  const ro=new MutationObserver(fixResultLayer);ro.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style']});ro.observe(document.body,{childList:true,subtree:true});
  document.addEventListener('pointerup',e=>{if(room?.status==='playing'&&e.target.closest('#boardWrap')&&api()?.getMatchState?.().turn!=='you'){e.stopImmediatePropagation();e.preventDefault()}},true);
  
- window.GALRUSH_SOCIAL={open,close,onLocalAction,finishMatch,fixResultLayer,refreshReactions:updateReactionBar,getRoom:()=>room?{id:room.id,code:room.invite_code,status:room.status}:null,get status(){return backendState},get backendError(){return backendError}};
+ window.GALRUSH_SOCIAL={open,close,onLocalAction,finishMatch,fixResultLayer,refreshReactions:updateReactionBar,authenticate:authenticateCredentials,resendSignupConfirmation,getAuthState:()=>({status:backendState,error:backendError,user:session?.user?{id:session.user.id,email:session.user.email}:null,username:profile?.username||null}),signOut:socialSignOut,getCurrentUserId:()=>session?.user?.id||null,createOnlineRoom:createRoom,joinOnlineRoom:joinCode,leaveOnlineRoom:()=>leaveRoom(true),getOnlineRoom:getOnlineRoomSnapshot,getRoom:()=>room?{id:room.id,code:room.invite_code,status:room.status}:null,get status(){return backendState},get backendError(){return backendError}};
  initBackend().then(restoreRoom).catch(()=>{});return true}
 if(!attach()){document.addEventListener('DOMContentLoaded',attach,{once:true});const watcher=new MutationObserver(()=>{if(attach())watcher.disconnect()});watcher.observe(document.documentElement,{childList:true,subtree:true})}
 })();
