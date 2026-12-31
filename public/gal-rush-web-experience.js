@@ -40,7 +40,7 @@ function applyOnlineRoom(row,userId){
  }
  game.turn=row.turn_user_id===row.host_user_id?0:1;
  if(row.status==='completed')game.status='finished';
- paused=false;el('[data-pause-modal]').hidden=true;el('[data-settings-modal]').hidden=true;showScreen('match');updateHud();
+ paused=false;el('[data-online-modal]').hidden=true;el('[data-pause-modal]').hidden=true;el('[data-settings-modal]').hidden=true;showScreen('match');updateHud();
  requestAnimationFrame(()=>{resizeBoard();if(!metrics?.board)setTimeout(resizeBoard,60)});
  drawBoard();
  if(row.status==='completed'){const winner=row.winner_user_id===row.host_user_id?0:1;showGameResult(winner);}
@@ -233,7 +233,7 @@ function storeProductMarkup(key,title,description,icon){
 function renderStore(){
  const content=el('[data-store-content]');if(!content)return;
  const platform=window.GALRUSH_PLATFORM||{},api=window.GALRUSH_PURCHASES;
- const signed=!!api?.isAuthenticated?.();
+ const signed=!!api?.isAuthenticated?.()||!!window.GALRUSH_SOCIAL?.getAuthState?.().user;
  const status=platform.paymentsReady
   ? (signed?'Аккаунт GAL RUSH подключён. Покупки будут привязаны к нему.':'Войдите или создайте аккаунт GAL RUSH, чтобы покупки сохранялись и восстанавливались.')
   : (platform.ready?'Платёжный каталог Яндекс Игр ещё загружается.':'Ожидаем подключения SDK Яндекс Игр.');
@@ -273,7 +273,8 @@ async function watchRewardedCoins(button){
 }
 async function purchaseStoreProduct(key,button){
  const api=window.GALRUSH_PURCHASES;
- if(!api?.isAuthenticated?.()){openStoreAccount();return;}
+ if(!api?.isAuthenticated?.()&&!window.GALRUSH_SOCIAL?.getAuthState?.().user){openStoreAccount();return;}
+ try{await api?.refresh?.()}catch{}
  if(!api?.purchase){setStoreMessage('Платёжный модуль недоступен. Перезагрузи игру и повтори попытку.','error');return;}
  button.disabled=true;button.textContent='ПОДТВЕРЖДАЕМ ПОКУПКУ…';
  try{
@@ -319,7 +320,8 @@ function renderAccount(){
  '<div class="gw-form-field"><label for="gwAccountEmail">EMAIL</label><input id="gwAccountEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"></div>'+
  '<div class="gw-form-field"><label for="gwAccountPassword">ПАРОЛЬ · НЕ МЕНЕЕ 8 СИМВОЛОВ</label><input id="gwAccountPassword" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" minlength="8" placeholder="Введи пароль"></div>'+
  '<div class="gw-account-message" data-tone="'+(state.status==='error'?'error':accountTone)+'">'+escapeStoreText(message)+'</div>'+
- '<button class="gw-account-submit" type="button" data-account-submit '+(ready?'':'disabled')+'>'+(ready?(signup?'СОЗДАТЬ АККАУНТ':'ВОЙТИ В АККАУНТ'):'ПОДКЛЮЧЕНИЕ…')+'</button>'+
+ '<button class="gw-account-submit" type="button" data-account-submit '+(ready?'':'disabled')+'>'+(ready?(signup?'СОЗДАТЬ АККАУНТ':'ВОЙТИ В АККАУНТ'):(state.status==='error'?'СЕРВИС НЕДОСТУПЕН':'ПОДКЛЮЧЕНИЕ…'))+'</button>'+
+ (state.status==='error'?'<button class="gw-account-secondary" type="button" data-account-retry>ПОВТОРИТЬ ПОДКЛЮЧЕНИЕ</button>':'')+
  '<p class="gw-account-note">Не используй пароль от Яндекс ID. Это отдельный игровой аккаунт GAL RUSH. Подтверждение email может потребоваться для регистрации.</p>';
 }
 async function submitAccount(){
@@ -376,7 +378,7 @@ function renderOnlineLobby(){
   content.innerHTML='<div class="gw-online-status">Соперник подключён. Онлайн-партия уже запускается.</div>';
   return;
  }
- content.innerHTML='<div class="gw-online-status">Создай комнату и отправь шестизначный код другу. Или введи код, который прислал тебе соперник.</div><button class="gw-account-submit" type="button" data-online-create>СОЗДАТЬ КОМНАТУ</button><div class="gw-form-field"><label for="gwOnlineCode">КОД КОМНАТЫ</label><input id="gwOnlineCode" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Например, A1B2C3"></div><button class="gw-account-secondary" type="button" data-online-join>ПОДКЛЮЧИТЬСЯ ПО КОДУ</button>';
+ content.innerHTML='<div class="gw-online-status">Создай комнату и отправь шестизначный код другу. Или введи код, который прислал тебе соперник.</div>'+(onlineMessage?'<div class="gw-account-message" data-tone="'+onlineTone+'">'+escapeStoreText(onlineMessage)+'</div>':'')+'<button class="gw-account-submit" type="button" data-online-create>СОЗДАТЬ КОМНАТУ</button><div class="gw-form-field"><label for="gwOnlineCode">КОД КОМНАТЫ</label><input id="gwOnlineCode" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Например, A1B2C3"></div><button class="gw-account-secondary" type="button" data-online-join>ПОДКЛЮЧИТЬСЯ ПО КОДУ</button>';
 }
 async function createOnlineRoom(){
  const button=el('[data-online-create]');if(button){button.disabled=true;button.textContent='СОЗДАЁМ КОМНАТУ…'}
@@ -494,6 +496,7 @@ if(b.hasAttribute('data-open-account'))openAccount();
 if(b.hasAttribute('data-close-account'))closeAccount();
 if(b.hasAttribute('data-account-mode')){accountMode=b.dataset.accountMode;accountMessage='';accountTone='';renderAccount()}
 if(b.hasAttribute('data-account-submit'))await submitAccount();
+if(b.hasAttribute('data-account-retry')){await window.GALRUSH_SOCIAL?.retryBackend?.();renderAccount()}
 if(b.hasAttribute('data-account-resend'))await resendAccountConfirmation();
 if(b.hasAttribute('data-account-back')){accountPendingEmail='';accountMode='signin';accountMessage='';accountTone='';renderAccount()}
 if(b.hasAttribute('data-account-signout'))await signOutAccount();
