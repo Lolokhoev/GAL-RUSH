@@ -402,7 +402,8 @@ async function copyOnlineCode(){
  renderOnlineLobby();
 }
 
-function canLocalAct(){if(!game||game.status!=='playing')return false;if(game.mode==='local')return true;if(game.mode==='online')return game.turn===game.online.localIndex;return game.turn===0}\nfunction sound(kind){if(!settings.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audio||=new Audio();if(audio.state==='suspended')audio.resume();const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=kind==='wall'?220:kind==='win'?660:420;gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.08,audio.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.16);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.17)}catch{}}
+function canLocalAct(){if(!game||game.status!=='playing')return false;if(game.mode==='local')return true;if(game.mode==='online')return game.turn===game.online.localIndex;return game.turn===0}
+function sound(kind){if(!settings.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audio||=new Audio();if(audio.state==='suspended')audio.resume();const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=kind==='wall'?220:kind==='win'?660:420;gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.08,audio.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.16);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.17)}catch{}}
 function setStatus(message){el('[data-game-status]').textContent=message}
 function animateMove(index,from,to){if(!settings.animations){game.animation=null;return}game.animation={index,from,to,start:performance.now(),duration:240}}
 function goalReached(p,index){if(game.mode==='center')return p.x===4&&p.y===4;if(game.mode==='race')return p.y===0;return index===0?p.y===0:p.y===8}
@@ -484,10 +485,24 @@ function exitMatch(closeRoom=true){if(game?.mode==='online'&&closeRoom)window.GA
 function toggleAction(action){if(!game||!canLocalAct()||game.status!=='playing')return;game.action=action;el('[data-action-mode="move"]').classList.toggle('active',action==='move');el('[data-action-mode="wall"]').classList.toggle('active',action==='wall');el('.gw-wall-tools').hidden=action!=='wall';setStatus(action==='move'?'Выбери подсвеченную клетку для хода.':'Выбери место на поле для препятствия.');drawBoard()}
 app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
 if(b.hasAttribute('data-open-wizard')){startWizard();sound('move')}
+if(b.hasAttribute('data-start-local')){selection.mode='local';selection.obstacles='limited';selection.difficulty='normal';beginGame();sound('move')}
+if(b.hasAttribute('data-open-online'))openOnlineLobby();
 if(b.hasAttribute('data-open-settings')||b.hasAttribute('data-match-settings'))openSettings();
 if(b.hasAttribute('data-open-store'))openStore();
 if(b.hasAttribute('data-close-store'))closeStore();
-if(b.hasAttribute('data-open-account'))openStoreAccount();
+if(b.hasAttribute('data-open-account'))openAccount();
+if(b.hasAttribute('data-close-account'))closeAccount();
+if(b.hasAttribute('data-account-mode')){accountMode=b.dataset.accountMode;accountMessage='';accountTone='';renderAccount()}
+if(b.hasAttribute('data-account-submit'))await submitAccount();
+if(b.hasAttribute('data-account-resend'))await resendAccountConfirmation();
+if(b.hasAttribute('data-account-back')){accountPendingEmail='';accountMode='signin';accountMessage='';accountTone='';renderAccount()}
+if(b.hasAttribute('data-account-signout'))await signOutAccount();
+if(b.hasAttribute('data-online-login')){closeOnlineLobby();openAccount('online')}
+if(b.hasAttribute('data-close-online'))closeOnlineLobby();
+if(b.hasAttribute('data-online-create'))await createOnlineRoom();
+if(b.hasAttribute('data-online-join'))await joinOnlineRoom();
+if(b.hasAttribute('data-online-copy'))await copyOnlineCode();
+if(b.hasAttribute('data-online-leave'))await leaveOnlineRoom();
 if(b.hasAttribute('data-store-buy'))await purchaseStoreProduct(b.dataset.storeBuy,b);
 if(b.hasAttribute('data-store-rewarded'))await watchRewardedCoins(b);
 if(b.hasAttribute('data-close-settings'))closeSettings();
@@ -501,9 +516,10 @@ if(b.hasAttribute('data-start-game'))beginGame();
 if(b.hasAttribute('data-pref')){settings[b.dataset.pref]=!settings[b.dataset.pref];saveSettings();setTheme()}
 if(b.hasAttribute('data-theme-choice')){settings.theme=b.dataset.themeChoice;saveSettings();setTheme();if(game)drawBoard()}
 if(b.hasAttribute('data-pause')){paused=true;clearTimeout(botTimer);el('[data-pause-modal]').hidden=false}
-if(b.hasAttribute('data-resume')){paused=false;el('[data-pause-modal]').hidden=true;if(game&&game.turn===1)botTimer=setTimeout(botTurn,settings.animations?220:70)}
+if(b.hasAttribute('data-resume')){paused=false;el('[data-pause-modal]').hidden=true;if(game&&game.mode!=='local'&&game.mode!=='online'&&game.turn===1)botTimer=setTimeout(botTurn,settings.animations?220:70)}
 if(b.hasAttribute('data-exit-match'))exitMatch();
 if(b.hasAttribute('data-restart')){
+  if(game?.mode==='online'){exitMatch();openOnlineLobby();return;}
   const ads=window.GALRUSH_ADS;
   if(window.GALRUSH_PLATFORM?.isYandexGames&&ads?.enabled&&typeof ads.showAdBreak==='function'){
     try{await ads.showAdBreak()}catch(error){console.warn('GAL RUSH could not show the between-match ad:',error)}
@@ -515,9 +531,10 @@ if(b.hasAttribute('data-orientation')){game.orientation=b.dataset.orientation;ap
 });
 canvas.addEventListener('pointerup',boardClick);
 canvas.addEventListener('click',boardClick);
-canvas.addEventListener('pointermove',()=>{canvas.style.cursor=game?.action==='wall'&&game.turn===0?'crosshair':'default'});
+canvas.addEventListener('pointermove',()=>{canvas.style.cursor=game?.action==='wall'&&canLocalAct()?'crosshair':'default'});
 window.addEventListener('resize',resizeBoard);
-['galrush:platform-ready','galrush:entitlements-updated','galrush:session-updated'].forEach(name=>document.addEventListener(name,()=>{if(!el('[data-store-modal]').hidden)renderStore()}));
+['galrush:platform-ready','galrush:entitlements-updated','galrush:session-updated'].forEach(name=>document.addEventListener(name,()=>{if(!el('[data-store-modal]').hidden)renderStore();if(!el('[data-account-modal]').hidden)renderAccount()}));
+document.addEventListener('galrush:online-room-updated',()=>{if(!el('[data-online-modal]').hidden)renderOnlineLobby()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!el('[data-settings-modal]').hidden)closeSettings();else if(!el('[data-pause-modal]').hidden){paused=false;el('[data-pause-modal]').hidden=true}else if(app.dataset.screen==='match'&&game){paused=true;el('[data-pause-modal]').hidden=false}}});
 window.GALRUSH_WEB_EXPERIENCE=Object.freeze({version:'4.0.0',getSettings:()=>({...settings}),getState:()=>game?{mode:game.mode,difficulty:game.difficulty,infinite:game.infinite,turn:game.turn,status:game.status,animating:!!game.animation,players:game.players.map(p=>({...p})),walls:game.walls.length,online:game.online?{...game.online}:null,board:metrics?.board?{...metrics.board}:null}:null,start:beginGame,openSettings,applyOnlineRoom,backToMenu:exitMatch});
 showScreen('home');
