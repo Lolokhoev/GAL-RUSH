@@ -125,7 +125,7 @@ const tags = offlineBuild ? [
   '<script src="./gal-rush-home-3.0.2.js" defer></script>',
   '<script src="./gal-rush-season-pass-3.1.0.js" defer></script>',
   '<script src="./gal-rush-backend-config.js" defer></script>',
-  '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1" defer></script>',
+  '<script type="module" src="./src/supabase-browser.js"></script>',
   '<script src="./gal-rush-competitive-3.2.0.js" defer></script>',
   ...(yandexBuild ? ['<script src="./gal-rush-yandex-sdk.js" defer></script>'] : []),
   '<script src="./gal-rush-social-3.3.0.js" defer></script>',
