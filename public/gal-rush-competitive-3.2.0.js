@@ -295,7 +295,7 @@
     #grV2 .gr32-entry{width:100%;display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #d5e2f5;border-radius:18px;background:linear-gradient(112deg,#18355f,#2865bb 75%,#3985dc);color:#fff;text-align:left;box-shadow:0 10px 24px #1f4d9022}
     #grV2 .gr32-entry-icon{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:13px;background:#ffffff20;font-size:21px}
     #grV2 .gr32-entry-copy{flex:1;min-width:0}#grV2 .gr32-entry-copy b{display:block;font-size:13px;font-weight:950}#grV2 .gr32-entry-copy small{display:block;margin-top:4px;color:#d9e8ff;font-size:9px;line-height:1.35}#grV2 .gr32-entry-arrow{font-size:23px}
-    #gr32-modal{position:fixed;inset:0;z-index:22000;display:none;align-items:center;justify-content:center;padding:9px;box-sizing:border-box;background:#10213eb8;backdrop-filter:blur(8px);font-family:inherit;color:#1c3049}
+    #gr32-modal{position:fixed;inset:0;z-index:2147483645;display:none;align-items:center;justify-content:center;padding:9px;box-sizing:border-box;background:#10213eb8;backdrop-filter:blur(8px);font-family:inherit;color:#1c3049}
     #gr32-modal.open{display:flex}#gr32-modal .panel{width:min(720px,100%);height:min(880px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid #dbe5f1;border-radius:22px;background:#f6f8fc;box-shadow:0 24px 80px #06152f55}
     #gr32-modal .head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-bottom:1px solid #e4eaf2}
     #gr32-modal .brand{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#e8f0ff;color:#2464d1;font-size:18px}
@@ -426,7 +426,10 @@
     const auth=currentUser
       ? '<article class="card"><h3>Игровой аккаунт подключён</h3><p>' + esc(currentUser.email || 'Гостевой аккаунт') + '</p><p class="muted">Профиль и социальные функции доступны через GAL RUSH Social.</p><button class="btn secondary" type="button" data-auth-signout>ВЫЙТИ</button></article>'
       : '<article class="card"><h3>Игровой аккаунт</h3><p>Создай аккаунт или войди, чтобы сохранять прогресс.</p><div class="field"><label for="gr32-email">EMAIL</label><input id="gr32-email" type="email" autocomplete="email" placeholder="name@example.com"></div><div class="field"><label for="gr32-password">ПАРОЛЬ</label><input id="gr32-password" type="password" autocomplete="current-password" minlength="8" placeholder="Не менее 8 символов"></div><div class="payment-row"><button class="btn" type="button" data-auth-signin>ВОЙТИ</button><button class="btn secondary" type="button" data-auth-signup>СОЗДАТЬ</button></div></article>';
-    return '<article class="card"><h3>ВНУТРЕННИЕ ПОКУПКИ</h3><div class="notice">Покупки за реальные деньги — <b>СКОРО</b>. Сейчас GAL RUSH зарабатывает на рекламе. Косметические предметы за игровые GC доступны в магазине.</div></article>' + auth;
+    const purchaseNotice = window.GALRUSH_PLATFORM?.isYandexGames
+      ? '<div class="notice">Покупки в этой версии оформляются через Яндекс Игры. Войди в игровой аккаунт, чтобы привязать покупки и восстановить их после перезапуска. Каталог товаров находится в магазине на главном экране GAL RUSH.</div>'
+      : '<div class="notice">Покупки за реальные деньги — <b>СКОРО</b>. Сейчас GAL RUSH зарабатывает на рекламе. Косметические предметы за игровые GC доступны в магазине.</div>';
+    return '<article class="card"><h3>АККАУНТ И ПОКУПКИ</h3>' + purchaseNotice + '</article>' + auth;
   }
   function render() {
     if (!modal) return;
