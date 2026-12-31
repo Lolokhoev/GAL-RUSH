@@ -12,7 +12,7 @@ assert.match(web, /storeTrigger && window\.GALRUSH_PLATFORM\?\.target==='yandex-
 assert.match(web, /storeProductMarkup\('no_ads'/, 'The store must render the no_ads product.');
 assert.match(web, /storeProductMarkup\('season_pass'/, 'The store must render the season_pass product.');
 assert.match(web, /api\?\.getProduct\?\.\(key\)/, 'Product prices/details must come from the Yandex catalog.');
-assert.match(web, /api\?\.purchase\(key\)/, 'Purchases must use the Yandex purchase adapter.');
+assert.match(web, /api\.purchase\(key\)/, 'Purchases must use the Yandex purchase adapter.');
 assert.match(web, /window\.GALRUSH_COMPETITIVE\?\.open\('payments'\)/,
   'The store must link to the existing GAL RUSH account sign-in UI.');
 assert.match(web, /galrush:platform-ready/);
