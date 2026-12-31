@@ -36,11 +36,11 @@ const injected = `<script>
       const firstCard = track.querySelector('.gr31-tier');
       if (!firstCard || firstCard.getBoundingClientRect().width >= track.getBoundingClientRect().width) throw new Error('Reward cards must form a sideways carousel, not a vertical list.');
       const next = modal.querySelector('[data-gr31-track-next]');
+      track.scrollTo({left:0,behavior:'instant'});
+      await wait(40);
       next.click();
       await wait(650);
       if (track.scrollLeft <= 0) throw new Error('The next arrow did not scroll the rewards track horizontally.');
-      track.scrollTo({left:0,behavior:'instant'});
-      await wait(30);
       const premiumProducts = [...modal.querySelectorAll('.gr31-product')];
       const noAds = premiumProducts.find(node => node.textContent.includes('БЕЗ РЕКЛАМЫ'));
       const noAdsButton = noAds?.querySelector('[data-gr31-buy="no_ads"]');
