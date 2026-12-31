@@ -54,6 +54,29 @@
     #gr31-season-modal .gr31-note{padding:10px 11px;margin-top:10px;border:1px solid #e1e9f2;border-radius:12px;background:#fff;color:#7c8ca1;font-size:8px;line-height:1.5}
     #gr31-season-modal .gr31-toast{position:sticky;bottom:0;margin:8px 0 0;padding:10px;border-radius:11px;background:#e8f7ef;color:#18734e;font-size:9px;font-weight:850}
     @media(max-width:420px){#gr31-season-modal{padding:0}#gr31-season-modal .gr31-panel{height:100%;border-radius:0}#gr31-season-modal .gr31-body{padding:9px}#gr31-season-modal .gr31-hero{padding:12px}#gr31-season-modal .gr31-level{font-size:24px}#gr31-season-modal .gr31-premium{padding:10px}#gr31-season-modal .gr31-tier{padding:8px}#gr31-season-modal .gr31-reward{padding:7px}}
+    #gr31-season-modal .gr31-track-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 2px 9px}
+    #gr31-season-modal .gr31-track-title{min-width:0}
+    #gr31-season-modal .gr31-track-title b{display:block;color:#718198;font-size:10px;font-weight:1000;letter-spacing:1px}
+    #gr31-season-modal .gr31-track-title small{display:block;margin-top:3px;color:#8a98ab;font-size:8px}
+    #gr31-season-modal .gr31-track-controls{display:flex;align-items:center;gap:6px;flex:none}
+    #gr31-season-modal .gr31-track-count{min-width:42px;text-align:center;color:#5e718b;font-size:9px;font-weight:950;font-variant-numeric:tabular-nums}
+    #gr31-season-modal .gr31-track-arrow{width:34px;height:34px;border:1px solid #dce5f0;border-radius:11px;background:linear-gradient(145deg,#fff,#edf3fb);color:#2866bd;font-size:20px;font-weight:900;box-shadow:0 4px 10px #173a6014}
+    #gr31-season-modal .gr31-track-arrow:disabled{opacity:.35;box-shadow:none}
+    #gr31-season-modal .gr31-list{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:3px 2px 13px;scroll-snap-type:x mandatory;scroll-padding:2px;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:thin;scrollbar-color:#9bb6d5 #e8eef6;-webkit-overflow-scrolling:touch}
+    #gr31-season-modal .gr31-tier{flex:0 0 min(84%,300px);min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:12px;border:1px solid #dce6f2;border-radius:17px;background:linear-gradient(155deg,#fff 0%,#f8fbff 65%,#eef4fb 100%);box-shadow:0 8px 18px #204a8010,inset 0 1px 1px #fff}
+    #gr31-season-modal .gr31-tier-top{min-height:28px}
+    #gr31-season-modal .gr31-tier-top b{font-size:12px}
+    #gr31-season-modal .gr31-tier-status{font-size:8px}
+    #gr31-season-modal .gr31-rewards{grid-template-columns:1fr 1fr;gap:8px}
+    #gr31-season-modal .gr31-reward{min-height:114px;padding:10px;border-radius:13px;display:flex;flex-direction:column;align-items:stretch}
+    #gr31-season-modal .gr31-reward strong{flex:1;min-height:32px;font-size:10px}
+    #gr31-season-modal .gr31-claim,#gr31-season-modal .gr31-lock{min-height:34px;font-size:8px}
+    #gr31-season-modal .gr31-tier:before{content:"";display:block;width:34px;height:4px;margin:0 auto 10px;border-radius:8px;background:linear-gradient(90deg,#9cc8ff,#3479d9);opacity:.8}
+    #gr31-season-modal .gr31-list::-webkit-scrollbar{height:5px}
+    #gr31-season-modal .gr31-list::-webkit-scrollbar-track{background:#e8eef6;border-radius:10px}
+    #gr31-season-modal .gr31-list::-webkit-scrollbar-thumb{background:#9bb6d5;border-radius:10px}
+    @media(max-width:420px){#gr31-season-modal .gr31-tier{flex-basis:86%;padding:10px}#gr31-season-modal .gr31-track-arrow{width:32px;height:32px}#gr31-season-modal .gr31-reward{min-height:106px;padding:8px}}
+
   `;
 
 function escapePurchaseText(value){
@@ -122,8 +145,30 @@ function purchaseButtonMarkup(productKey,defaultLabel){
       '<div class="gr31-products"><article class="gr31-product"><b>ПРЕМИУМ-ПРОПУСК</b><small>Открывает весь премиум-трек этого сезона.</small>' + purchaseButtonMarkup('season_pass','КУПИТЬ ПРОПУСК') + '</article>' +
       '<article class="gr31-product"><b>БЕЗ РЕКЛАМЫ</b><small>' + noAdsDescription + '</small>' + purchaseButtonMarkup('no_ads','ОТКРЫТЬ ОПЛАТУ') + '</article></div>' +
       '<p class="gr31-explain">' + paymentExplanation + '</p></section>' +
-      '<div class="gr31-track-head"><b>30 УРОВНЕЙ НАГРАД</b><span>Матчи против ИИ дают сезонный XP</span></div><div class="gr31-list">' + rows + '</div>' +
+      '<div class="gr31-track-toolbar"><div class="gr31-track-title"><b>ДОРОЖКА НАГРАД · ЛИСТАЙ ВБОК</b><small>Проведи пальцем вправо или влево, чтобы открыть уровни</small></div><div class="gr31-track-controls"><button type="button" class="gr31-track-arrow" data-gr31-track-prev aria-label="Предыдущий уровень">‹</button><span class="gr31-track-count" data-gr31-track-count>01 / 30</span><button type="button" class="gr31-track-arrow" data-gr31-track-next aria-label="Следующий уровень">›</button></div></div><div class="gr31-list" data-gr31-track>' + rows + '</div>' +
       '<div class="gr31-note">Прогресс первого сезона сохраняется на этом устройстве и включается в файл резервной копии профиля. Перенос между устройствами автоматически пока не работает. ' + adExplanation + '</div>';
+    const track=$('[data-gr31-track]',modal.querySelector('.gr31-body'));
+    if(track){track.addEventListener('scroll',updateTrackNav,{passive:true});const active=Math.max(0,Math.min(29,(Number(s.level)||1)-1));const card=track.querySelectorAll('.gr31-tier')[active];if(card)requestAnimationFrame(()=>{track.scrollLeft=Math.max(0,card.offsetLeft-track.offsetLeft);updateTrackNav()});}
+    requestAnimationFrame(updateTrackNav);
+  }
+  function updateTrackNav(){
+    const modal=$('#gr31-season-modal',root),track=$('[data-gr31-track]',modal);
+    if(!track)return;
+    const cards=[...track.querySelectorAll('.gr31-tier')];
+    const count=$('[data-gr31-track-count]',modal),prev=$('[data-gr31-track-prev]',modal),next=$('[data-gr31-track-next]',modal);
+    if(!cards.length)return;
+    const first=cards.findIndex(card=>card.offsetLeft+card.offsetWidth>track.scrollLeft+track.clientLeft+4);
+    const index=Math.max(0,first<0?cards.length-1:first);
+    if(count)count.textContent=String(index+1).padStart(2,'0')+' / '+String(cards.length).padStart(2,'0');
+    if(prev)prev.disabled=track.scrollLeft<=3;
+    if(next)next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-3;
+  }
+  function moveTrack(direction){
+    const modal=$('#gr31-season-modal',root),track=$('[data-gr31-track]',modal);
+    if(!track)return;
+    const card=track.querySelector('.gr31-tier');
+    const step=(card?.getBoundingClientRect().width||260)+10;
+    track.scrollBy({left:step*direction,behavior:'smooth'});
   }
   function open() {
     const modal = $('#gr31-season-modal', root);
@@ -150,6 +195,8 @@ function purchaseButtonMarkup(productKey,defaultLabel){
     root.addEventListener('click', event => {
       if (event.target.closest('[data-gr31-open]')) { event.preventDefault(); open(); return; }
       if (event.target.closest('[data-gr31-close]') || event.target === modal) { close(); return; }
+      if (event.target.closest('[data-gr31-track-prev]')) { moveTrack(-1); return; }
+      if (event.target.closest('[data-gr31-track-next]')) { moveTrack(1); return; }
       const buy = event.target.closest('[data-gr31-buy]');
       if (buy) {
         event.preventDefault();
