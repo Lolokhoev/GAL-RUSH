@@ -237,7 +237,7 @@ function renderStore(){
  const status=platform.paymentsReady
   ? (signed?'Аккаунт GAL RUSH подключён. Покупки будут привязаны к нему.':'Войдите или создайте аккаунт GAL RUSH, чтобы покупки сохранялись и восстанавливались.')
   : (platform.ready?'Платёжный каталог Яндекс Игр ещё загружается.':'Ожидаем подключения SDK Яндекс Игр.');
- const button=signed?'':'<button type="button" data-open-account>Войти</button>';
+ const button=signed?'':'<button type="button" data-open-account-store>Войти</button>';
  const platformNote=platform.paymentsReady?'Каталог Яндекс Игр подключён. Цены загружаются из карточки игры.':'Покупки появятся после подключения платёжного каталога и публикации товаров в Консоли.';
  const productCards=[
   storeProductMarkup('no_ads','Без межматчевой рекламы','Отключает полноэкранную рекламу, которую сама игра показывает между партиями. Стартовая реклама Яндекса, баннеры и добровольное видео остаются.','◈'),
@@ -496,6 +496,7 @@ if(b.hasAttribute('data-open-settings')||b.hasAttribute('data-match-settings'))o
 if(b.hasAttribute('data-open-store'))openStore();
 if(b.hasAttribute('data-close-store'))closeStore();
 if(b.hasAttribute('data-open-account'))openAccount();
+if(b.hasAttribute('data-open-account-store'))openAccount('store');
 if(b.hasAttribute('data-close-account'))closeAccount();
 if(b.hasAttribute('data-account-mode')){accountMode=b.dataset.accountMode;accountMessage='';accountTone='';renderAccount()}
 if(b.hasAttribute('data-account-submit'))await submitAccount();
