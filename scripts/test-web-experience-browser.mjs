@@ -145,8 +145,12 @@ const injected = `<script>
       passTrack.scrollTo({left:0,behavior:'instant'});await wait(40);passNext.click();await wait(650);
       if(passTrack.scrollLeft<=0)throw new Error('Season pass next control did not scroll the reward cards.');
       passModal.querySelector('[data-gr31-close]').click();await wait(60);
-      const sentOnlineActions=[];
+      const sentOnlineActions=[],authAttempts=[],passwordResetEmails=[];
+      let fakeAuthUser=null;
       window.GALRUSH_SOCIAL={
+        getAuthState(){return{status:'ready',user:fakeAuthUser,username:fakeAuthUser?'e2e_player':null}},
+        async authenticate(payload){authAttempts.push(payload);fakeAuthUser={id:'e2e-user',email:payload.email};return{ok:true,user:fakeAuthUser,username:payload.username||'e2e_player'}},
+        async requestPasswordReset(email){passwordResetEmails.push(email);return{ok:true}},
         async onLocalAction(action){sentOnlineActions.push(action);return{ok:true}},
         async finishMatch(){return{ok:true}},
         async leaveOnlineRoom(){return{ok:true}}
@@ -160,7 +164,20 @@ const injected = `<script>
       if (sentOnlineActions.length!==1||sentOnlineActions[0].type!=='move'||sentOnlineActions[0].to.x!==4||sentOnlineActions[0].to.y!==7) throw new Error('Online player action was not sent to the server bridge.');
       const onlineAfterMove=window.GALRUSH_WEB_EXPERIENCE.getState();
       if(onlineAfterMove.turn!==1) throw new Error('Online turn was not handed to the remote player.');
-      report({passed:errors.length===0,modes:['race','classic','center','local','online'],seasonPassHorizontalSwipe:true,difficulty:['hard','normal','easy'],obstacles:['infinite','limited'],settings:prefs,moveAndBot:true,wallPlacement:true,localHotseat:true,onlineRoomRestore:true,onlineActionSync:true,errors});
+      click('[data-open-account]');
+      click('[data-account-mode="signup"]');
+      document.getElementById('gwAccountUsername').value='e2e_player';
+      document.getElementById('gwAccountEmail').value='e2e@example.com';
+      document.getElementById('gwAccountPassword').value='test-password-123';
+      click('[data-account-submit]');
+      await wait(100);
+      if(!authAttempts.length||authAttempts[0].mode!=='signup'||authAttempts[0].username!=='e2e_player'||authAttempts[0].email!=='e2e@example.com') throw new Error('The registration form did not submit email, password and username to the account service.');
+      click('[data-open-account]');
+      document.getElementById('gwAccountEmail').value='e2e@example.com';
+      click('[data-account-forgot]');
+      await wait(80);
+      if(passwordResetEmails[0]!=='e2e@example.com')throw new Error('The password recovery button did not request an email reset.');
+      report({passed:errors.length===0,modes:['race','classic','center','local','online'],seasonPassHorizontalSwipe:true,difficulty:['hard','normal','easy'],obstacles:['infinite','limited'],settings:prefs,moveAndBot:true,wallPlacement:true,localHotseat:true,onlineRoomRestore:true,onlineActionSync:true,registrationUi:true,passwordRecovery:true,errors});
     } catch (error) {
       report({passed:false,error:String(error && error.stack || error),errors});
     }
