@@ -149,7 +149,7 @@ const injected = `<script>
       let fakeAuthUser=null;
       window.GALRUSH_SOCIAL={
         getAuthState(){return{status:'ready',user:fakeAuthUser,username:fakeAuthUser?'e2e_player':null}},
-        async authenticate(payload){authAttempts.push(payload);fakeAuthUser={id:'e2e-user',email:payload.email};return{ok:true,user:fakeAuthUser,username:payload.username||'e2e_player'}},
+        async authenticate(payload){authAttempts.push(payload);return{ok:true,user:{id:'e2e-user',email:payload.email},username:payload.username||'e2e_player'}},
         async requestPasswordReset(email){passwordResetEmails.push(email);return{ok:true}},
         async onLocalAction(action){sentOnlineActions.push(action);return{ok:true}},
         async finishMatch(){return{ok:true}},
