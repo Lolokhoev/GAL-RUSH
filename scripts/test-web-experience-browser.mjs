@@ -122,7 +122,31 @@ const injected = `<script>
       await exitMatch();
       const center = await startMode('center','easy','limited');
       if (center.players[0].x !== 4 || center.players[0].y !== 8 || center.players[1].x !== 4 || center.players[1].y !== 0) throw new Error('Center mode has incorrect starting positions.');
-      report({passed:errors.length===0,modes:['race','classic','center'],difficulty:['hard','normal','easy'],obstacles:['infinite','limited'],settings:prefs,moveAndBot:true,wallPlacement:true,errors});
+      await exitMatch();
+      const local = await startMode('local','normal','limited');
+      if (local.players[0].x !== 4 || local.players[0].y !== 8 || local.players[1].x !== 4 || local.players[1].y !== 0) throw new Error('Local two-player mode has incorrect starting positions.');
+      tapCell(4,7);
+      if (window.GALRUSH_WEB_EXPERIENCE.getState().turn !== 1) throw new Error('Local two-player turn did not pass to player 2.');
+      tapCell(4,1);
+      const localAfterTwoMoves = window.GALRUSH_WEB_EXPERIENCE.getState();
+      if (localAfterTwoMoves.turn !== 0 || localAfterTwoMoves.players[0].moves !== 1 || localAfterTwoMoves.players[1].moves !== 1) throw new Error('Local two-player mode did not alternate both turns.');
+      await exitMatch();
+      const sentOnlineActions=[];
+      window.GALRUSH_SOCIAL={
+        async onLocalAction(action){sentOnlineActions.push(action);return{ok:true}},
+        async finishMatch(){return{ok:true}},
+        async leaveOnlineRoom(){return{ok:true}}
+      };
+      const onlineRoom={id:'e2e-room',status:'playing',host_user_id:'test-host',guest_user_id:'test-guest',turn_user_id:'test-host',version:1,game_state:{actions:[]}};
+      if (!window.GALRUSH_WEB_EXPERIENCE.applyOnlineRoom(onlineRoom,'test-host')) throw new Error('Online room could not be restored on the modern board.');
+      const onlineStart=window.GALRUSH_WEB_EXPERIENCE.getState();
+      if (onlineStart.mode!=='online'||onlineStart.online.localIndex!==0||onlineStart.turn!==0) throw new Error('Online host seat or initial turn is incorrect.');
+      tapCell(4,7);
+      await wait(100);
+      if (sentOnlineActions.length!==1||sentOnlineActions[0].type!=='move'||sentOnlineActions[0].to.x!==4||sentOnlineActions[0].to.y!==7) throw new Error('Online player action was not sent to the server bridge.');
+      const onlineAfterMove=window.GALRUSH_WEB_EXPERIENCE.getState();
+      if(onlineAfterMove.turn!==1) throw new Error('Online turn was not handed to the remote player.');
+      report({passed:errors.length===0,modes:['race','classic','center','local','online'],difficulty:['hard','normal','easy'],obstacles:['infinite','limited'],settings:prefs,moveAndBot:true,wallPlacement:true,localHotseat:true,onlineRoomRestore:true,onlineActionSync:true,errors});
     } catch (error) {
       report({passed:false,error:String(error && error.stack || error),errors});
     }
