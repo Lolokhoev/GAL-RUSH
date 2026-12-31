@@ -33,8 +33,13 @@ const injected = `<script>
     await wait(30);
     click('[data-obstacle-choice="' + obstacle + '"]');
     click('[data-start-game]');
-    await wait(120);
-    const state = window.GALRUSH_WEB_EXPERIENCE.getState();
+    let state = window.GALRUSH_WEB_EXPERIENCE.getState();
+    const boardWaitStarted = Date.now();
+    while ((!state?.board || !state.board.cell) && Date.now() - boardWaitStarted < 1800) {
+      window.dispatchEvent(new Event('resize'));
+      await wait(40);
+      state = window.GALRUSH_WEB_EXPERIENCE.getState();
+    }
     if (!state || state.status !== 'playing' || state.mode !== mode || state.difficulty !== difficulty || state.infinite !== (obstacle === 'infinite')) {
       throw new Error('Game setup mismatch: ' + JSON.stringify(state));
     }
