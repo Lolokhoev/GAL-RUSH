@@ -321,6 +321,7 @@ function renderAccount(){
  '<div class="gw-form-field"><label for="gwAccountPassword">ПАРОЛЬ · НЕ МЕНЕЕ 8 СИМВОЛОВ</label><input id="gwAccountPassword" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" minlength="8" placeholder="Введи пароль"></div>'+
  '<div class="gw-account-message" data-tone="'+(state.status==='error'?'error':accountTone)+'">'+escapeStoreText(message)+'</div>'+
  '<button class="gw-account-submit" type="button" data-account-submit '+(ready?'':'disabled')+'>'+(ready?(signup?'СОЗДАТЬ АККАУНТ':'ВОЙТИ В АККАУНТ'):(state.status==='error'?'СЕРВИС НЕДОСТУПЕН':'ПОДКЛЮЧЕНИЕ…'))+'</button>'+
+ (!signup?'<button class="gw-account-secondary" type="button" data-account-forgot>ЗАБЫЛИ ПАРОЛЬ?</button>':'')+
  (state.status==='error'?'<button class="gw-account-secondary" type="button" data-account-retry>ПОВТОРИТЬ ПОДКЛЮЧЕНИЕ</button>':'')+
  '<p class="gw-account-note">Не используй пароль от Яндекс ID. Это отдельный игровой аккаунт GAL RUSH. Подтверждение email может потребоваться для регистрации.</p>';
 }
@@ -346,6 +347,12 @@ async function submitAccount(){
  if(accountAfterSuccess==='online')openOnlineLobby();
  if(accountAfterSuccess==='season')window.GALRUSH_SEASON_PASS_UI?.open?.();
  accountAfterSuccess='';
+}
+async function requestAccountPasswordReset(){
+ const email=el('#gwAccountEmail')?.value.trim()||'';
+ const result=await window.GALRUSH_SOCIAL?.requestPasswordReset?.(email);
+ accountMessage=result?.ok?'Письмо для сброса пароля отправлено. Проверь почту и папку «Спам».':(result?.message||'Не удалось отправить письмо для сброса пароля.');
+ accountTone=result?.ok?'success':'error';renderAccount();
 }
 async function resendAccountConfirmation(){
  const result=await window.GALRUSH_SOCIAL?.resendSignupConfirmation?.(accountPendingEmail);
@@ -500,6 +507,7 @@ if(b.hasAttribute('data-open-account-store'))openAccount('store');
 if(b.hasAttribute('data-close-account'))closeAccount();
 if(b.hasAttribute('data-account-mode')){accountMode=b.dataset.accountMode;accountMessage='';accountTone='';renderAccount()}
 if(b.hasAttribute('data-account-submit'))await submitAccount();
+if(b.hasAttribute('data-account-forgot'))await requestAccountPasswordReset();
 if(b.hasAttribute('data-account-retry')){await window.GALRUSH_SOCIAL?.retryBackend?.();renderAccount()}
 if(b.hasAttribute('data-account-resend'))await resendAccountConfirmation();
 if(b.hasAttribute('data-account-back')){accountPendingEmail='';accountMode='signin';accountMessage='';accountTone='';renderAccount()}
