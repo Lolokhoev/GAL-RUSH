@@ -344,6 +344,7 @@ async function submitAccount(){
  closeAccount();
  if(accountAfterSuccess==='store'){openStore();setStoreMessage('Аккаунт подключён. Каталог покупок обновлён.','success');}
  if(accountAfterSuccess==='online')openOnlineLobby();
+ if(accountAfterSuccess==='season')window.GALRUSH_SEASON_PASS_UI?.open?.();
  accountAfterSuccess='';
 }
 async function resendAccountConfirmation(){
@@ -539,6 +540,6 @@ window.addEventListener('resize',resizeBoard);
 ['galrush:platform-ready','galrush:entitlements-updated','galrush:session-updated'].forEach(name=>document.addEventListener(name,()=>{if(!el('[data-store-modal]').hidden)renderStore();if(!el('[data-account-modal]').hidden)renderAccount()}));
 document.addEventListener('galrush:online-room-updated',()=>{if(!el('[data-online-modal]').hidden)renderOnlineLobby()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!el('[data-settings-modal]').hidden)closeSettings();else if(!el('[data-pause-modal]').hidden){paused=false;el('[data-pause-modal]').hidden=true}else if(app.dataset.screen==='match'&&game){paused=true;el('[data-pause-modal]').hidden=false}}});
-window.GALRUSH_WEB_EXPERIENCE=Object.freeze({version:'4.0.0',getSettings:()=>({...settings}),getState:()=>game?{mode:game.mode,difficulty:game.difficulty,infinite:game.infinite,turn:game.turn,status:game.status,animating:!!game.animation,players:game.players.map(p=>({...p})),walls:game.walls.length,online:game.online?{...game.online}:null,board:metrics?.board?{...metrics.board}:null}:null,start:beginGame,openSettings,applyOnlineRoom,backToMenu:exitMatch});
+window.GALRUSH_WEB_EXPERIENCE=Object.freeze({version:'4.0.0',getSettings:()=>({...settings}),getState:()=>game?{mode:game.mode,difficulty:game.difficulty,infinite:game.infinite,turn:game.turn,status:game.status,animating:!!game.animation,players:game.players.map(p=>({...p})),walls:game.walls.length,online:game.online?{...game.online}:null,board:metrics?.board?{...metrics.board}:null}:null,start:beginGame,openSettings,openAccount,openStore,openOnlineLobby,applyOnlineRoom,backToMenu:exitMatch});
 showScreen('home');
 })();
