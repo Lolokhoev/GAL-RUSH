@@ -35,12 +35,13 @@ return'<div class="gw-wizard-head"><button type="button" class="gw-back" data-ba
 }
 const app=document.createElement('main');app.id='galRushWebApp';
 app.innerHTML=
-'<section class="gw-screen gw-home" data-screen="home"><header class="gw-header"><div class="gw-brand"><span class="gw-brand-mark"><i></i><i></i><i></i></span><span><b>GAL RUSH</b><small>TACTICAL BOARD GAME</small></span></div><button class="gw-icon-button" type="button" data-open-settings aria-label="Настройки"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 13.5 1.1.9-1.6 2.8-1.4-.5a7.8 7.8 0 0 1-1.6.9l-.2 1.5h-3.3l-.2-1.5a7.8 7.8 0 0 1-1.6-.9l-1.4.5-1.6-2.8 1.1-.9a7 7 0 0 1 0-1.8l-1.1-.9 1.6-2.8 1.4.5a7.8 7.8 0 0 1 1.6-.9l.2-1.5h3.3l.2 1.5a7.8 7.8 0 0 1 1.6.9l1.4-.5 1.6 2.8-1.1.9a7 7 0 0 1 0 1.8Z"/></svg></button></header><div class="gw-home-copy"><span class="gw-kicker">ТАКТИКА · ПЛАН · ПОБЕДА</span><h1>Каждый ход<br><em>имеет значение.</em></h1><p>Продумывай маршрут, ставь препятствия и опереди бота.</p></div><div class="gw-preview"><div class="gw-preview-top"><span>GAL RUSH ARENA</span><span class="gw-live"><i></i> ГОТОВ К ИГРЕ</span></div><div class="gw-preview-board"><div class="gw-preview-grid"></div><span class="gw-preview-ball one"></span><span class="gw-preview-ball two"></span><span class="gw-preview-wall"></span></div><div class="gw-preview-foot"><span>9 × 9</span><span>3 РЕЖИМА</span><span>4 УРОВНЯ ИИ</span></div></div><div class="gw-home-actions"><button class="gw-primary gw-play" type="button" data-open-wizard><span class="gw-play-icon">▶</span>Начать игру <span class="gw-arrow">→</span></button><button class="gw-secondary" type="button" data-open-settings><span>⚙</span>Настройки</button></div><p class="gw-footnote">Локальная игра · Без регистрации</p></section>'+
+'<section class="gw-screen gw-home" data-screen="home"><header class="gw-header"><div class="gw-brand"><span class="gw-brand-mark"><i></i><i></i><i></i></span><span><b>GAL RUSH</b><small>TACTICAL BOARD GAME</small></span></div><div class="gw-header-actions"><button class="gw-icon-button gw-store-trigger" type="button" data-open-store aria-label="Магазин" title="Магазин" hidden><svg viewBox="0 0 24 24"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></button><button class="gw-icon-button" type="button" data-open-settings aria-label="Настройки"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 13.5 1.1.9-1.6 2.8-1.4-.5a7.8 7.8 0 0 1-1.6.9l-.2 1.5h-3.3l-.2-1.5a7.8 7.8 0 0 1-1.6-.9l-1.4.5-1.6-2.8 1.1-.9a7 7 0 0 1 0-1.8l-1.1-.9 1.6-2.8 1.4.5a7.8 7.8 0 0 1 1.6-.9l.2-1.5h3.3l.2 1.5a7.8 7.8 0 0 1 1.6.9l1.4-.5 1.6 2.8-1.1.9a7 7 0 0 1 0 1.8Z"/></svg></button></div></header><div class="gw-home-copy"><span class="gw-kicker">ТАКТИКА · ПЛАН · ПОБЕДА</span><h1>Каждый ход<br><em>имеет значение.</em></h1><p>Продумывай маршрут, ставь препятствия и опереди бота.</p></div><div class="gw-preview"><div class="gw-preview-top"><span>GAL RUSH ARENA</span><span class="gw-live"><i></i> ГОТОВ К ИГРЕ</span></div><div class="gw-preview-board"><div class="gw-preview-grid"></div><span class="gw-preview-ball one"></span><span class="gw-preview-ball two"></span><span class="gw-preview-wall"></span></div><div class="gw-preview-foot"><span>9 × 9</span><span>3 РЕЖИМА</span><span>4 УРОВНЯ ИИ</span></div></div><div class="gw-home-actions"><button class="gw-primary gw-play" type="button" data-open-wizard><span class="gw-play-icon">▶</span>Начать игру <span class="gw-arrow">→</span></button><button class="gw-secondary" type="button" data-open-settings><span>⚙</span>Настройки</button></div><p class="gw-footnote">Локальная игра · Без регистрации</p></section>'+
 '<section class="gw-screen gw-wizard" data-screen="wizard" hidden><div id="gwWizardContent"></div></section>'+
 '<section class="gw-screen gw-match" data-screen="match" hidden><header class="gw-match-header"><button class="gw-icon-button" type="button" data-pause aria-label="Пауза">Ⅱ</button><div class="gw-match-title"><small>GAL RUSH · МАТЧ</small><b data-match-mode></b></div><button class="gw-icon-button" type="button" data-match-settings aria-label="Настройки">⚙</button></header><div class="gw-score-row"><div class="gw-player-card active" data-player-card="0"><span class="gw-player-sphere blue"></span><span><b>ТЫ</b><small data-player-distance>До цели: —</small></span><strong data-player-walls>10</strong></div><div class="gw-turn-pill" data-turn-label>ТВОЙ ХОД</div><div class="gw-player-card" data-player-card="1"><span class="gw-player-sphere red"></span><span><b>БОТ</b><small data-bot-distance>До цели: —</small></span><strong data-bot-walls>10</strong></div></div><div class="gw-board-wrap"><canvas id="gwBoard" aria-label="Игровое поле GAL RUSH 9 на 9"></canvas></div><div class="gw-game-status" role="status" aria-live="polite" data-game-status>Выбери соседнюю клетку для хода.</div><div class="gw-game-controls"><div class="gw-control-main"><button class="gw-control active" type="button" data-action-mode="move"><span>↗</span>Ход</button><button class="gw-control" type="button" data-action-mode="wall"><span class="gw-wall-mini"></span>Препятствие</button></div><div class="gw-wall-tools" hidden><span>Направление</span><button type="button" data-orientation="h" aria-pressed="true">Горизонтально</button><button type="button" data-orientation="v" aria-pressed="false">Вертикально</button></div></div></section>'+
 '<div class="gw-modal-layer" data-settings-modal hidden><section class="gw-modal" role="dialog" aria-modal="true" aria-labelledby="gwSettingsTitle"><header><div><small>ПЕРСОНАЛИЗАЦИЯ</small><h2 id="gwSettingsTitle">Настройки</h2></div><button class="gw-close" type="button" data-close-settings aria-label="Закрыть">×</button></header><div class="gw-settings-section"><b>ТЕМА ОФОРМЛЕНИЯ</b><div class="gw-theme-grid"><button type="button" data-theme-choice="bright"><i class="swatch bright"></i><span>Яркая</span></button><button type="button" data-theme-choice="dark"><i class="swatch dark"></i><span>Тёмная</span></button><button type="button" data-theme-choice="blue"><i class="swatch blue"></i><span>Синяя</span></button><button type="button" data-theme-choice="red"><i class="swatch red"></i><span>Красная</span></button></div></div><div class="gw-settings-section"><b>ЗВУК И АНИМАЦИИ</b><button class="gw-setting-row" type="button" data-pref="sound" aria-pressed="true"><span><strong>Звуки</strong><small>Звуковые эффекты игры</small></span><span class="gw-switch"><i></i></span><em data-state>Вкл.</em></button><button class="gw-setting-row" type="button" data-pref="animations" aria-pressed="true"><span><strong>Анимации</strong><small>Плавные переходы и эффекты</small></span><span class="gw-switch"><i></i></span><em data-state>Вкл.</em></button></div><footer><button class="gw-primary" type="button" data-close-settings>Готово</button></footer></section></div>'+
 '<div class="gw-modal-layer" data-pause-modal hidden><section class="gw-modal gw-pause-modal" role="dialog" aria-modal="true" aria-labelledby="gwPauseTitle"><header><div><small>ПАРТИЯ ПРИОСТАНОВЛЕНА</small><h2 id="gwPauseTitle">Пауза</h2></div><button class="gw-close" type="button" data-resume aria-label="Продолжить">×</button></header><div class="gw-pause-actions"><button class="gw-primary" type="button" data-resume>Продолжить игру</button><button class="gw-secondary" type="button" data-match-settings>Настройки</button><button class="gw-text-button" type="button" data-exit-match>Выйти в меню</button></div></section></div>'+
-'<div class="gw-modal-layer" data-result-modal hidden><section class="gw-modal gw-result-modal" role="dialog" aria-modal="true" aria-labelledby="gwResultTitle"><span class="gw-result-orb">✦</span><small>ПАРТИЯ ЗАВЕРШЕНА</small><h2 id="gwResultTitle">Победа!</h2><p data-result-copy></p><button class="gw-primary" type="button" data-restart>Играть ещё</button><button class="gw-text-button" type="button" data-exit-match>В главное меню</button></section></div>';
+'<div class="gw-modal-layer" data-result-modal hidden><section class="gw-modal gw-result-modal" role="dialog" aria-modal="true" aria-labelledby="gwResultTitle"><span class="gw-result-orb">✦</span><small>ПАРТИЯ ЗАВЕРШЕНА</small><h2 id="gwResultTitle">Победа!</h2><p data-result-copy></p><button class="gw-primary" type="button" data-restart>Играть ещё</button><button class="gw-text-button" type="button" data-exit-match>В главное меню</button></section></div>'+
+'<div class="gw-modal-layer" data-store-modal hidden><section class="gw-modal gw-store-modal" role="dialog" aria-modal="true" aria-labelledby="gwStoreTitle"><header><div><small>ПОКУПКИ И ДОПОЛНИТЕЛЬНЫЕ ВОЗМОЖНОСТИ</small><h2 id="gwStoreTitle">Магазин GAL RUSH</h2></div><button class="gw-close" type="button" data-close-store aria-label="Закрыть">×</button></header><div class="gw-store-content" data-store-content></div><footer><button class="gw-secondary" type="button" data-close-store>Закрыть</button></footer></section></div>';
 const style=document.createElement('style');style.id='gal-rush-web-experience-style';
 style.textContent=`
 #grV2{display:none!important}
@@ -119,8 +120,92 @@ style.textContent=`
 @media(max-width:390px){#galRushWebApp .gw-screen{padding-left:12px;padding-right:12px}#galRushWebApp .gw-home-copy{padding-top:30px}#galRushWebApp .gw-board-wrap{width:min(100%,calc(100dvh - 310px));padding:4px}#galRushWebApp .gw-player-card{padding:6px;gap:5px}#galRushWebApp .gw-player-card small{font-size:8px}#galRushWebApp .gw-turn-pill{padding:6px;font-size:7px}}
 @media(prefers-reduced-motion:reduce){#galRushWebApp *,#galRushWebApp *:before,#galRushWebApp *:after{animation:none!important;transition:none!important}}
 `;
+
+style.textContent += `
+#galRushWebApp .gw-header-actions{display:flex;align-items:center;gap:8px}
+#galRushWebApp .gw-store-trigger svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#galRushWebApp .gw-store-content{display:grid;gap:11px;margin-top:18px}
+#galRushWebApp .gw-store-account{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--gw-line);border-radius:15px;background:var(--gw-panel2)}
+#galRushWebApp .gw-store-account-copy{flex:1;min-width:0}
+#galRushWebApp .gw-store-account b{display:block;font-size:12px}
+#galRushWebApp .gw-store-account small{display:block;margin-top:3px;color:var(--gw-muted);font-size:10px;line-height:1.4}
+#galRushWebApp .gw-store-account button{min-height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--gw-accent);color:#fff;font-size:10px;font-weight:900}
+#galRushWebApp .gw-store-product{padding:14px;border:1px solid var(--gw-line);border-radius:16px;background:var(--gw-panel);box-shadow:0 5px 14px #183b5a08}
+#galRushWebApp .gw-store-product-top{display:flex;align-items:center;gap:10px}
+#galRushWebApp .gw-store-product-icon{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--gw-panel2);color:var(--gw-accent);font-size:19px}
+#galRushWebApp .gw-store-product-copy{flex:1;min-width:0}
+#galRushWebApp .gw-store-product h3{margin:0;font-size:13px;font-weight:950}
+#galRushWebApp .gw-store-product p{margin:7px 0 0;color:var(--gw-muted);font-size:10px;line-height:1.5}
+#galRushWebApp .gw-store-product .gw-store-buy{width:100%;min-height:42px;margin-top:12px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--gw-accent2),var(--gw-accent));color:#fff;font-size:11px;font-weight:950}
+#galRushWebApp .gw-store-product .gw-store-buy:disabled{background:var(--gw-panel2);border:1px solid var(--gw-line);color:var(--gw-muted);cursor:not-allowed}
+#galRushWebApp .gw-store-message{padding:10px 12px;border-radius:12px;background:var(--gw-panel2);color:var(--gw-muted);font-size:10px;line-height:1.45}
+#galRushWebApp .gw-store-message[data-tone="error"]{background:#fff0ef;color:#a33b37}
+#galRushWebApp .gw-store-message[data-tone="success"]{background:#eaf8f1;color:#18734e}
+#galRushWebApp .gw-store-legal{margin:0;color:var(--gw-muted);font-size:9px;line-height:1.5}
+#galRushWebApp .gw-store-modal footer{display:grid;grid-template-columns:1fr}
+#galRushWebApp .gw-store-modal footer .gw-secondary{width:100%}
+@media(max-width:390px){#galRushWebApp .gw-store-modal{padding:15px}#galRushWebApp .gw-store-account{align-items:flex-start;flex-wrap:wrap}#galRushWebApp .gw-store-account button{margin-left:48px}}
+`;
 document.head.appendChild(style);document.body.appendChild(app);
+
 canvas=el('#gwBoard');ctx=canvas.getContext('2d');setTheme();
+const storeTrigger=el('[data-open-store]');
+if(storeTrigger && window.GALRUSH_PLATFORM?.target==='yandex-games') storeTrigger.hidden=false;
+
+function escapeStoreText(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
+function storeProductMarkup(key,title,description,icon){
+ const api=window.GALRUSH_PURCHASES,platform=window.GALRUSH_PLATFORM||{};
+ const owned=!!api?.has?.(key),signed=!!api?.isAuthenticated?.();
+ const product=api?.getProduct?.(key);
+ let label='ПОДКЛЮЧАЕМ КАТАЛОГ…',disabled=true;
+ if(owned) label='КУПЛЕНО';
+ else if(platform.paymentsReady && (!api?.isAvailable?.(key)||!product)) label='ТОВАР НЕ НАЙДЕН';
+ else if(platform.paymentsReady && signed){label='КУПИТЬ'+(product?.price?' · '+escapeStoreText(product.price):'');disabled=false;}
+ else if(platform.paymentsReady && !signed) label='СНАЧАЛА ВОЙТИ';
+ return '<article class="gw-store-product"><div class="gw-store-product-top"><span class="gw-store-product-icon">'+icon+'</span><span class="gw-store-product-copy"><h3>'+title+'</h3></span></div><p>'+description+'</p><button class="gw-store-buy" type="button" data-store-buy="'+key+'" '+(disabled?'disabled':'')+'>'+label+'</button></article>';
+}
+function renderStore(){
+ const content=el('[data-store-content]');if(!content)return;
+ const platform=window.GALRUSH_PLATFORM||{},api=window.GALRUSH_PURCHASES;
+ const signed=!!api?.isAuthenticated?.();
+ const status=platform.paymentsReady
+  ? (signed?'Аккаунт GAL RUSH подключён. Покупки будут привязаны к нему.':'Войдите или создайте аккаунт GAL RUSH, чтобы покупки сохранялись и восстанавливались.')
+  : (platform.ready?'Платёжный каталог Яндекс Игр ещё загружается.':'Ожидаем подключения SDK Яндекс Игр.');
+ const button=signed?'':'<button type="button" data-open-account>Войти</button>';
+ const platformNote=platform.paymentsReady?'Каталог Яндекс Игр подключён. Цены загружаются из карточки игры.':'Покупки появятся после подключения платёжного каталога и публикации товаров в Консоли.';
+ const productCards=[
+  storeProductMarkup('no_ads','Без межматчевой рекламы','Отключает полноэкранную рекламу, которую сама игра показывает между партиями. Стартовая реклама Яндекса, баннеры и добровольное видео остаются.','◈'),
+  storeProductMarkup('season_pass','Премиум-пропуск сезона 1','Открывает премиальную дорожку наград первого сезона из 30 уровней. Бесплатные награды остаются доступны.','♛')
+ ].join('');
+ content.innerHTML='<div class="gw-store-account"><span class="gw-store-product-icon">'+(signed?'✓':'♙')+'</span><span class="gw-store-account-copy"><b>'+(signed?'Аккаунт подключён':'Нужен игровой аккаунт')+'</b><small>'+status+'</small></span>'+button+'</div>'+productCards+'<div class="gw-store-message" data-tone="">'+escapeStoreText(platformNote)+'</div><p class="gw-store-legal">Покупки работают только в сборке Яндекс Игр. В этой версии нет оплаты через сторонние сайты. Не закрывай игру во время подтверждения покупки.</p>';
+}
+function openStore(){renderStore();el('[data-store-modal]').hidden=false;}
+function closeStore(){el('[data-store-modal]').hidden=true;}
+function openStoreAccount(){closeStore();if(window.GALRUSH_COMPETITIVE?.open){window.GALRUSH_COMPETITIVE.open('payments');}else{openStore();const message=el('.gw-store-message');if(message){message.textContent='Экран аккаунта ещё подключается. Закрой магазин и повтори попытку через несколько секунд.';message.dataset.tone='error';}}}
+function setStoreMessage(message,tone=''){const box=el('.gw-store-message');if(box){box.textContent=message;box.dataset.tone=tone;}}
+async function purchaseStoreProduct(key,button){
+ const api=window.GALRUSH_PURCHASES;
+ if(!api?.isAuthenticated?.()){openStoreAccount();return;}
+ if(!api?.purchase){setStoreMessage('Платёжный модуль недоступен. Перезагрузи игру и повтори попытку.','error');return;}
+ button.disabled=true;button.textContent='ПОДТВЕРЖДАЕМ ПОКУПКУ…';
+ try{
+  const result=await api.purchase(key);
+  renderStore();
+  if(result?.ok){setStoreMessage(result.alreadyOwned?'Эта покупка уже активна на аккаунте.':'Покупка подтверждена сервером и привязана к аккаунту.','success');return;}
+  const errors={
+   'authentication-required':'Сессия аккаунта истекла. Войди снова.',
+   'backend-unavailable':'Сервис сохранения покупок временно недоступен.',
+   'purchase-verification-not-configured':'Серверная проверка покупок ещё не настроена.',
+   'invalid_purchase_signature':'Не удалось проверить подпись покупки.',
+   'purchase_token_already_used':'Этот платёж уже привязан к другому аккаунту.',
+   'entitlement-not-confirmed':'Доступ не подтверждён сервером. Не повторяй оплату до проверки.',
+   'product-not-configured':'Товар не найден в каталоге Яндекс Игр.',
+   'payments-unavailable':'Платёжный сервис Яндекс Игр недоступен.'
+  };
+  setStoreMessage(errors[result?.reason]||'Покупка не завершена. Проверь статус товара и повтори попытку.','error');
+ }catch(error){renderStore();setStoreMessage('Ошибка покупки: '+String(error?.message||error),'error');}
+}
+
 
 function sound(kind){if(!settings.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audio||=new Audio();if(audio.state==='suspended')audio.resume();const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=kind==='wall'?220:kind==='win'?660:420;gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.08,audio.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.16);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.17)}catch{}}
 function setStatus(message){el('[data-game-status]').textContent=message}
@@ -205,6 +290,10 @@ function toggleAction(action){if(!game||game.turn!==0||game.status!=='playing')r
 app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
 if(b.hasAttribute('data-open-wizard')){startWizard();sound('move')}
 if(b.hasAttribute('data-open-settings')||b.hasAttribute('data-match-settings'))openSettings();
+if(b.hasAttribute('data-open-store'))openStore();
+if(b.hasAttribute('data-close-store'))closeStore();
+if(b.hasAttribute('data-open-account'))openStoreAccount();
+if(b.hasAttribute('data-store-buy'))await purchaseStoreProduct(b.dataset.storeBuy,b);
 if(b.hasAttribute('data-close-settings'))closeSettings();
 if(b.hasAttribute('data-next')){if(step<3){step++;renderWizard()}}
 if(b.hasAttribute('data-back')){if(step>1){step--;renderWizard()}else showScreen('home')}
@@ -232,6 +321,7 @@ canvas.addEventListener('pointerup',boardClick);
 canvas.addEventListener('click',boardClick);
 canvas.addEventListener('pointermove',()=>{canvas.style.cursor=game?.action==='wall'&&game.turn===0?'crosshair':'default'});
 window.addEventListener('resize',resizeBoard);
+['galrush:platform-ready','galrush:entitlements-updated','galrush:session-updated'].forEach(name=>document.addEventListener(name,()=>{if(!el('[data-store-modal]').hidden)renderStore()}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!el('[data-settings-modal]').hidden)closeSettings();else if(!el('[data-pause-modal]').hidden){paused=false;el('[data-pause-modal]').hidden=true}else if(app.dataset.screen==='match'&&game){paused=true;el('[data-pause-modal]').hidden=false}}});
 window.GALRUSH_WEB_EXPERIENCE=Object.freeze({version:'3.9.0',getSettings:()=>({...settings}),getState:()=>game?{mode:game.mode,difficulty:game.difficulty,infinite:game.infinite,turn:game.turn,status:game.status,animating:!!game.animation,players:game.players.map(p=>({...p})),walls:game.walls.length,board:metrics?.board?{...metrics.board}:null}:null,start:beginGame,openSettings,backToMenu:exitMatch});
 showScreen('home');
