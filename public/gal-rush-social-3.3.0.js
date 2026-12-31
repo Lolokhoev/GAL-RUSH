@@ -26,12 +26,28 @@ const css=[
 '@media(max-width:410px){#grsModal{padding-left:5px;padding-right:5px}#grsModal .panel{border-radius:16px}#grsModal .body{padding:8px}#grsModal .card{padding:10px}#grsReactions .tray{grid-template-columns:repeat(7,30px);gap:3px;padding:5px}#grsReactions .emoji{width:30px;height:30px;font-size:16px}}'
 ].join('\n');
 function toast(message){let el=$('#grsToast');if(!el){el=document.createElement('div');el.id='grsToast';document.body.appendChild(el)}el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2700)}
-function loadScript(src){
- return new Promise((resolve,reject)=>{
-  if(window.supabase?.createClient)return resolve();
-  const script=document.createElement('script');script.src=src;script.async=true;
-  script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('SDK loaded without the expected browser global'));
-  script.onerror=()=>reject(new Error('SDK script load failed'));document.head.appendChild(script);
+async function waitForBundledSupabase(){
+ const getApi=()=>window.GALRUSH_SUPABASE_API||window.supabase;
+ const current=getApi();
+ if(typeof current?.createClient==='function')return current;
+ if(window.GALRUSH_SUPABASE_READY&&typeof window.GALRUSH_SUPABASE_READY.then==='function'){
+  const api=await window.GALRUSH_SUPABASE_READY;
+  if(typeof api?.createClient==='function')return api;
+ }
+ return await new Promise((resolve,reject)=>{
+  const timeout=setTimeout(()=>{
+   window.removeEventListener('galrush:supabase-ready',onReady);
+   reject(new Error('Встроенная библиотека аккаунтов не загрузилась в этой сборке. Обнови игру и повтори попытку.'));
+  },15000);
+  const onReady=()=>{
+   const api=getApi();
+   if(typeof api?.createClient!=='function')return;
+   clearTimeout(timeout);
+   window.removeEventListener('galrush:supabase-ready',onReady);
+   resolve(api);
+  };
+  window.addEventListener('galrush:supabase-ready',onReady);
+  onReady();
  });
 }
 async function initBackend(){
@@ -39,14 +55,9 @@ async function initBackend(){
  try{
   const cfg=window.GALRUSH_BACKEND_CONFIG||{};
   if(!cfg.url||!cfg.publishableKey)throw new Error('Не найдены настройки аккаунта GAL RUSH.');
-  if(typeof window.supabase?.createClient!=='function'){
-   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1')}catch{}
-  }
-  if(typeof window.supabase?.createClient!=='function'){
-   try{await loadScript('https://unpkg.com/@supabase/supabase-js@2.120.1')}catch{}
-  }
-  const create=window.supabase?.createClient;
-  if(typeof create!=='function')throw new Error('Не удалось загрузить модуль аккаунтов. Проверь интернет и нажми «Повторить».');
+  const api=await waitForBundledSupabase();
+  const create=api?.createClient;
+  if(typeof create!=='function')throw new Error('Встроенная библиотека аккаунтов не найдена в сборке GAL RUSH.');
   sb=create(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const {data,error}=await sb.auth.getSession();if(error)throw error;session=data.session||null;
   sb.auth.onAuthStateChange((_event,next)=>{session=next;document.dispatchEvent(new CustomEvent('galrush:session-updated',{detail:{session}}));if(session?.user)setTimeout(()=>loadProfile(),0);else{profile=null;render()}});
