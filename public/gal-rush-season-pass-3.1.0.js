@@ -202,6 +202,12 @@ function purchaseButtonMarkup(productKey,defaultLabel){
         event.preventDefault();
         if (buy.disabled) return;
         const key = buy.dataset.gr31Buy;
+        const authenticated=!!window.GALRUSH_PURCHASES?.isAuthenticated?.()||!!window.GALRUSH_SOCIAL?.getAuthState?.().user;
+        if(!authenticated&&window.GALRUSH_WEB_EXPERIENCE?.openAccount){
+          close();
+          window.GALRUSH_WEB_EXPERIENCE.openAccount('season');
+          return;
+        }
         const result = window.GALRUSH_PURCHASES?.purchase?.(key);
         if (window.GALRUSH_PLATFORM?.isYandexGames && result && typeof result.then === 'function') {
           buy.disabled = true;
@@ -253,7 +259,8 @@ function purchaseButtonMarkup(productKey,defaultLabel){
     document.addEventListener('galrush:platform-ready', () => { if (modal.classList.contains('open')) render(); });
     const observer = new MutationObserver(insertEntry); observer.observe(screen, {childList:true,subtree:true});
     insertEntry();
-    window.GALRUSH_RELEASE = Object.assign({}, window.GALRUSH_RELEASE || {}, {features:[...(window.GALRUSH_RELEASE?.features || []),'season-pass-30-tiers','free-reward-claims','premium-track-with-server-entitlement']});
+    window.GALRUSH_SEASON_PASS_UI={open,close,render};
+    window.GALRUSH_RELEASE = Object.assign({}, window.GALRUSH_RELEASE || {}, {features:[...(window.GALRUSH_RELEASE?.features || []),'season-pass-30-tiers','horizontal-swipe-season-track','free-reward-claims','premium-track-with-server-entitlement']});
     return true;
   }
   document.addEventListener('galrush:v2-ready', attach);
