@@ -153,6 +153,13 @@ async function resendSignupConfirmation(email){
  try{const {error}=await sb.auth.resend({type:'signup',email});if(error)return{ok:false,message:authErrorMessage(error)};return{ok:true};}
  catch(error){return{ok:false,message:authErrorMessage(error)};}
 }
+async function requestPasswordReset(email){
+ email=String(email||'').trim().toLowerCase();
+ if(!sb||backendState!=='ready')return{ok:false,message:backendError||'Сервис аккаунтов недоступен.'};
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return{ok:false,message:'Сначала укажи корректный email.'};
+ try{const {error}=await sb.auth.resetPasswordForEmail(email);if(error)return{ok:false,message:authErrorMessage(error)};return{ok:true};}
+ catch(error){return{ok:false,message:authErrorMessage(error)};}
+}
 async function socialSignOut(){try{await sb?.auth.signOut({scope:'local'});session=null;profile=null;friends=[];invites=[];room=null;unsubscribeRoom();localStorage.removeItem(ACTIVE_KEY);document.dispatchEvent(new CustomEvent('galrush:session-updated',{detail:{session:null}}));return{ok:true};}catch(error){return{ok:false,message:authErrorMessage(error)};}}
 
 async function saveUsername(){const username=$('#grsChangeUsername',modal)?.value.trim().toLowerCase()||'';try{profile=await rpc('ensure_social_profile',{p_username:username});toast('Username сохранён.');render()}catch(e){toast(e.message)}}
@@ -208,7 +215,7 @@ if(t.closest('[data-grs-signout]')){await sb?.auth.signOut();session=null;profil
  const ro=new MutationObserver(fixResultLayer);ro.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style']});ro.observe(document.body,{childList:true,subtree:true});
  document.addEventListener('pointerup',e=>{if(room?.status==='playing'&&e.target.closest('#boardWrap')&&api()?.getMatchState?.().turn!=='you'){e.stopImmediatePropagation();e.preventDefault()}},true);
  
- window.GALRUSH_SOCIAL={open,close,onLocalAction,finishMatch,fixResultLayer,refreshReactions:updateReactionBar,authenticate:authenticateCredentials,resendSignupConfirmation,retryBackend:initBackend,getAuthState:()=>({status:backendState,error:backendError,user:session?.user?{id:session.user.id,email:session.user.email}:null,username:profile?.username||null}),signOut:socialSignOut,getCurrentUserId:()=>session?.user?.id||null,getSession:()=>session,createOnlineRoom:createRoom,joinOnlineRoom:joinCode,leaveOnlineRoom:()=>leaveRoom(true),getOnlineRoom:getOnlineRoomSnapshot,getRoom:()=>room?{id:room.id,code:room.invite_code,status:room.status}:null,get status(){return backendState},get backendError(){return backendError}};
+ window.GALRUSH_SOCIAL={open,close,onLocalAction,finishMatch,fixResultLayer,refreshReactions:updateReactionBar,authenticate:authenticateCredentials,resendSignupConfirmation,requestPasswordReset,retryBackend:initBackend,getAuthState:()=>({status:backendState,error:backendError,user:session?.user?{id:session.user.id,email:session.user.email}:null,username:profile?.username||null}),signOut:socialSignOut,getCurrentUserId:()=>session?.user?.id||null,getSession:()=>session,createOnlineRoom:createRoom,joinOnlineRoom:joinCode,leaveOnlineRoom:()=>leaveRoom(true),getOnlineRoom:getOnlineRoomSnapshot,getRoom:()=>room?{id:room.id,code:room.invite_code,status:room.status}:null,get status(){return backendState},get backendError(){return backendError}};
  initBackend().then(async()=>{await restoreRoom();const active=getOnlineRoomSnapshot();if(active?.status==='playing'&&typeof window.GALRUSH_WEB_EXPERIENCE?.applyOnlineRoom==='function')window.GALRUSH_WEB_EXPERIENCE.applyOnlineRoom(active,session?.user?.id)}).catch(()=>{});return true}
 if(!attach()){document.addEventListener('DOMContentLoaded',attach,{once:true});const watcher=new MutationObserver(()=>{if(attach())watcher.disconnect()});watcher.observe(document.documentElement,{childList:true,subtree:true})}
 })();
