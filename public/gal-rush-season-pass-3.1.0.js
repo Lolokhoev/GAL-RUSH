@@ -10,9 +10,9 @@
   const premiumReward = tier => '+' + money(tier === 30 ? 2500 : 180 + tier * 35) + ' GC';
 
   const css = `
-    #grV2 .gr31-entry{width:100%;display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #d6e3f7;border-radius:19px;background:linear-gradient(112deg,#172e58,#2659a6 70%,#3979d4);color:#fff;text-align:left;box-shadow:0 10px 24px #1f4d9022}
-    #grV2 .gr31-entry-icon{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:13px;background:#ffffff20;font-size:21px}
-    #grV2 .gr31-entry-copy{flex:1;min-width:0}#grV2 .gr31-entry-copy b{display:block;font-size:13px;font-weight:950}#grV2 .gr31-entry-copy small{display:block;margin-top:4px;color:#d9e8ff;font-size:9px;line-height:1.35}#grV2 .gr31-entry-arrow{font-size:23px}
+    #grV2 .gr31-entry,#galRushWebApp .gr31-entry{width:100%;display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #d6e3f7;border-radius:19px;background:linear-gradient(112deg,#172e58,#2659a6 70%,#3979d4);color:#fff;text-align:left;box-shadow:0 10px 24px #1f4d9022}
+    #grV2 .gr31-entry-icon,#galRushWebApp .gr31-entry-icon{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:13px;background:#ffffff20;font-size:21px}
+    #grV2 .gr31-entry-copy,#galRushWebApp .gr31-entry-copy{flex:1;min-width:0}#grV2 .gr31-entry-copy b,#galRushWebApp .gr31-entry-copy b{display:block;font-size:13px;font-weight:950}#grV2 .gr31-entry-copy small,#galRushWebApp .gr31-entry-copy small{display:block;margin-top:4px;color:#d9e8ff;font-size:9px;line-height:1.35}#grV2 .gr31-entry-arrow,#galRushWebApp .gr31-entry-arrow{font-size:23px}
     #gr31-season-modal{position:fixed;inset:0;z-index:21000;display:none;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;background:#10213eb8;backdrop-filter:blur(8px);font-family:inherit;color:#1c3049}
     #gr31-season-modal.open{display:flex}
     #gr31-season-modal .gr31-panel{width:min(720px,100%);height:min(900px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid #dbe5f1;border-radius:23px;background:#f6f8fc;box-shadow:0 24px 80px #06152f55}
@@ -74,9 +74,10 @@ function purchaseButtonMarkup(productKey,defaultLabel){
     catch { return null; }
   }
   function insertEntry() {
-    const home = $('.gr29-home', root);
+    const modern = root?.id === 'galRushWebApp';
+    const home = modern ? $('.gw-home', root) : $('.gr29-home', root);
     if (!home || home.querySelector('[data-gr31-open]')) return;
-    const quick = $('.gr29-fast', home);
+    const quick = modern ? $('.gw-home-actions', home) : $('.gr29-fast', home);
     if (!quick) return;
     const entry = document.createElement('button');
     entry.type = 'button'; entry.className = 'gr31-entry'; entry.dataset.gr31Open = '1';
@@ -132,9 +133,12 @@ function purchaseButtonMarkup(productKey,defaultLabel){
   }
   function close() { $('#gr31-season-modal', root)?.classList.remove('open'); }
   function attach() {
-    root = $('#grV2');
+    const hasModernExperience = !!document.querySelector('script[src*="gal-rush-web-experience.js"]');
+    const modernRoot = document.querySelector('#galRushWebApp');
+    if (hasModernExperience && !modernRoot) return false;
+    root = modernRoot || $('#grV2');
     if (!root || root.dataset.gr31SeasonPassInstalled) return !!root;
-    screen = $('#g2-screen', root);
+    screen = root.id === 'galRushWebApp' ? root : $('#g2-screen', root);
     if (!screen) return false;
     const api = state();
     if (!api) return false;
