@@ -469,16 +469,42 @@
     document.documentElement.dataset.galrushNoAds=entitlements.no_ads?'1':'0';
     document.dispatchEvent(new CustomEvent('galrush:entitlements-updated'));
   }
+  async function ensureSupabaseGlobal() {
+    if (typeof window.supabase?.createClient === 'function') return true;
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1',
+      'https://unpkg.com/@supabase/supabase-js@2.120.1'
+    ];
+    for (const url of urls) {
+      try {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = url;
+          script.async = true;
+          script.dataset.gr32SupabaseLoader = '1';
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error('Supabase SDK failed to load'));
+          document.head.appendChild(script);
+        });
+        if (typeof window.supabase?.createClient === 'function') return true;
+      } catch (error) {
+        console.warn('GAL RUSH Supabase SDK fallback failed:', String(error?.message || error));
+      }
+    }
+    return typeof window.supabase?.createClient === 'function';
+  }
   async function initSupabase() {
     const config=window.GALRUSH_BACKEND_CONFIG||{};
+    if (!config.url||!config.publishableKey) return;
+    if (typeof window.supabase?.createClient !== 'function') await ensureSupabaseGlobal();
     const create=window.supabase?.createClient;
-    if (!config.url||!config.publishableKey||typeof create!=='function') return;
+    if (typeof create!=='function') { console.warn('GAL RUSH account SDK is unavailable.'); return; }
     try {
       sb=create(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
       const {data}=await sb.auth.getSession();
       session=data?.session||null;
-      document.dispatchEvent(new CustomEvent('galrush:session-updated'));
-      sb.auth.onAuthStateChange((_event,next)=>{session=next;document.dispatchEvent(new CustomEvent('galrush:session-updated'));refreshEntitlements().catch(()=>{});});
+      document.dispatchEvent(new CustomEvent('galrush:session-updated',{detail:{session}}));
+      sb.auth.onAuthStateChange((_event,next)=>{session=next;document.dispatchEvent(new CustomEvent('galrush:session-updated',{detail:{session}}));refreshEntitlements().catch(()=>{});});
       await refreshEntitlements();
     } catch(error) {
       sb=null;
@@ -626,10 +652,17 @@
       refresh:refreshEntitlements,
       signIn:signIn,signUp:signUp,
       getSession:()=>session,
+      isAuthenticated:()=>!!session?.access_token,
       getEntitlements:()=>({...entitlements}),
       get status(){return sb?'backend-ready':'backend-unavailable';}
     };
     initSupabase().catch(()=>{});
+    document.addEventListener('galrush:session-updated',event=>{
+      if(event?.detail && Object.prototype.hasOwnProperty.call(event.detail,'session')){
+        session=event.detail.session||null;
+        refreshEntitlements().catch(()=>{});
+      }
+    });
     openPurchaseReturn();
     window.GALRUSH_RELEASE=Object.assign({},window.GALRUSH_RELEASE||{},{
       version:VERSION,
