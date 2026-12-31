@@ -177,12 +177,34 @@ function renderStore(){
   storeProductMarkup('no_ads','Без межматчевой рекламы','Отключает полноэкранную рекламу, которую сама игра показывает между партиями. Стартовая реклама Яндекса, баннеры и добровольное видео остаются.','◈'),
   storeProductMarkup('season_pass','Премиум-пропуск сезона 1','Открывает премиальную дорожку наград первого сезона из 30 уровней. Бесплатные награды остаются доступны.','♛')
  ].join('');
- content.innerHTML='<div class="gw-store-account"><span class="gw-store-product-icon">'+(signed?'✓':'♙')+'</span><span class="gw-store-account-copy"><b>'+(signed?'Аккаунт подключён':'Нужен игровой аккаунт')+'</b><small>'+status+'</small></span>'+button+'</div>'+productCards+'<div class="gw-store-message" data-tone="">'+escapeStoreText(platformNote)+'</div><p class="gw-store-legal">Покупки работают только в сборке Яндекс Игр. В этой версии нет оплаты через сторонние сайты. Не закрывай игру во время подтверждения покупки.</p>';
+ const rewardedReady=!!platform.adsReady&&typeof window.GALRUSH_ADS?.showRewardedAd==='function';
+ const rewardCard='<article class="gw-store-product"><div class="gw-store-product-top"><span class="gw-store-product-icon">▶</span><span class="gw-store-product-copy"><h3>Бонус за видео</h3></span></div><p>Посмотри добровольную рекламу и получи 30 GAL COINS. Монеты начисляются только после подтверждения просмотра Яндексом.</p><button class="gw-store-buy" type="button" data-store-rewarded '+(rewardedReady?'':'disabled')+'>'+(rewardedReady?'СМОТРЕТЬ ВИДЕО · +30 GC':'ВИДЕО ПОКА НЕДОСТУПНО')+'</button></article>';
+ content.innerHTML='<div class="gw-store-account"><span class="gw-store-product-icon">'+(signed?'✓':'♙')+'</span><span class="gw-store-account-copy"><b>'+(signed?'Аккаунт подключён':'Нужен игровой аккаунт')+'</b><small>'+status+'</small></span>'+button+'</div>'+productCards+rewardCard+'<div class="gw-store-message" data-tone="">'+escapeStoreText(platformNote)+'</div><p class="gw-store-legal">Покупки работают только в сборке Яндекс Игр. В этой версии нет оплаты через сторонние сайты. Не закрывай игру во время подтверждения покупки.</p>';
 }
 function openStore(){renderStore();el('[data-store-modal]').hidden=false;}
 function closeStore(){el('[data-store-modal]').hidden=true;}
 function openStoreAccount(){closeStore();if(window.GALRUSH_COMPETITIVE?.open){window.GALRUSH_COMPETITIVE.open('payments');}else{openStore();const message=el('.gw-store-message');if(message){message.textContent='Экран аккаунта ещё подключается. Закрой магазин и повтори попытку через несколько секунд.';message.dataset.tone='error';}}}
 function setStoreMessage(message,tone=''){const box=el('.gw-store-message');if(box){box.textContent=message;box.dataset.tone=tone;}}
+async function watchRewardedCoins(button){
+ const ads=window.GALRUSH_ADS;
+ const grant=window.GALRUSH_EXTENSION_API?.grantCoins;
+ if(typeof ads?.showRewardedAd!=='function'||typeof grant!=='function'){
+  setStoreMessage('Показ видео или кошелёк GAL COINS сейчас недоступен.','error');return;
+ }
+ button.disabled=true;button.textContent='ЗАГРУЖАЕМ ВИДЕО…';
+ let granted=false;
+ try{
+  const result=await ads.showRewardedAd({
+   placement:'gal-rush-store-30-gc',
+   rewardAmount:30,
+   onReward(){granted=window.GALRUSH_EXTENSION_API?.grantCoins?.(30)===true;}
+  });
+  renderStore();
+  if(result?.earned&&granted)setStoreMessage('+30 GAL COINS добавлены в кошелёк.','success');
+  else if(result?.earned)setStoreMessage('Яндекс подтвердил просмотр, но кошелёк не принял награду. Повтори попытку позже.','error');
+  else setStoreMessage('Награда не начислена: видео закрыто до подтверждения просмотра.','');
+ }catch(error){renderStore();setStoreMessage('Не удалось запустить видео: '+String(error?.message||error),'error');}
+}
 async function purchaseStoreProduct(key,button){
  const api=window.GALRUSH_PURCHASES;
  if(!api?.isAuthenticated?.()){openStoreAccount();return;}
@@ -294,6 +316,7 @@ if(b.hasAttribute('data-open-store'))openStore();
 if(b.hasAttribute('data-close-store'))closeStore();
 if(b.hasAttribute('data-open-account'))openStoreAccount();
 if(b.hasAttribute('data-store-buy'))await purchaseStoreProduct(b.dataset.storeBuy,b);
+if(b.hasAttribute('data-store-rewarded'))await watchRewardedCoins(b);
 if(b.hasAttribute('data-close-settings'))closeSettings();
 if(b.hasAttribute('data-next')){if(step<3){step++;renderWizard()}}
 if(b.hasAttribute('data-back')){if(step>1){step--;renderWizard()}else showScreen('home')}
