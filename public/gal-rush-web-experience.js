@@ -379,12 +379,13 @@ function renderOnlineLobby(){
   content.innerHTML='<div class="gw-online-status">Соперник подключён. Онлайн-партия уже запускается.</div>';
   return;
  }
- content.innerHTML='<div class="gw-online-status">Создай комнату и отправь шестизначный код другу. Или введи код, который прислал тебе соперник.</div>'+(onlineMessage?'<div class="gw-account-message" data-tone="'+onlineTone+'">'+escapeStoreText(onlineMessage)+'</div>':'')+'<button class="gw-account-submit" type="button" data-online-create>СОЗДАТЬ КОМНАТУ</button><div class="gw-form-field"><label for="gwOnlineCode">КОД КОМНАТЫ</label><input id="gwOnlineCode" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Например, A1B2C3"></div><button class="gw-account-secondary" type="button" data-online-join>ПОДКЛЮЧИТЬСЯ ПО КОДУ</button>';
+ content.innerHTML='<div class="gw-online-status">Создай приватную комнату, пригласи друга по игровому имени или отправь ему код. Также можно подключиться по коду соперника.</div>'+(onlineMessage?'<div class="gw-account-message" data-tone="'+onlineTone+'">'+escapeStoreText(onlineMessage)+'</div>':'')+'<button class="gw-account-submit" type="button" data-online-create>СОЗДАТЬ КОМНАТУ ПО КОДУ</button><div class="gw-form-field"><label for="gwFriendUsername">USERNAME ДРУГА · НЕОБЯЗАТЕЛЬНО</label><input id="gwFriendUsername" maxlength="16" autocomplete="off" placeholder="Игровое имя друга"></div><button class="gw-account-secondary" type="button" data-online-invite>СОЗДАТЬ ПРИГЛАШЕНИЕ ДРУГУ</button><div class="gw-form-field"><label for="gwOnlineCode">КОД КОМНАТЫ</label><input id="gwOnlineCode" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Например, A1B2C3"></div><button class="gw-account-secondary" type="button" data-online-join>ПОДКЛЮЧИТЬСЯ ПО КОДУ</button>';
 }
-async function createOnlineRoom(){
- const button=el('[data-online-create]');if(button){button.disabled=true;button.textContent='СОЗДАЁМ КОМНАТУ…'}
- const result=await window.GALRUSH_SOCIAL?.createOnlineRoom?.();
- onlineMessage=result?.message||'';onlineTone=result?.ok?'success':'error';renderOnlineLobby();
+async function createOnlineRoom(invitedUsername=null){
+ const button=el(invitedUsername?'[data-online-invite]':'[data-online-create]');if(button){button.disabled=true;button.textContent=invitedUsername?'ОТПРАВЛЯЕМ ПРИГЛАШЕНИЕ…':'СОЗДАЁМ КОМНАТУ…'}
+ const result=await window.GALRUSH_SOCIAL?.createOnlineRoom?.(invitedUsername);
+ onlineMessage=result?.message||(result?.ok?(invitedUsername?'Приглашение создано. Отправь другу код комнаты.':'Комната создана. Отправь код другу.'):'Не удалось создать комнату.');
+ onlineTone=result?.ok?'success':'error';renderOnlineLobby();
 }
 async function joinOnlineRoom(){
  const code=el('#gwOnlineCode')?.value.trim().toUpperCase()||'';
@@ -504,6 +505,7 @@ if(b.hasAttribute('data-account-signout'))await signOutAccount();
 if(b.hasAttribute('data-online-login')){closeOnlineLobby();openAccount('online')}
 if(b.hasAttribute('data-close-online'))closeOnlineLobby();
 if(b.hasAttribute('data-online-create'))await createOnlineRoom();
+if(b.hasAttribute('data-online-invite')){const username=el('#gwFriendUsername')?.value.trim().toLowerCase()||'';if(!/^[a-z0-9_]{3,16}$/.test(username)){onlineMessage='Введи корректный username: 3–16 символов, латиница, цифры и _.';onlineTone='error';renderOnlineLobby()}else await createOnlineRoom(username)}
 if(b.hasAttribute('data-online-join'))await joinOnlineRoom();
 if(b.hasAttribute('data-online-copy'))await copyOnlineCode();
 if(b.hasAttribute('data-online-leave'))await leaveOnlineRoom();
@@ -534,7 +536,7 @@ if(b.hasAttribute('data-action-mode'))toggleAction(b.dataset.actionMode);
 if(b.hasAttribute('data-orientation')){game.orientation=b.dataset.orientation;app.querySelectorAll('[data-orientation]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.orientation===game.orientation)));setStatus(game.orientation==='h'?'Горизонтальное препятствие':'Вертикальное препятствие')}
 });
 canvas.addEventListener('pointerup',boardClick);
-canvas.addEventListener('click',boardClick);
+if(!('PointerEvent' in window))canvas.addEventListener('click',boardClick);
 canvas.addEventListener('pointermove',()=>{canvas.style.cursor=game?.action==='wall'&&canLocalAct()?'crosshair':'default'});
 window.addEventListener('resize',resizeBoard);
 ['galrush:platform-ready','galrush:entitlements-updated','galrush:session-updated'].forEach(name=>document.addEventListener(name,()=>{if(!el('[data-store-modal]').hidden)renderStore();if(!el('[data-account-modal]').hidden)renderAccount()}));
