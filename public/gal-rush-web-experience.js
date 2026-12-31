@@ -196,13 +196,12 @@ if(storeTrigger && window.GALRUSH_PLATFORM?.target==='yandex-games') storeTrigge
 function escapeStoreText(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
 function storeProductMarkup(key,title,description,icon){
  const api=window.GALRUSH_PURCHASES,platform=window.GALRUSH_PLATFORM||{};
- const owned=!!api?.has?.(key),signed=!!api?.isAuthenticated?.();
+ const owned=!!api?.has?.(key),signed=!!api?.isAuthenticated?.()||!!window.GALRUSH_SOCIAL?.getAuthState?.().user;
  const product=api?.getProduct?.(key);
  let label='ПОДКЛЮЧАЕМ КАТАЛОГ…',disabled=true;
  if(owned) label='КУПЛЕНО';
  else if(platform.paymentsReady && (!api?.isAvailable?.(key)||!product)) label='ТОВАР НЕ НАЙДЕН';
- else if(platform.paymentsReady && signed){label='КУПИТЬ'+(product?.price?' · '+escapeStoreText(product.price):'');disabled=false;}
- else if(platform.paymentsReady && !signed) label='СНАЧАЛА ВОЙТИ';
+ else if(platform.paymentsReady && product){label=signed?'КУПИТЬ'+(product.price?' · '+escapeStoreText(product.price):''):'ВОЙТИ ДЛЯ ПОКУПКИ';disabled=false;}
  return '<article class="gw-store-product"><div class="gw-store-product-top"><span class="gw-store-product-icon">'+icon+'</span><span class="gw-store-product-copy"><h3>'+title+'</h3></span></div><p>'+description+'</p><button class="gw-store-buy" type="button" data-store-buy="'+key+'" '+(disabled?'disabled':'')+'>'+label+'</button></article>';
 }
 function renderStore(){
@@ -224,7 +223,7 @@ function renderStore(){
 }
 function openStore(){renderStore();el('[data-store-modal]').hidden=false;}
 function closeStore(){el('[data-store-modal]').hidden=true;}
-function openStoreAccount(){closeStore();if(window.GALRUSH_COMPETITIVE?.open){window.GALRUSH_COMPETITIVE.open('payments');}else{openStore();const message=el('.gw-store-message');if(message){message.textContent='Экран аккаунта ещё подключается. Закрой магазин и повтори попытку через несколько секунд.';message.dataset.tone='error';}}}
+function openStoreAccount(){closeStore();openAccount('store');}
 function setStoreMessage(message,tone=''){const box=el('.gw-store-message');if(box){box.textContent=message;box.dataset.tone=tone;}}
 async function watchRewardedCoins(button){
  const ads=window.GALRUSH_ADS;
@@ -269,6 +268,113 @@ async function purchaseStoreProduct(key,button){
  }catch(error){renderStore();setStoreMessage('Ошибка покупки: '+String(error?.message||error),'error');}
 }
 
+
+
+let accountMode='signin',accountPendingEmail='',accountAfterSuccess='',accountMessage='',accountTone='';
+function authState(){try{return window.GALRUSH_SOCIAL?.getAuthState?.()||{status:'unavailable',user:null,error:'Сервис аккаунтов ещё не подключён.'}}catch{return{status:'error',user:null,error:'Не удалось проверить аккаунт.'}}}
+function openAccount(afterSuccess=''){accountAfterSuccess=afterSuccess;accountMessage='';accountTone='';accountPendingEmail='';accountMode='signin';renderAccount();el('[data-account-modal]').hidden=false;}
+function closeAccount(){el('[data-account-modal]').hidden=true;accountPendingEmail='';}
+function renderAccount(){
+ const content=el('[data-account-content]');if(!content)return;
+ const state=authState(),user=state.user;
+ if(user){
+  content.innerHTML='<div class="gw-account-note">Аккаунт синхронизирован. Покупки и сетевые комнаты привязываются к этому профилю.</div><div class="gw-store-account"><span class="gw-store-product-icon">✓</span><span class="gw-store-account-copy"><b>'+escapeStoreText(state.username||user.email||'Игрок GAL RUSH')+'</b><small>'+escapeStoreText(user.email||'Аккаунт подключён')+'</small></span></div><div class="gw-account-message" data-tone="'+accountTone+'">'+escapeStoreText(accountMessage||'Профиль готов к игре.')+'</div><button class="gw-account-submit" type="button" data-account-signout>ВЫЙТИ ИЗ АККАУНТА</button>';
+  return;
+ }
+ if(accountPendingEmail){
+  content.innerHTML='<div class="gw-online-room-code"><small>ПОДТВЕРЖДЕНИЕ EMAIL</small><strong>✉</strong><p>Мы отправили письмо на '+escapeStoreText(accountPendingEmail)+'. Открой его и перейди по ссылке, затем вернись в игру и выполни вход.</p></div><div class="gw-account-message" data-tone="'+accountTone+'">'+escapeStoreText(accountMessage||'Проверь папку «Спам», если письма нет во входящих.')+'</div><button class="gw-account-submit" type="button" data-account-resend>ОТПРАВИТЬ ПИСЬМО ЕЩЁ РАЗ</button><button class="gw-account-secondary" type="button" data-account-back>НАЗАД К ВХОДУ</button>';
+  return;
+ }
+ const ready=state.status==='ready';
+ const signup=accountMode==='signup';
+ const message=accountMessage||(state.status==='error'?state.error:state.status==='loading'?'Подключаем сервис аккаунтов…':'Для сохранения покупок и онлайн-игры нужен аккаунт.');
+ content.innerHTML='<div class="gw-account-tabs"><button type="button" data-account-mode="signin" class="'+(!signup?'active':'')+'">Вход</button><button type="button" data-account-mode="signup" class="'+(signup?'active':'')+'">Регистрация</button></div>'+
+ (signup?'<div class="gw-form-field"><label for="gwAccountUsername">ИГРОВОЙ НИК · USERNAME</label><input id="gwAccountUsername" autocomplete="username" maxlength="16" placeholder="Например, gal_player"></div>':'')+
+ '<div class="gw-form-field"><label for="gwAccountEmail">EMAIL</label><input id="gwAccountEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"></div>'+
+ '<div class="gw-form-field"><label for="gwAccountPassword">ПАРОЛЬ · НЕ МЕНЕЕ 8 СИМВОЛОВ</label><input id="gwAccountPassword" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" minlength="8" placeholder="Введи пароль"></div>'+
+ '<div class="gw-account-message" data-tone="'+(state.status==='error'?'error':accountTone)+'">'+escapeStoreText(message)+'</div>'+
+ '<button class="gw-account-submit" type="button" data-account-submit '+(ready?'':'disabled')+'>'+(ready?(signup?'СОЗДАТЬ АККАУНТ':'ВОЙТИ В АККАУНТ'):'ПОДКЛЮЧЕНИЕ…')+'</button>'+
+ '<p class="gw-account-note">Не используй пароль от Яндекс ID. Это отдельный игровой аккаунт GAL RUSH. Подтверждение email может потребоваться для регистрации.</p>';
+}
+async function submitAccount(){
+ const social=window.GALRUSH_SOCIAL;
+ if(!social?.authenticate){accountMessage='Сервис регистрации ещё не подключился. Проверь интернет и повтори попытку.';accountTone='error';renderAccount();return;}
+ const email=el('#gwAccountEmail')?.value.trim()||'',password=el('#gwAccountPassword')?.value||'',username=el('#gwAccountUsername')?.value.trim()||'';
+ const signup=accountMode==='signup';
+ if(!email||!password){accountMessage='Заполни email и пароль.';accountTone='error';renderAccount();return;}
+ if(signup&&!/^[a-zA-Z0-9_]{3,16}$/.test(username)){accountMessage='Username должен быть длиной 3–16 символов: латинские буквы, цифры и _.';accountTone='error';renderAccount();return;}
+ const button=el('[data-account-submit]');if(button){button.disabled=true;button.textContent=signup?'СОЗДАЁМ АККАУНТ…':'ВХОДИМ…';}
+ const result=await social.authenticate({mode:signup?'signup':'signin',email,password,username});
+ if(!result?.ok){
+  accountMessage=result?.message||'Не удалось выполнить запрос. Повтори попытку.';accountTone='error';renderAccount();return;
+ }
+ if(result.requiresEmailConfirmation){
+  accountPendingEmail=email;accountMessage='Аккаунт создан. Для завершения регистрации подтверди адрес по ссылке из письма.';accountTone='success';renderAccount();return;
+ }
+ accountMessage='Аккаунт подключён.';accountTone='success';
+ try{await window.GALRUSH_PURCHASES?.refresh?.()}catch{}
+ closeAccount();
+ if(accountAfterSuccess==='store'){openStore();setStoreMessage('Аккаунт подключён. Каталог покупок обновлён.','success');}
+ if(accountAfterSuccess==='online')openOnlineLobby();
+ accountAfterSuccess='';
+}
+async function resendAccountConfirmation(){
+ const result=await window.GALRUSH_SOCIAL?.resendSignupConfirmation?.(accountPendingEmail);
+ accountMessage=result?.ok?'Письмо отправлено повторно. Проверь входящие и папку «Спам».':(result?.message||'Не удалось отправить письмо.');
+ accountTone=result?.ok?'success':'error';renderAccount();
+}
+async function signOutAccount(){
+ const result=await window.GALRUSH_SOCIAL?.signOut?.();
+ if(!result?.ok){accountMessage=result?.message||'Не удалось выйти из аккаунта.';accountTone='error';renderAccount();return;}
+ accountMessage='Ты вышел из аккаунта.';accountTone='success';renderAccount();
+ try{await window.GALRUSH_PURCHASES?.refresh?.()}catch{}
+}
+let onlineMessage='',onlineTone='';
+function openOnlineLobby(){
+ const state=authState();
+ if(!state.user){openAccount('online');return;}
+ onlineMessage='';onlineTone='';renderOnlineLobby();el('[data-online-modal]').hidden=false;
+}
+function closeOnlineLobby(){el('[data-online-modal]').hidden=true;}
+function renderOnlineLobby(){
+ const content=el('[data-online-content]');if(!content)return;
+ const social=window.GALRUSH_SOCIAL,state=authState(),room=social?.getOnlineRoom?.();
+ if(!state.user){
+  content.innerHTML='<div class="gw-online-status">Чтобы играть с другом по сети, войди в аккаунт GAL RUSH.</div><button class="gw-account-submit" type="button" data-online-login>ВОЙТИ ИЛИ ЗАРЕГИСТРИРОВАТЬСЯ</button>';return;
+ }
+ if(room?.status==='waiting'){
+  content.innerHTML='<div class="gw-online-room-code"><small>КОД ПРИГЛАШЕНИЯ · ОТПРАВЬ ДРУГУ</small><strong>'+escapeStoreText(room.invite_code||'------')+'</strong><p>Комната активна 2 часа. Друг должен войти в GAL RUSH и ввести этот код.</p></div><div class="gw-online-actions"><button type="button" data-online-copy>СКОПИРОВАТЬ КОД</button><button type="button" class="secondary" data-online-leave>ОТМЕНИТЬ КОМНАТУ</button></div><div class="gw-online-status">Ожидаем подключения второго игрока… Окно можно закрыть — приглашение останется активным.</div>';
+  return;
+ }
+ if(room?.status==='playing'){
+  content.innerHTML='<div class="gw-online-status">Соперник подключён. Онлайн-партия уже запускается.</div>';
+  return;
+ }
+ content.innerHTML='<div class="gw-online-status">Создай комнату и отправь шестизначный код другу. Или введи код, который прислал тебе соперник.</div><button class="gw-account-submit" type="button" data-online-create>СОЗДАТЬ КОМНАТУ</button><div class="gw-form-field"><label for="gwOnlineCode">КОД КОМНАТЫ</label><input id="gwOnlineCode" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Например, A1B2C3"></div><button class="gw-account-secondary" type="button" data-online-join>ПОДКЛЮЧИТЬСЯ ПО КОДУ</button>';
+}
+async function createOnlineRoom(){
+ const button=el('[data-online-create]');if(button){button.disabled=true;button.textContent='СОЗДАЁМ КОМНАТУ…'}
+ const result=await window.GALRUSH_SOCIAL?.createOnlineRoom?.();
+ onlineMessage=result?.message||'';onlineTone=result?.ok?'success':'error';renderOnlineLobby();
+}
+async function joinOnlineRoom(){
+ const code=el('#gwOnlineCode')?.value.trim().toUpperCase()||'';
+ if(!code){onlineMessage='Введи код комнаты.';onlineTone='error';renderOnlineLobby();return;}
+ const button=el('[data-online-join]');if(button){button.disabled=true;button.textContent='ПОДКЛЮЧАЕМСЯ…'}
+ const result=await window.GALRUSH_SOCIAL?.joinOnlineRoom?.(code);
+ onlineMessage=result?.message||'';onlineTone=result?.ok?'success':'error';renderOnlineLobby();
+}
+async function leaveOnlineRoom(){
+ await window.GALRUSH_SOCIAL?.leaveOnlineRoom?.();
+ if(game?.mode==='online')exitMatch(false);
+ renderOnlineLobby();
+}
+async function copyOnlineCode(){
+ const code=window.GALRUSH_SOCIAL?.getOnlineRoom?.()?.invite_code||'';
+ try{await navigator.clipboard.writeText(code);onlineMessage='Код скопирован. Отправь его другу.';onlineTone='success';}
+ catch{onlineMessage='Выдели и скопируй код вручную: '+code;onlineTone='';}
+ renderOnlineLobby();
+}
 
 function sound(kind){if(!settings.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audio||=new Audio();if(audio.state==='suspended')audio.resume();const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=kind==='wall'?220:kind==='win'?660:420;gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.08,audio.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.16);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.17)}catch{}}
 function setStatus(message){el('[data-game-status]').textContent=message}
