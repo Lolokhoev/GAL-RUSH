@@ -40,6 +40,8 @@ assert.match(social, /async function authenticateCredentials/, 'The Social modul
 assert.match(social, /sb\.auth\.signUp\(\{email,password\}\)/, 'Registration must call Supabase Auth.');
 assert.match(social, /sb\.auth\.signInWithPassword\(\{email,password\}\)/, 'Login must call Supabase Auth.');
 assert.match(social, /resendSignupConfirmation/, 'Email confirmation must be resendable.');
+assert.match(social, /requestPasswordReset/, 'A player must be able to request a password reset email.');
+assert.match(web, /data-account-forgot/, 'The login screen must expose password recovery.');
 assert.match(social, /getOnlineRoomSnapshot/, 'Online room state must be exposed to the modern UI.');
 assert.match(accounts, /getPayments\(\{ signed: true \}\)|GALRUSH_PURCHASES/, 'The account and signed payment adapter must remain connected.');
 assert.match(season, /document\.querySelector\('#galRushWebApp'\)/,
