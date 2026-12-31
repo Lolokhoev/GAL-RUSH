@@ -29,8 +29,8 @@ if (!/gal-rush-yandex-sdk\.js/.test(html)) throw new Error('Yandex Games adapter
 if (/https?:\/\/(?:cdn\.jsdelivr\.net|unpkg\.com)\/(?:npm\/)?@supabase\/supabase-js/i.test(html)) {
   throw new Error('Yandex Games account SDK must be bundled locally, not loaded from a runtime CDN.');
 }
-if (!/assets\/supabase-browser-[^"']+\.js/i.test(html)) {
-  throw new Error('Bundled Supabase account module is missing from the Yandex Games package.');
+if (!/assets\/index-[^"']+\.js/i.test(html)) {
+  throw new Error('Bundled app entry (including the Supabase account module) is missing from the Yandex Games package.');
 }
 
 for (const file of ['gal-rush-ads.js', 'gal-rush-ads-config.js', 'sw.js', 'manifest.webmanifest']) {
