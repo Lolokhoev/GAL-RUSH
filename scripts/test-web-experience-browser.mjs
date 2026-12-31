@@ -131,6 +131,20 @@ const injected = `<script>
       const localAfterTwoMoves = window.GALRUSH_WEB_EXPERIENCE.getState();
       if (localAfterTwoMoves.turn !== 0 || localAfterTwoMoves.players[0].moves !== 1 || localAfterTwoMoves.players[1].moves !== 1) throw new Error('Local two-player mode did not alternate both turns.');
       await exitMatch();
+      const passWaitStarted=Date.now();
+      let passEntry=document.querySelector('#galRushWebApp [data-gr31-open]');
+      while(!passEntry&&Date.now()-passWaitStarted<3000){await wait(60);passEntry=document.querySelector('#galRushWebApp [data-gr31-open]')}
+      if(!passEntry)throw new Error('Season-pass entry was not added to the modern home screen.');
+      passEntry.click();
+      await wait(120);
+      const passModal=document.querySelector('#galRushWebApp #gr31-season-modal.open');
+      const passTrack=passModal?.querySelector('[data-gr31-track]');
+      if(!passModal||passModal.querySelectorAll('.gr31-tier').length!==30||!passTrack)throw new Error('The horizontal 30-level season pass did not open.');
+      if(getComputedStyle(passTrack).display!=='flex'||getComputedStyle(passTrack).overflowX==='visible')throw new Error('Season pass rewards are not arranged horizontally.');
+      const passNext=passModal.querySelector('[data-gr31-track-next]');
+      passTrack.scrollTo({left:0,behavior:'instant'});await wait(40);passNext.click();await wait(650);
+      if(passTrack.scrollLeft<=0)throw new Error('Season pass next control did not scroll the reward cards.');
+      passModal.querySelector('[data-gr31-close]').click();await wait(60);
       const sentOnlineActions=[];
       window.GALRUSH_SOCIAL={
         async onLocalAction(action){sentOnlineActions.push(action);return{ok:true}},
@@ -146,7 +160,7 @@ const injected = `<script>
       if (sentOnlineActions.length!==1||sentOnlineActions[0].type!=='move'||sentOnlineActions[0].to.x!==4||sentOnlineActions[0].to.y!==7) throw new Error('Online player action was not sent to the server bridge.');
       const onlineAfterMove=window.GALRUSH_WEB_EXPERIENCE.getState();
       if(onlineAfterMove.turn!==1) throw new Error('Online turn was not handed to the remote player.');
-      report({passed:errors.length===0,modes:['race','classic','center','local','online'],difficulty:['hard','normal','easy'],obstacles:['infinite','limited'],settings:prefs,moveAndBot:true,wallPlacement:true,localHotseat:true,onlineRoomRestore:true,onlineActionSync:true,errors});
+      report({passed:errors.length===0,modes:['race','classic','center','local','online'],seasonPassHorizontalSwipe:true,difficulty:['hard','normal','easy'],obstacles:['infinite','limited'],settings:prefs,moveAndBot:true,wallPlacement:true,localHotseat:true,onlineRoomRestore:true,onlineActionSync:true,errors});
     } catch (error) {
       report({passed:false,error:String(error && error.stack || error),errors});
     }
