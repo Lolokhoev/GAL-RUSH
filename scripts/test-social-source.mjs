@@ -52,7 +52,7 @@ test('account registration preserves the selected username while email confirmat
   assert.ok(ui.includes("localStorage.setItem(PENDING_USERNAME_KEY,username)"));
   assert.ok(ui.includes("p_username:pending||null"));
   assert.ok(ui.includes('data-grs-retry-backend'));
-  assert.ok(ui.includes("https://unpkg.com/@supabase/supabase-js@2.120.1"));
+  assert.ok(ui.includes('waitForBundledSupabase'));
 });
 
 test('Club settings are persisted and configure coordinate labels, compact UI and room exit confirmation', () => {
@@ -70,4 +70,20 @@ test('real money products remain clearly disabled until a Russian payment provid
   assert.ok(store.includes('Покупки за реальные деньги появятся после подключения российского платёжного сервиса.'));
   assert.ok(store.includes('Сейчас оплата отключена, списаний нет.'));
   assert.ok(!store.includes('data-purchase='));
+});
+
+
+test('Supabase authentication client is bundled locally and does not depend on runtime CDNs', () => {
+  const pkg = JSON.parse(read('package.json'));
+  const attach = read('scripts/attach-v2.mjs');
+  const social = read('public/gal-rush-social-3.3.0.js');
+  const bundled = read('src/supabase-browser.js');
+  assert.equal(pkg.dependencies['@supabase/supabase-js'], '2.121.0');
+  assert.ok(attach.includes('<script type="module" src="./src/supabase-browser.js"></script>'));
+  assert.ok(bundled.includes("import { createClient } from '@supabase/supabase-js';"));
+  assert.ok(bundled.includes('GALRUSH_SUPABASE_READY'));
+  assert.ok(social.includes('waitForBundledSupabase'));
+  assert.ok(!social.includes('https://cdn.jsdelivr.net/npm/@supabase/supabase-js'));
+  assert.ok(!social.includes('https://unpkg.com/@supabase/supabase-js'));
+  assert.ok(!attach.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js'));
 });
