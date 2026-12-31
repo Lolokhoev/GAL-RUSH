@@ -19,7 +19,7 @@ const injected = `<script>
   window.addEventListener('load', async () => {
     try {
       await wait(2600);
-      const root = document.getElementById('grV2');
+      const root = document.getElementById('galRushWebApp') || document.getElementById('grV2');
       const api = window.GALRUSH_SEASON_PASS_API;
       if (!root || !api) throw new Error('Season-pass runtime did not attach.');
       const entry = root.querySelector('[data-gr31-open]');
@@ -30,6 +30,17 @@ const injected = `<script>
       if (!modal) throw new Error('Season-pass modal did not open.');
       const tiers = modal.querySelectorAll('.gr31-tier');
       if (tiers.length !== 30) throw new Error('Expected 30 reward tiers, got ' + tiers.length + '.');
+      const track = modal.querySelector('[data-gr31-track]');
+      if (!track || !modal.querySelector('[data-gr31-track-next]') || !modal.querySelector('[data-gr31-track-prev]')) throw new Error('Horizontal pass navigation is missing.');
+      if (getComputedStyle(track).display !== 'flex' || getComputedStyle(track).overflowX === 'visible') throw new Error('Season rewards must use a horizontal scroll track.');
+      const firstCard = track.querySelector('.gr31-tier');
+      if (!firstCard || firstCard.getBoundingClientRect().width >= track.getBoundingClientRect().width) throw new Error('Reward cards must form a sideways carousel, not a vertical list.');
+      const next = modal.querySelector('[data-gr31-track-next]');
+      next.click();
+      await wait(180);
+      if (track.scrollLeft <= 0) throw new Error('The next arrow did not scroll the rewards track horizontally.');
+      track.scrollTo({left:0,behavior:'instant'});
+      await wait(30);
       const premiumProducts = [...modal.querySelectorAll('.gr31-product')];
       const noAds = premiumProducts.find(node => node.textContent.includes('БЕЗ РЕКЛАМЫ'));
       const noAdsButton = noAds?.querySelector('[data-gr31-buy="no_ads"]');
