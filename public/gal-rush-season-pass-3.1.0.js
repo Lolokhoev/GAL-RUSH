@@ -168,7 +168,10 @@ function purchaseButtonMarkup(productKey,defaultLabel){
     if(!track)return;
     const card=track.querySelector('.gr31-tier');
     const step=(card?.getBoundingClientRect().width||260)+10;
-    track.scrollBy({left:step*direction,behavior:'smooth'});
+    const max=Math.max(0,track.scrollWidth-track.clientWidth);
+    const target=Math.max(0,Math.min(max,track.scrollLeft+step*direction));
+    track.scrollLeft=target;
+    updateTrackNav();
   }
   function open() {
     const modal = $('#gr31-season-modal', root);
