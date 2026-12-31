@@ -37,7 +37,7 @@ const injected = `<script>
       if (!firstCard || firstCard.getBoundingClientRect().width >= track.getBoundingClientRect().width) throw new Error('Reward cards must form a sideways carousel, not a vertical list.');
       const next = modal.querySelector('[data-gr31-track-next]');
       next.click();
-      await wait(180);
+      await wait(650);
       if (track.scrollLeft <= 0) throw new Error('The next arrow did not scroll the rewards track horizontally.');
       track.scrollTo({left:0,behavior:'instant'});
       await wait(30);
